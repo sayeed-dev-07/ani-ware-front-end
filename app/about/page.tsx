@@ -4,7 +4,7 @@ import React from 'react';
 
 const page = () => {
     return (
-        <div className='min-h-[200vh] bg-foreground text-background w-full flex items-center justify-center font-syne'>
+        <div className='h-dvh bg-foreground text-background w-full flex items-center justify-center font-syne'>
             hello from about
 
             <TransitionLink href="/">

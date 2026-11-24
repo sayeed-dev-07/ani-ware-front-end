@@ -7,6 +7,8 @@ import { useGSAP } from '@gsap/react';
 
 gsap.registerPlugin(SplitText, useGSAP);
 
+const PRELOADER_SESSION_KEY = 'aniwear_preloader_shown';
+
 const PreLoader = () => {
     const [isDone, setIsDone] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -17,6 +19,17 @@ const PreLoader = () => {
 
     useGSAP(
         () => {
+            // Check if the preloader already played in this browser session
+            try {
+                if (sessionStorage.getItem(PRELOADER_SESSION_KEY)) {
+                    gsap.set(containerRef.current, { display: 'none' });
+                    setIsDone(true);
+                    return;
+                }
+            } catch {
+                // Ignore storage access errors in restricted environments
+            }
+
             document.body.style.overflow = 'hidden';
 
             // Split text with mask, but keep it visible immediately (no enter animation)
@@ -66,6 +79,11 @@ const PreLoader = () => {
 
                 const exitTl = gsap.timeline({
                     onComplete: () => {
+                        try {
+                            sessionStorage.setItem(PRELOADER_SESSION_KEY, 'true');
+                        } catch {
+                            // Ignore storage access errors
+                        }
                         document.body.style.overflow = '';
                         setIsDone(true);
                     },
@@ -131,7 +149,7 @@ const PreLoader = () => {
     return (
         <div
             ref={containerRef}
-            className="fixed inset-0 z-[100] h-dvh bg-background text-foreground flex flex-col justify-between p-6 md:p-12 select-none"
+            className="fixed preloader-root inset-0 z-[100] h-dvh bg-background text-foreground flex flex-col justify-between p-6 md:p-12 select-none"
         >
             <div></div>
 
@@ -139,7 +157,7 @@ const PreLoader = () => {
             <div className="flex items-center justify-center">
                 <p
                     ref={brandRef}
-                    className="font-syne font-extrabold text-[clamp(3rem,12vmin,9rem)] leading-none "
+                    className="font-syne font-extrabold text-[clamp(3rem,12vmin,9rem)] leading-none"
                 >
                     Aniwear
                 </p>

@@ -1,12 +1,16 @@
 'use client';
 
-import React, { createContext, useContext, useRef } from 'react';
+import React, { Suspense, createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
+import { CustomEase } from 'gsap/CustomEase';
 import { useGSAP } from '@gsap/react';
 
-gsap.registerPlugin(SplitText, useGSAP);
+gsap.registerPlugin(SplitText, CustomEase, useGSAP);
+
+const CURTAIN_EASE = 'snapInOut';
+CustomEase.create(CURTAIN_EASE, 'M0,0 C0.76,0 0.24,1 1,1');
 
 type TransitionContextType = {
     navigateTo: (href: string) => void;
@@ -14,9 +18,19 @@ type TransitionContextType = {
 
 const TransitionContext = createContext<TransitionContextType | null>(null);
 
+function PathnameWatcher({ onChange }: { onChange: (path: string) => void }) {
+    const pathname = usePathname();
+
+    useEffect(() => {
+        onChange(pathname);
+    }, [pathname, onChange]);
+
+    return null;
+}
+
 export const TransitionProvider = ({ children }: { children: React.ReactNode }) => {
     const router = useRouter();
-    const pathname = usePathname();
+    const [currentPath, setCurrentPath] = useState<string>('');
     const containerRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const overlayRef = useRef<HTMLDivElement>(null);
@@ -49,7 +63,6 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
         () => {
             if (!isTransitioning.current || !splitRef.current) return;
 
-            // Start the incoming page slightly pushed down & scaled back
             gsap.set(contentRef.current, {
                 y: 80,
                 scale: 0.95,
@@ -61,12 +74,10 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
                 delay: 0.25,
                 onComplete: () => {
                     isTransitioning.current = false;
-                    // Clear transforms so fixed elements / ScrollTrigger inside pages aren't affected
                     gsap.set(contentRef.current, { clearProps: 'transform,opacity' });
                 },
             });
 
-            // 1. Stagger Aniwear chars out upward in random order
             tl.to(splitRef.current.chars, {
                 yPercent: -100,
                 duration: 0.4,
@@ -76,37 +87,34 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
                     from: 'random',
                 },
             })
-                // 2. Slide the black curtain out upward
                 .to(
                     overlayRef.current,
                     {
                         yPercent: -100,
-                        duration: 0.7,
-                        ease: 'power4.inOut',
+                        duration: 0.75,
+                        ease: CURTAIN_EASE,
                     },
                     '-=0.15'
                 )
-                // 3. Rise the new page smoothly into full scale
                 .to(
                     contentRef.current,
                     {
                         y: 0,
                         scale: 1,
                         opacity: 1,
-                        duration: 0.7,
-                        ease: 'power3.out',
+                        duration: 0.75,
+                        ease: CURTAIN_EASE,
                     },
-                    '-=0.5'
+                    '-=0.55'
                 );
         },
-        { scope: containerRef, dependencies: [pathname] }
+        { scope: containerRef, dependencies: [currentPath] }
     );
 
-    // Enter animation: pull current page up briefly, then dominate & force it down as curtain rises
     const navigateTo = (href: string) => {
         const targetPath = new URL(href, window.location.origin).pathname;
 
-        if (targetPath === pathname) {
+        if (targetPath === currentPath) {
             router.push(href);
             return;
         }
@@ -123,36 +131,32 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
         tl.set(overlayRef.current, { yPercent: 100 })
             .set(splitRef.current.chars, { yPercent: 100 })
             .set(contentRef.current, { transformOrigin: 'center top' })
-            // 1. Brief pull-up anticipation on the current page
             .to(contentRef.current, {
                 y: -24,
                 scale: 0.985,
                 duration: 0.22,
                 ease: 'power2.out',
             })
-            // 2. Curtain surges up from the bottom
             .to(
                 overlayRef.current,
                 {
                     yPercent: 0,
-                    duration: 0.65,
-                    ease: 'power4.inOut',
+                    duration: 0.75,
+                    ease: CURTAIN_EASE,
                 },
                 '-=0.08'
             )
-            // 3. Force the current page downward and back in depth under the curtain
             .to(
                 contentRef.current,
                 {
                     y: 110,
                     scale: 0.92,
                     opacity: 0.3,
-                    duration: 0.65,
-                    ease: 'power4.inOut',
+                    duration: 0.75,
+                    ease: CURTAIN_EASE,
                 },
                 '<'
             )
-            // 4. Reveal Aniwear chars in random order
             .to(
                 splitRef.current.chars,
                 {
@@ -164,20 +168,23 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
                         from: 'random',
                     },
                 },
-                '-=0.2'
+                '-=0.25'
             )
-            // 5. Short beat before triggering the route change
             .to({}, { duration: 0.2 });
     };
 
     return (
         <TransitionContext.Provider value={{ navigateTo }}>
+            <Suspense fallback={null}>
+                <PathnameWatcher onChange={setCurrentPath} />
+            </Suspense>
+
             <div className="bg-foreground text-background overflow-x-clip" ref={containerRef}>
                 <div ref={contentRef}>{children}</div>
 
                 <div
                     ref={overlayRef}
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950 text-white pointer-events-none opacity-0"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-background text-foreground pointer-events-none opacity-0"
                 >
                     <p
                         ref={textRef}
