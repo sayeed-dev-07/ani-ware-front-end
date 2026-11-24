@@ -184,7 +184,7 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
 
                 <div
                     ref={overlayRef}
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-background text-foreground pointer-events-none opacity-0"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-secondary text-foreground pointer-events-none opacity-0"
                 >
                     <p
                         ref={textRef}

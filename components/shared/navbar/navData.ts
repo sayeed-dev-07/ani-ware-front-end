@@ -2,7 +2,7 @@ import { NavItem } from "@/types";
 
 
 export const NAV_CONFIG = {
-    brand: 'Aniwear',
+    brand: `ANIWÉAR`,
     caption: 'Happy to see you again',
     previewImage: 'https://i.pinimg.com/1200x/21/8b/75/218b75265954d3071a44395e1d8cbeb4.jpg',
     previewAlt: 'Featured collection',

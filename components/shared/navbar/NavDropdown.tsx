@@ -85,7 +85,7 @@ const NavDropdown = ({
     return (
         <div
             ref={dropdownRef}
-            className="w-full [clip-path:inset(0%_0%_100%_0%)] pointer-events-none bg-white text-background px-4 pt-2 pb-4"
+            className="w-full  [clip-path:inset(0%_0%_100%_0%)] pointer-events-none bg-white border border-secondary text-background px-4 pt-2 pb-4"
         >
             <ul className="flex flex-col gap-2.5">
                 {NAV_LINKS.map((item) => {
@@ -99,18 +99,18 @@ const NavDropdown = ({
                                 onMouseEnter={handleLinkEnter}
                                 onMouseLeave={handleLinkLeave}
                                 aria-current={isActive ? 'page' : undefined}
-                                className="nav-link relative flex w-full items-center text-xs font-semibold tracking-widest uppercase py-0.5"
+                                className="nav-link relative flex w-full text-secondary items-center text-xs font-semibold tracking-widest uppercase py-0.5"
                             >
                                 <span className="nav-label inline-flex items-center gap-2">
                                     {isActive && (
                                         <span
                                             aria-hidden="true"
-                                            className="h-1.5 w-1.5 rounded-full bg-background"
+                                            className="h-1.5 w-1.5 rounded-full bg-secondary"
                                         />
                                     )}
                                     {item.label}
                                 </span>
-                                <span className="nav-dash absolute right-0 h-[1.5px] w-6 bg-background" />
+                                <span className="nav-dash absolute right-0 h-[.5px] w-7 bg-secondary" />
                             </TransitionLink>
                         </li>
                     );

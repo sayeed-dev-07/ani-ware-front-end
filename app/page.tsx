@@ -9,8 +9,6 @@ import React from 'react';
 const page = () => {
   return (
     <div className=''>
-      
-      <PreLoader />
       <div className='h-dvh flex flex-col gap-y-6 items-center justify-center'>
         <CTAbutton />
         <TransitionLink href="/about">

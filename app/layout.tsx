@@ -4,6 +4,7 @@ import "./globals.css";
 import { TransitionProvider } from "@/providers/TransitionProvider";
 import Navbar from "@/components/shared/navbar/Navbar";
 import { Suspense } from "react";
+import PreLoader from "@/utils/PreLoader";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full   font-cabin flex flex-col">
         <TransitionProvider>
+          <PreLoader />
           <Suspense fallback={null}>
             <Navbar />
           </Suspense>

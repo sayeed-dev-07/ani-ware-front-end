@@ -77,24 +77,24 @@ const NavSearch = ({ onSelect }: NavSearchProps) => {
     });
 
     return (
-        <div ref={searchRef} className="nav-meta mt-5 border-t border-background pt-3">
+        <div ref={searchRef} className="nav-meta mt-5 border-t border-secondary pt-3">
             <form onSubmit={handleSubmit}>
                 <div className="flex items-center gap-2  pb-1.5 ">
-                    <Search className="h-3.5 w-3.5 shrink-0 text-background" />
+                    <Search className="h-3.5 w-3.5 shrink-0 text-secondary" />
                     <input
                         type="text"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Search products..."
                         aria-label="Search products"
-                        className="w-full bg-transparent text-xs text-background placeholder:text-background focus:outline-none"
+                        className="w-full bg-transparent text-xs text-secondary placeholder:text-secondary focus:outline-none"
                     />
                     {query && (
                         <button
                             type="button"
                             onClick={() => setQuery('')}
                             aria-label="Clear search"
-                            className="cursor-pointer text-background"
+                            className="cursor-pointer text-secondary"
                         >
                             <X className="h-3.5 w-3.5" />
                         </button>
@@ -115,7 +115,7 @@ const NavSearch = ({ onSelect }: NavSearchProps) => {
                                 onMouseLeave={handleItemLeave}
                                 className="search-result-item flex items-center gap-2.5 py-1"
                             >
-                                <div className="relative h-9 w-9 shrink-0 overflow-hidden bg-background">
+                                <div className="relative h-9 w-9 shrink-0 overflow-hidden bg-secondary">
                                     <Image
                                         src={item.image}
                                         alt={item.title}
@@ -125,17 +125,17 @@ const NavSearch = ({ onSelect }: NavSearchProps) => {
                                     />
                                 </div>
                                 <div className="search-item-text min-w-0 flex-1">
-                                    <p className="truncate text-[11px] font-semibold uppercase tracking-wide text-background">
+                                    <p className="truncate text-[11px] font-semibold uppercase tracking-wide text-secondary">
                                         {item.title}
                                     </p>
-                                    <p className="text-[10px] text-background tabular-nums">
+                                    <p className="text-[10px] text-secondary tabular-nums">
                                         {item.category} · {item.price}
                                     </p>
                                 </div>
                             </TransitionLink>
                         ))
                     ) : (
-                        <p className="search-result-item py-1 text-[11px] text-background">
+                        <p className="search-result-item py-1 text-[11px] text-secondary">
                             No items found for &ldquo;{query}&rdquo;
                         </p>
                     )}

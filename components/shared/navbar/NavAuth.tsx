@@ -34,7 +34,7 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
             overwrite: 'auto',
         });
         gsap.to(contentRef.current, {
-            color: '#ffffff',
+            color: '#FFF7E5',
             duration: 0.25,
             ease: 'power2.out',
             overwrite: 'auto',
@@ -77,18 +77,18 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
                 onClick={onSelect}
                 onMouseEnter={handleEnter}
                 onMouseLeave={handleLeave}
-                className="relative flex w-full items-center justify-between overflow-hidden border border-background px-3.5 py-2.5 text-xs font-semibold tracking-widest uppercase text-background"
+                className="relative flex w-full group items-center justify-between overflow-hidden border border-secondary px-3.5 py-2.5 text-xs font-semibold tracking-widest uppercase text-secondary"
             >
                 <span
                     ref={bgRef}
-                    className="pointer-events-none absolute inset-0 bg-background"
+                    className="pointer-events-none  absolute inset-0 bg-secondary"
                 />
                 <span
                     ref={contentRef}
                     className="relative z-10 flex w-full items-center justify-between"
                 >
-                    <span>Sign In</span>
-                    <ArrowUpRight ref={iconRef} className="h-3.5 w-3.5" />
+                    <span className='text-secondary group-hover:text-foreground'>Sign In</span>
+                    <ArrowUpRight ref={iconRef} className="h-3.5 w-3.5 text-secondary group-hover:text-foreground" />
                 </span>
             </TransitionLink>
         </div>

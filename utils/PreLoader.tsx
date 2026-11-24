@@ -149,7 +149,7 @@ const PreLoader = () => {
     return (
         <div
             ref={containerRef}
-            className="fixed preloader-root inset-0 z-[100] h-dvh bg-background text-foreground flex flex-col justify-between p-6 md:p-12 select-none"
+            className="fixed preloader-root inset-0 z-[100] h-dvh bg-secondary text-foreground flex flex-col justify-between p-6 md:p-12 select-none"
         >
             <div></div>
 
@@ -169,7 +169,7 @@ const PreLoader = () => {
                     <div></div>
                     <span
                         ref={percentRef}
-                        className="font-syne text-3xl md:text-5xl font-bold leading-none tabular-nums"
+                        className="font-syne text-3xl md:text-secondaryxl font-bold leading-none tabular-nums"
                     >
                         00%
                     </span>

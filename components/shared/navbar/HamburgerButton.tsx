@@ -19,11 +19,11 @@ const HamburgerButton = ({
         >
             <span
                 ref={lineTopRef}
-                className="absolute block h-[1.5px] w-3 -translate-y-[3px] bg-background"
+                className="absolute block h-[.5px] w-4 -translate-y-[3px] bg-foreground"
             />
             <span
                 ref={lineBottomRef}
-                className="absolute block h-[1.5px] w-5 translate-y-[3px] bg-background"
+                className="absolute block h-[.5px] w-6 translate-y-[3px] bg-foreground"
             />
         </button>
     );

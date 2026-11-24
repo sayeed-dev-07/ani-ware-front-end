@@ -1,17 +1,22 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
 import { NAV_CONFIG } from './navData';
 import HamburgerButton from './HamburgerButton';
 import NavDropdown from './NavDropdown';
-import { Search } from 'lucide-react';
 
 gsap.registerPlugin(useGSAP);
 
+const HIDDEN_ROUTES = ['/login', '/register', '/forgot-password'];
+
 const Navbar = () => {
+    const pathname = usePathname();
+    const isHidden = HIDDEN_ROUTES.some((route) => pathname.startsWith(route));
+
     const [isOpen, setIsOpen] = useState(false);
 
     const navRef = useRef<HTMLElement>(null);
@@ -23,6 +28,7 @@ const Navbar = () => {
 
     useGSAP(
         () => {
+            if (isHidden) return;
 
             gsap.set(lineTopRef.current, { y: -3, x: 0 });
             gsap.set(lineBottomRef.current, { y: 3, x: 0 });
@@ -100,7 +106,7 @@ const Navbar = () => {
 
             tlRef.current = tl;
         },
-        { scope: navRef }
+        { scope: navRef, dependencies: [isHidden] }
     );
 
     const toggleMenu = () => {
@@ -121,16 +127,18 @@ const Navbar = () => {
         setIsOpen(false);
     };
 
+    if (isHidden) return null;
+
     return (
         <nav
             ref={navRef}
-            className="fixed top-5 left-5 z-40 w-[260px] select-none font-cabin"
+            className="fixed top-5 left-15 z-40 w-[300px] select-none font-cabin"
         >
-            <div className="flex items-center justify-between bg-white text-background px-4 py-3">
+            <div className="flex items-center justify-between bg-secondary text-foreground px-4 py-3">
                 <TransitionLink
                     href="/"
                     onClick={closeMenu}
-                    className="font-syne text-xl font-extrabold "
+                    className="font-syne text-xl font-semibold uppercase"
                 >
                     {NAV_CONFIG.brand}
                 </TransitionLink>
@@ -148,7 +156,6 @@ const Navbar = () => {
                 imageRef={imageRef}
                 onLinkClick={closeMenu}
             />
-
         </nav>
     );
 };
