@@ -132,7 +132,7 @@ const Navbar = () => {
     return (
         <nav
             ref={navRef}
-            className="fixed top-5 left-15 z-40 w-[300px] select-none font-cabin"
+            className="fixed sm:top-5 top-0 left-0 sm:left-15 z-40 w-full sm:w-[300px] select-none font-cabin"
         >
             <div className="flex items-center justify-between bg-secondary text-foreground px-4 py-3">
                 <TransitionLink

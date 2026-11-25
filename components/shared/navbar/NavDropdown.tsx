@@ -85,7 +85,7 @@ const NavDropdown = ({
     return (
         <div
             ref={dropdownRef}
-            className="w-full  [clip-path:inset(0%_0%_100%_0%)] pointer-events-none bg-white border border-secondary text-background px-4 pt-2 pb-4"
+            className="w-full  [clip-path:inset(0%_0%_100%_0%)] pointer-events-none bg-white border border-secondary text-secondary px-4 pt-2 pb-4"
         >
             <ul className="flex flex-col gap-2.5">
                 {NAV_LINKS.map((item) => {
@@ -118,10 +118,10 @@ const NavDropdown = ({
             </ul>
 
             {/* <div className="nav-meta mt-8">
-                <p className="mb-2.5 text-[11px] text-background">
+                <p className="mb-2.5 text-[11px] text-secondary">
                     {NAV_CONFIG.caption}
                 </p>
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-background">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-secondary">
                     <Image
                         ref={imageRef}
                         src={NAV_CONFIG.previewImage}
