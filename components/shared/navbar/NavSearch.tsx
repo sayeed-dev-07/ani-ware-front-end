@@ -9,7 +9,6 @@ import { TransitionLink } from '@/components/shared/TransitionLink';
 import { usePageTransition } from '@/providers/TransitionProvider';
 import { SEARCH_ITEMS } from './navData';
 
-gsap.registerPlugin(useGSAP);
 
 interface NavSearchProps {
     onSelect: () => void;

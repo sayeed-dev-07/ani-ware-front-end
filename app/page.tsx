@@ -8,7 +8,7 @@ const page = () => {
   return (
     <div className=''>
       <Hero />
-      <div className='h-dvh flex flex-col gap-y-6 items-center justify-center'>
+      <div className='h-dvh bg-foreground text-background  relative  z-10 flex flex-col gap-y-6 items-center justify-center'>
         <CTAbutton />
         <TransitionLink href="/about">
           <AnimatedButton text="about" />

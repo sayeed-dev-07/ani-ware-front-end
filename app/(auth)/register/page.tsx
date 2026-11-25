@@ -6,7 +6,7 @@ import { useGSAP } from '@gsap/react';
 import { ArrowLeft, ArrowUpRight, Eye, EyeOff } from 'lucide-react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
 
-gsap.registerPlugin(useGSAP);
+
 
 const RegisterPage = () => {
     const containerRef = useRef<HTMLDivElement>(null);

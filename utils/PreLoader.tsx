@@ -5,7 +5,6 @@ import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
 
-gsap.registerPlugin(SplitText, useGSAP);
 
 const PRELOADER_SESSION_KEY = 'aniwear_preloader_shown';
 
@@ -149,7 +148,7 @@ const PreLoader = () => {
     return (
         <div
             ref={containerRef}
-            className="fixed preloader-root inset-0 z-[100] h-dvh bg-secondary text-foreground flex flex-col justify-between p-6 md:p-12 select-none"
+            className="fixed preloader-root inset-0 z-9999 h-dvh bg-secondary text-foreground flex flex-col justify-between p-6 md:p-12 select-none"
         >
             <div></div>
 

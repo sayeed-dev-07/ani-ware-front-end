@@ -1,6 +1,8 @@
+
 /* eslint-disable react-hooks/immutability */
 /* eslint-disable react-hooks/refs */
 'use client';
+
 
 import React, { useRef, useState } from 'react';
 import Image from 'next/image';
@@ -10,7 +12,8 @@ import { CustomEase } from 'gsap/CustomEase';
 import { useGSAP } from '@gsap/react';
 import { HERO_SLIDES } from './heroData';
 
-gsap.registerPlugin(SplitText, CustomEase, useGSAP);
+
+
 
 const SLIDE_EASE = 'heroClipEase';
 CustomEase.create(SLIDE_EASE, 'M0,0 C0.76,0 0.24,1 1,1');
@@ -20,6 +23,8 @@ const SLIDE_DURATION = 5; // seconds per slide
 const Hero = () => {
     const [activeIndex, setActiveIndex] = useState(0);
 
+    const bgWrapRef = useRef<HTMLDivElement>(null);
+    const scrimRef = useRef<HTMLDivElement>(null);
     const heroRef = useRef<HTMLElement>(null);
     const bgRefs = useRef<(HTMLDivElement | null)[]>([]);
     const boxRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -46,6 +51,7 @@ const Hero = () => {
             HERO_SLIDES.forEach((_, idx) => {
                 const bg = bgRefs.current[idx];
                 const box = boxRefs.current[idx];
+
 
                 gsap.set([bg, box], {
                     zIndex: idx === currentIdx ? 2 : 0,
@@ -82,6 +88,35 @@ const Hero = () => {
                     }
                 );
             }
+
+            const scrollTl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: document.documentElement,
+                    start: 'top top',
+                    end: () => `+=${window.innerHeight}`,
+                    scrub: true,
+                    invalidateOnRefresh: true,
+                },
+            });
+
+            scrollTl
+                .to(
+                    bgWrapRef.current,
+                    {
+                        yPercent: 14,
+                        scale: 1.04,
+                        ease: 'none',
+                    },
+                    0
+                )
+                .to(
+                    scrimRef.current,
+                    {
+                        opacity: 0.45,
+                        ease: 'none',
+                    },
+                    0
+                );
 
             startProgress(currentIdx);
 
@@ -283,10 +318,13 @@ const Hero = () => {
     return (
         <section
             ref={heroRef}
-            className="relative h-dvh w-full overflow-hidden bg-neutral-950 text-white select-none font-cabin"
+            className="sticky top-0  z-0 h-dvh w-full overflow-hidden bg-foreground text-background select-none font-cabin"
         >
             {/* Full-Bleed Background Gallery */}
-            <div className="absolute inset-0">
+            <div
+                ref={bgWrapRef}
+                className="absolute inset-x-0 -top-[15%] h-[115%] will-change-transform"
+            >
                 {HERO_SLIDES.map((slide, idx) => (
                     <div
                         key={slide.id}
@@ -304,12 +342,17 @@ const Hero = () => {
                             fill
                             priority={idx === 0}
                             sizes="100vw"
-                            className="object-cover"
+                            className="object-cover object-[50%_-10%]"
                         />
                     </div>
                 ))}
                 {/* Subtle editorial vignette for legibility */}
                 <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/70 via-black/20 to-black/25" />
+                {/* Depth scrim that darkens as the next section scrolls over */}
+                <div
+                    ref={scrimRef}
+                    className="pointer-events-none absolute inset-0 z-10 bg-black opacity-0"
+                />
             </div>
 
             {/* Foreground Content */}
@@ -317,13 +360,15 @@ const Hero = () => {
                 <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
                     {/* Bottom-Left: Line-by-Line SplitText + Infinite Scroll Line CTA */}
                     <div className="flex flex-col items-start gap-6">
-                        <div ref={textWrapRef} className="max-w-lg">
-                            <p className="hero-split mb-2 text-xs font-medium capitalize tracking-normal text-white/80">
-                                {currentSlide.index} / 0{HERO_SLIDES.length} — {currentSlide.collection}
-                            </p>
-                            <h1 className="hero-split font-syne text-3xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">
-                                {currentSlide.title}
-                            </h1>
+                        <div ref={textWrapRef} className="max-w-lg text-foreground">
+                            <div key={currentSlide.id}>
+                                <p className="hero-split  mb-2 text-xs font-medium capitalize tracking-normal ">
+                                    {currentSlide.collection}
+                                </p>
+                                <h1 className="hero-split  font-syne text-3xl  font-bold leading-[1.08] tracking-tight sm:text-5xl">
+                                    {currentSlide.title}
+                                </h1>
+                            </div>
                         </div>
 
                         <button
@@ -331,13 +376,13 @@ const Hero = () => {
                             onClick={handleScrollDown}
                             onMouseEnter={handleScrollEnter}
                             onMouseLeave={handleScrollLeave}
-                            className="hero-intro inline-flex cursor-pointer items-center gap-3 text-xs font-medium capitalize tracking-normal text-white"
+                            className="hero-intro inline-flex cursor-pointer items-center gap-3 text-xs font-bold capitalize tracking-normal "
                         >
                             {/* Low-opacity track with full-opacity infinite downward line */}
-                            <span className="relative block h-9 w-[1.5px] overflow-hidden bg-white/25">
+                            <span className="relative block h-9 w-[1.5px] overflow-hidden bg-foreground/25">
                                 <span
                                     ref={scrollLineRef}
-                                    className="absolute top-0 left-0 block h-1/2 w-full bg-white"
+                                    className="absolute top-0 left-0 block h-1/2 w-full bg-background"
                                 />
                             </span>
                             <span>Scroll to explore</span>

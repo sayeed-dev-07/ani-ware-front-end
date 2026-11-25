@@ -6,8 +6,13 @@ import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { CustomEase } from 'gsap/CustomEase';
 import { useGSAP } from '@gsap/react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-gsap.registerPlugin(SplitText, CustomEase, useGSAP);
+gsap.registerPlugin(SplitText, CustomEase, useGSAP, ScrollTrigger);
+
+gsap.config({
+    force3D: true
+})
 
 const CURTAIN_EASE = 'snapInOut';
 CustomEase.create(CURTAIN_EASE, 'M0,0 C0.76,0 0.24,1 1,1');
@@ -184,7 +189,7 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
 
                 <div
                     ref={overlayRef}
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-secondary text-foreground pointer-events-none opacity-0"
+                    className="fixed inset-0  flex items-center justify-center bg-secondary text-foreground pointer-events-none opacity-0"
                 >
                     <p
                         ref={textRef}

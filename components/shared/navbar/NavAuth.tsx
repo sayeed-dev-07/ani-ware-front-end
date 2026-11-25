@@ -7,7 +7,7 @@ import { useGSAP } from '@gsap/react';
 import { ArrowUpRight } from 'lucide-react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
 
-gsap.registerPlugin(useGSAP);
+
 
 interface NavAuthProps {
     onSelect: () => void;
