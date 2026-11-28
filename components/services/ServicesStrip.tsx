@@ -2,12 +2,12 @@
 
 import React, { useRef } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
 import { useGSAP } from '@gsap/react';
 import { SERVICES } from './servicesData';
 import ServiceRow from './ServiceRow';
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+
 
 const ServicesStrip = () => {
     const sectionRef = useRef<HTMLElement>(null);
@@ -53,7 +53,7 @@ const ServicesStrip = () => {
             <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-12">
                 {/* Left Column: Sticky Editorial Intro */}
                 <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
-                    <p className="services-lead text-xs font-medium uppercase tracking-[0.2em] text-background/55">
+                    <p className="services-lead text-xs font-medium  tracking-[0.2em] text-background/55">
                         Standards & Service
                     </p>
                     <h2 className="services-lead mt-4 font-syne text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">

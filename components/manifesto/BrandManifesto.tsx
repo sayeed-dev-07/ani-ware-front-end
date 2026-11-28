@@ -1,14 +1,16 @@
+/* eslint-disable react-hooks/refs */
 'use client';
 
 import React, { useRef } from 'react';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
 import { useGSAP } from '@gsap/react';
 import { ArrowUpRight } from 'lucide-react';
-import { TransitionLink } from '@/components/shared/TransitionLink';
 
-gsap.registerPlugin(SplitText, ScrollTrigger, useGSAP);
+import HoverLink from '../shared/HoverLink';
+
+
 
 const MANIFESTO_TEXT =
     'Aniwear is built on quiet structure—heavyweight fabrics, deliberate silhouettes, and everyday pieces designed to outlast seasonal noise.';
@@ -79,37 +81,7 @@ const BrandManifesto = () => {
         { scope: sectionRef }
     );
 
-    const handleLinkEnter = contextSafe(() => {
-        gsap.to(arrowRef.current, {
-            x: 3,
-            y: -3,
-            duration: 0.25,
-            ease: 'power3.out',
-            overwrite: 'auto',
-        });
-        gsap.to(linkLineRef.current, {
-            scaleX: 1,
-            duration: 0.35,
-            ease: 'power3.out',
-            overwrite: 'auto',
-        });
-    });
-
-    const handleLinkLeave = contextSafe(() => {
-        gsap.to(arrowRef.current, {
-            x: 0,
-            y: 0,
-            duration: 0.25,
-            ease: 'power2.inOut',
-            overwrite: 'auto',
-        });
-        gsap.to(linkLineRef.current, {
-            scaleX: 0,
-            duration: 0.3,
-            ease: 'power2.inOut',
-            overwrite: 'auto',
-        });
-    });
+    
 
     return (
         <section
@@ -122,7 +94,7 @@ const BrandManifesto = () => {
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
                 {/* Left Column: Eyebrow & Brand Specs */}
                 <div className="flex flex-col justify-between gap-6 lg:col-span-3">
-                    <p className="text-xs font-medium uppercase tracking-[0.2em] text-background/60">
+                    <p className="text-xs font-medium  tracking-[0.2em] text-background/60">
                         Philosophy
                     </p>
 
@@ -149,19 +121,13 @@ const BrandManifesto = () => {
                             their shape wear after wear.
                         </p>
 
-                        <TransitionLink
+                        <HoverLink
                             href="/about"
-                            onMouseEnter={handleLinkEnter}
-                            onMouseLeave={handleLinkLeave}
-                            className="manifesto-fade relative inline-flex shrink-0 items-center gap-1.5 pb-1 text-xs font-bold uppercase tracking-[0.14em]"
+                            className="manifesto-fade shrink-0 gap-1.5 text-xs font-bold uppercase tracking-[0.14em]"
                         >
                             <span>Our Story</span>
-                            <ArrowUpRight ref={arrowRef} className="h-3.5 w-3.5" />
-                            <span
-                                ref={linkLineRef}
-                                className="absolute right-0 bottom-0 left-0 h-[1px] origin-left scale-x-0 bg-background"
-                            />
-                        </TransitionLink>
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                        </HoverLink>
                     </div>
                 </div>
             </div>

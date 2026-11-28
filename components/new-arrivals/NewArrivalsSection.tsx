@@ -14,7 +14,7 @@ import {
 } from './newArrivalsData';
 import ArrivalTile from './ArrivalTile';
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+
 
 const NewArrivalsSection = () => {
     const sectionRef = useRef<HTMLElement>(null);
@@ -23,7 +23,6 @@ const NewArrivalsSection = () => {
         () => {
             // Left & right editorial text reveals
             gsap.from('.arrival-editorial-reveal', {
-                y: 22,
                 autoAlpha: 0,
                 duration: 0.8,
                 stagger: 0.08,
@@ -36,25 +35,27 @@ const NewArrivalsSection = () => {
                 },
             });
 
-            // Staggered middle grid tiles
-            gsap.from('.arrival-tile', {
-                y: 28,
-                autoAlpha: 0,
-                duration: 0.75,
-                stagger: 0.08,
-                ease: 'power3.out',
-                clearProps: 'transform,opacity',
-                scrollTrigger: {
-                    trigger: '.arrival-grid',
-                    start: 'top 80%',
-                    once: true,
+            // One-by-one image card reveal as each tile enters the viewport
+            gsap.set('.arrival-tile', { autoAlpha: 0 });
+
+            ScrollTrigger.batch('.arrival-tile', {
+                start: 'top 88%',
+                once: true,
+                onEnter: (batch) => {
+                    gsap.to(batch, {
+                        autoAlpha: 1,
+                        duration: 0.8,
+                        stagger: 0.14,
+                        ease: 'power3.out',
+                        overwrite: 'auto',
+                        clearProps: 'transform,opacity',
+                    });
                 },
             });
         },
         { scope: sectionRef }
     );
 
-    // Pure GSAP pill button hover/press
     const handlePillEnter = contextSafe((e: React.MouseEvent<HTMLAnchorElement>) => {
         gsap.to(e.currentTarget, {
             backgroundColor: '#ffffff',
@@ -100,7 +101,6 @@ const NewArrivalsSection = () => {
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/20" />
 
-                    {/* Editorial Copy Overlay */}
                     <div className="relative z-10 flex h-full flex-col justify-between p-6 md:p-10">
                         <span className="arrival-editorial-reveal text-[11px] font-semibold uppercase tracking-[0.2em] text-white/80">
                             ANIWEAR
@@ -130,13 +130,13 @@ const NewArrivalsSection = () => {
 
                 {/* MIDDLE COLUMN: Tight Asymmetric 2-Column Numbered Grid */}
                 <div className="arrival-grid grid grid-cols-2 gap-[2px] bg-white/15 p-[2px] lg:py-0">
-                    <div className="flex flex-col gap-[2px]">
+                    <div className="flex h-full flex-col gap-[2px]">
                         {ARRIVAL_COL_LEFT.map((item) => (
                             <ArrivalTile key={item.id} item={item} />
                         ))}
                     </div>
 
-                    <div className="flex flex-col gap-[2px]">
+                    <div className="flex h-full flex-col gap-[2px]">
                         {ARRIVAL_COL_RIGHT.map((item) => (
                             <ArrivalTile key={item.id} item={item} />
                         ))}
@@ -154,7 +154,6 @@ const NewArrivalsSection = () => {
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-black/20" />
 
-                    {/* Center-Bottom Title & Pill Buttons */}
                     <div className="relative z-10 flex h-full flex-col items-center justify-center p-6 text-center md:p-10">
                         <h3 className="arrival-editorial-reveal font-syne text-2xl font-semibold uppercase tracking-[0.14em] sm:text-3xl">
                             {NEW_ARRIVALS_RIGHT.title}

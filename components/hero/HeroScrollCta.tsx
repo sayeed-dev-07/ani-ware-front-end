@@ -5,7 +5,7 @@ import React, { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 
-gsap.registerPlugin(useGSAP);
+
 
 const HeroScrollCta = () => {
     const btnRef = useRef<HTMLButtonElement>(null);
@@ -61,12 +61,12 @@ const HeroScrollCta = () => {
             onClick={handleScrollDown}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
-            className="hero-intro inline-flex cursor-pointer items-center gap-3 text-xs font-bold capitalize tracking-normal"
+            className="hero-intro inline-flex cursor-pointer items-center gap-3 text-xs font-bold capitalize tracking-normal text-foreground"
         >
-            <span className="relative block h-9 w-[1.5px] overflow-hidden bg-foreground/25">
+            <span className="relative block h-9 w-[1.5px] overflow-hidden bg-foreground/30">
                 <span
                     ref={scrollLineRef}
-                    className="absolute top-0 left-0 block h-1/2 w-full bg-background"
+                    className="absolute top-0 left-0 block h-1/2 w-full bg-foreground"
                 />
             </span>
             <span>Scroll to explore</span>

@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/refs */
 'use client';
 
 import React, { useRef } from 'react';
@@ -8,7 +9,7 @@ import { Plus } from 'lucide-react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
 import { ArrivalItem } from './newArrivalsData';
 
-gsap.registerPlugin(useGSAP);
+
 
 interface ArrivalTileProps {
     item: ArrivalItem;
@@ -72,7 +73,7 @@ const ArrivalTile = ({ item }: ArrivalTileProps) => {
             href={`/products/${item.slug}`}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
-            className={`arrival-tile relative block w-full overflow-hidden bg-neutral-900 select-none ${item.aspectClass}`}
+            className={`arrival-tile relative block w-full overflow-hidden bg-neutral-900 select-none last:flex-1 ${item.aspectClass}`}
         >
             <Image
                 ref={imgRef}

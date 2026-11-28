@@ -1,6 +1,6 @@
 import CategoryDirectory from '@/components/categories/CategoryDirectory';
+import FaqSection from '@/components/faq/FaqSection';
 import FeaturedSection from '@/components/featured/FeaturedSection';
-import Footer from '@/components/footer/Footer';
 import Hero from '@/components/hero/Hero';
 import BrandManifesto from '@/components/manifesto/BrandManifesto';
 import NewArrivalsSection from '@/components/new-arrivals/NewArrivalsSection';
@@ -10,13 +10,13 @@ const page = () => {
   return (
     <div className=''>
       <Hero />
-      <div className='h-dvh bg-foreground text-background  relative  z-10 '>
+      <div className='bg-foreground text-background  relative  z-10 '>
         <NewArrivalsSection />
         <BrandManifesto />
         <FeaturedSection />
         <CategoryDirectory />
-        <ServicesStrip />
-        <Footer />
+        {/* <ServicesStrip /> */}
+        <FaqSection/>
       </div>
 
     </div>

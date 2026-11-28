@@ -6,7 +6,7 @@ import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
 import { HeroSlide } from './heroData';
 
-gsap.registerPlugin(SplitText, useGSAP);
+
 
 interface HeroTextProps {
     slide: HeroSlide;

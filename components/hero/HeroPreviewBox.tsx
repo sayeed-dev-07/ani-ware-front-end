@@ -6,7 +6,7 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { HeroSlide } from './heroData';
 
-gsap.registerPlugin(useGSAP);
+
 
 interface HeroPreviewBoxProps {
     slides: HeroSlide[];

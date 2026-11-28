@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/refs */
 'use client';
 
 import React, { useRef } from 'react';
@@ -7,7 +8,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
 import { CategoryItem } from './categoryData';
 
-gsap.registerPlugin(useGSAP);
+
 
 interface CategoryRowProps {
     category: CategoryItem;
@@ -80,9 +81,8 @@ const CategoryRow = ({ category, isActive, onActivate }: CategoryRowProps) => {
         >
             <div className="flex items-baseline gap-4 md:gap-8">
                 <span
-                    className={`text-xs font-medium tabular-nums ${
-                        isActive ? 'text-background' : 'text-background/45'
-                    }`}
+                    className={`text-xs font-medium tabular-nums ${isActive ? 'text-background' : 'text-background/45'
+                        }`}
                 >
                     {category.index}
                 </span>
@@ -101,7 +101,7 @@ const CategoryRow = ({ category, isActive, onActivate }: CategoryRowProps) => {
             </div>
 
             <div className="flex shrink-0 items-center gap-3 md:gap-5">
-                <span className="hidden text-xs font-medium uppercase tracking-[0.14em] text-background/60 sm:inline">
+                <span className="hidden text-xs font-medium  tracking-[0.14em] text-background/60 sm:inline">
                     {category.count}
                 </span>
                 <ArrowUpRight ref={arrowRef} className="h-5 w-5 text-background/80" />

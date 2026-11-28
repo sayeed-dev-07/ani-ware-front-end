@@ -6,6 +6,7 @@ import Navbar from "@/components/shared/navbar/Navbar";
 import { Suspense } from "react";
 import PreLoader from "@/utils/PreLoader";
 import SmoothScroll from "@/providers/SmoothScroll";
+import Footer from "@/components/footer/Footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,7 +20,6 @@ const cabin = Cabin({
   variable: "--font-cabin",
   subsets: ["latin"],
 });
-
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
@@ -50,16 +50,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
       </head>
-      <body className="min-h-full   font-cabin flex flex-col">
-        <TransitionProvider>
-          <SmoothScroll>
-            <PreLoader />
+      <body className="flex min-h-full flex-col font-cabin">
+        <SmoothScroll>
+          <PreLoader />
+          <TransitionProvider>
             <Suspense fallback={null}>
               <Navbar />
             </Suspense>
-            {children}
-          </SmoothScroll>
-        </TransitionProvider>
+            <main className="flex-1">{children}</main>
+            <Suspense fallback={null}>
+              <Footer />
+            </Suspense>
+          </TransitionProvider>
+        </SmoothScroll>
       </body>
     </html>
   );

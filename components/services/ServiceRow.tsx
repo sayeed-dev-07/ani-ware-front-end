@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/refs */
 'use client';
 
 import React, { useRef } from 'react';
@@ -5,7 +6,7 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ServiceItem } from './servicesData';
 
-gsap.registerPlugin(useGSAP);
+
 
 interface ServiceRowProps {
     service: ServiceItem;
@@ -70,7 +71,7 @@ const ServiceRow = ({ service }: ServiceRowProps) => {
                     >
                         {service.title}
                     </h3>
-                    <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-background/45">
+                    <span className="text-[11px] font-medium  tracking-[0.18em] text-background/45">
                         {service.meta}
                     </span>
                 </div>

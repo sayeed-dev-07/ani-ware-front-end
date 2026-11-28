@@ -1,56 +1,52 @@
-export interface FeaturedProduct {
-  id: string;
-  slug: string;
-  index: string;
-  name: string;
-  category: string;
-  price: string;
-  tag?: string;
-  image: string;
-  alt: string;
-}
+import { ProductCardItem } from '@/components/shared/ProductCard';
 
-export const FEATURED_PRODUCTS: FeaturedProduct[] = [
+export const FEATURED_PRODUCTS: ProductCardItem[] = [
   {
     id: 'prod-1',
     slug: 'heavyweight-boxy-hoodie',
-    index: '01',
     name: 'Heavyweight Boxy Hoodie',
-    category: 'Outerwear',
     price: '$145',
-    tag: 'New',
     image: 'https://i.pinimg.com/1200x/ea/d4/ea/ead4ea3be25f1b6d51880acaad3e1360.jpg',
     alt: 'Heavyweight Boxy Hoodie editorial shot',
+    swatches: [
+      { name: 'Charcoal', hex: '#262626' },
+      { name: 'Ash', hex: '#a3a3a3' },
+    ],
   },
   {
     id: 'prod-2',
     slug: 'monochrome-oversized-tee',
-    index: '02',
     name: 'Monochrome Oversized Tee',
-    category: 'Essentials',
-    price: '$68',
+    price: '$54',
+    compareAtPrice: '$68',
+    badge: 'Save 20%',
     image: 'https://i.pinimg.com/736x/86/aa/a5/86aaa569d81eb4cd2a82d18ec85205f4.jpg',
     alt: 'Monochrome Oversized Tee editorial shot',
+    swatches: [
+      { name: 'Bone', hex: '#e7e5e4' },
+      { name: 'Obsidian', hex: '#171717' },
+    ],
   },
   {
     id: 'prod-3',
     slug: 'tailored-wide-cargo',
-    index: '03',
     name: 'Tailored Wide Cargo',
-    category: 'Bottoms',
     price: '$160',
-    tag: 'Limited',
     image: 'https://i.pinimg.com/1200x/5c/19/4c/5c194c5ab5f9e6df463fb72ef9264f69.jpg',
     alt: 'Tailored Wide Cargo editorial shot',
+    swatches: [{ name: 'Stone', hex: '#8c8881' }],
   },
   {
     id: 'prod-4',
     slug: 'structured-zip-overshirt',
-    index: '04',
     name: 'Structured Zip Overshirt',
-    category: 'Archive',
     price: '$190',
+    badge: 'New',
     image: 'https://i.pinimg.com/1200x/ea/d4/ea/ead4ea3be25f1b6d51880acaad3e1360.jpg',
     alt: 'Structured Zip Overshirt editorial shot',
+    swatches: [
+      { name: 'Espresso', hex: '#3f3530' },
+      { name: 'Slate', hex: '#64748b' },
+    ],
   },
 ];

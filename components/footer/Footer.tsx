@@ -1,21 +1,22 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import gsap from 'gsap';
-import { SplitText } from 'gsap/SplitText';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
-import { TransitionLink } from '@/components/shared/TransitionLink';
+import HoverLink from '@/components/shared/HoverLink';
 import { FOOTER_COLUMNS } from './footerData';
 
-gsap.registerPlugin(SplitText, ScrollTrigger, useGSAP);
 
 const Footer = () => {
+    const pathname = usePathname();
     const [email, setEmail] = useState('');
     const [submitted, setSubmitted] = useState(false);
 
     const footerRef = useRef<HTMLElement>(null);
+    const wordmarkWrapRef = useRef<HTMLDivElement>(null);
     const wordmarkRef = useRef<HTMLParagraphElement>(null);
 
     const { contextSafe } = useGSAP(
@@ -48,34 +49,25 @@ const Footer = () => {
                 },
             });
 
-            // 3. Giant ANIWEAR wordmark masked char reveal
-            if (!wordmarkRef.current) return;
-
-            const split = SplitText.create(wordmarkRef.current, {
-                type: 'chars , lines',
-                mask: 'lines',
-            });
-
-            gsap.fromTo(
-                split.lines,
-                { yPercent: 105 },
-                {
-                    yPercent: 0,
-                    duration: 0.9,
-                    ease: 'power3.out',
-                    scrollTrigger: {
-                        trigger: wordmarkRef.current,
-                        start: 'top 92%',
-                        once: true,
-                    },
-                }
-            );
-
-            return () => {
-                split.revert();
-            };
+            // 3. Giant ANIWEAR wordmark full-line masked reveal
+            if (wordmarkRef.current && wordmarkWrapRef.current) {
+                gsap.fromTo(
+                    wordmarkRef.current,
+                    { yPercent: 105 },
+                    {
+                        yPercent: 0,
+                        duration: 1.0,
+                        ease: 'power3.out',
+                        scrollTrigger: {
+                            trigger: wordmarkWrapRef.current,
+                            start: 'top bottom',
+                            once: true,
+                        },
+                    }
+                );
+            }
         },
-        { scope: footerRef }
+        { scope: footerRef, dependencies: [pathname], revertOnUpdate: true }
     );
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -88,26 +80,6 @@ const Footer = () => {
     const handleBackToTop = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
-
-    const handleLinkEnter = contextSafe((e: React.MouseEvent<HTMLElement>) => {
-        gsap.to(e.currentTarget, {
-            x: 4,
-            opacity: 0.65,
-            duration: 0.25,
-            ease: 'power2.out',
-            overwrite: 'auto',
-        });
-    });
-
-    const handleLinkLeave = contextSafe((e: React.MouseEvent<HTMLElement>) => {
-        gsap.to(e.currentTarget, {
-            x: 0,
-            opacity: 1,
-            duration: 0.25,
-            ease: 'power2.inOut',
-            overwrite: 'auto',
-        });
-    });
 
     const handleBtnEnter = contextSafe((e: React.MouseEvent<HTMLButtonElement>) => {
         gsap.to(e.currentTarget, {
@@ -139,7 +111,7 @@ const Footer = () => {
                 {/* Newsletter / Drop Access */}
                 <div className="footer-fade flex flex-col justify-between gap-8 lg:col-span-4">
                     <div>
-                        <p className="text-xs font-medium uppercase tracking-[0.2em] text-background/60">
+                        <p className="text-xs font-medium  tracking-[0.2em] text-background/60">
                             Early Drop Access
                         </p>
                         <h3 className="mt-3 max-w-xs font-syne text-2xl font-bold leading-tight tracking-tight">
@@ -184,34 +156,22 @@ const Footer = () => {
                 <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4 lg:col-span-8">
                     {FOOTER_COLUMNS.map((column) => (
                         <div key={column.title} className="footer-fade">
-                            <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.18em] text-background/50">
+                            <p className="mb-4 text-[11px] font-medium  tracking-[0.18em] text-background/50">
                                 {column.title}
                             </p>
                             <ul className="flex flex-col gap-2.5">
                                 {column.links.map((link) => (
                                     <li key={link.label}>
-                                        {link.external ? (
-                                            <a
-                                                href={link.href}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                onMouseEnter={handleLinkEnter}
-                                                onMouseLeave={handleLinkLeave}
-                                                className="inline-flex items-center gap-1 text-sm text-background/85"
-                                            >
-                                                <span>{link.label}</span>
+                                        <HoverLink
+                                            href={link.href}
+                                            external={link.external}
+                                            className="gap-1 text-sm text-background/85"
+                                        >
+                                            <span>{link.label}</span>
+                                            {link.external && (
                                                 <ArrowUpRight className="h-3 w-3 opacity-60" />
-                                            </a>
-                                        ) : (
-                                            <TransitionLink
-                                                href={link.href}
-                                                onMouseEnter={handleLinkEnter}
-                                                onMouseLeave={handleLinkLeave}
-                                                className="inline-block text-sm text-background/85"
-                                            >
-                                                {link.label}
-                                            </TransitionLink>
-                                        )}
+                                            )}
+                                        </HoverLink>
                                     </li>
                                 ))}
                             </ul>
@@ -221,7 +181,7 @@ const Footer = () => {
             </div>
 
             {/* Meta Bar */}
-            <div className="footer-fade mt-16 flex flex-col items-start justify-between gap-4 border-t border-background/15 pt-6 text-[11px] font-medium uppercase tracking-[0.14em] text-background/55 sm:flex-row sm:items-center">
+            <div className="footer-fade mt-16 flex flex-col items-start justify-between gap-4 border-t border-background/15 pt-6 text-[11px] font-medium  tracking-[0.14em] text-background/55 sm:flex-row sm:items-center">
                 <span>© 2026 Aniwear Studio. All rights reserved.</span>
 
                 <button
@@ -237,8 +197,10 @@ const Footer = () => {
             </div>
 
             {/* Full-Width Display Wordmark */}
-            {/* Full-Width Display Wordmark */}
-            <div className="mt-10 overflow-hidden pt-2 [container-type:inline-size]">
+            <div
+                ref={wordmarkWrapRef}
+                className="mt-10 overflow-hidden pt-2 [container-type:inline-size]"
+            >
                 <p
                     ref={wordmarkRef}
                     className="w-full whitespace-nowrap text-center font-syne text-[11.2cqw] font-extrabold uppercase leading-[0.82] tracking-tighter text-background"
