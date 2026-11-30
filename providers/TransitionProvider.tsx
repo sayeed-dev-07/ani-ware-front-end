@@ -1,20 +1,21 @@
+/* eslint-disable react-hooks/refs */
 'use client';
 
-import React, { Suspense, createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { CustomEase } from 'gsap/CustomEase';
-import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 
-gsap.registerPlugin(SplitText, CustomEase, useGSAP, ScrollTrigger);
+gsap.registerPlugin(SplitText, CustomEase, ScrollTrigger, useGSAP);
 
 gsap.config({
-    force3D: true
-})
+    force3D: true,
+});
 
-const CURTAIN_EASE = 'snapInOut';
+const CURTAIN_EASE = 'aniwearCurtain';
 CustomEase.create(CURTAIN_EASE, 'M0,0 C0.76,0 0.24,1 1,1');
 
 type TransitionContextType = {
@@ -23,109 +24,161 @@ type TransitionContextType = {
 
 const TransitionContext = createContext<TransitionContextType | null>(null);
 
-function PathnameWatcher({ onChange }: { onChange: (path: string) => void }) {
-    const pathname = usePathname();
-
-    useEffect(() => {
-        onChange(pathname);
-    }, [pathname, onChange]);
-
-    return null;
-}
-
 export const TransitionProvider = ({ children }: { children: React.ReactNode }) => {
     const router = useRouter();
-    const [currentPath, setCurrentPath] = useState<string>('');
+    const currentPath = usePathname();
+    const [isBusy, setIsBusy] = useState(false);
+
     const containerRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const overlayRef = useRef<HTMLDivElement>(null);
+    const topCurtainRef = useRef<HTMLDivElement>(null);
+    const bottomCurtainRef = useRef<HTMLDivElement>(null);
     const textRef = useRef<HTMLParagraphElement>(null);
+
     const splitRef = useRef<SplitText | null>(null);
     const isTransitioning = useRef(false);
+    const useSimpleMotionRef = useRef(false);
 
-    // Initial setup: split text with mask and hide overlay off-screen at the bottom
-    useGSAP(
+    // 1. Setup responsive motion mode via gsap.matchMedia()
+    const { contextSafe } = useGSAP(
         () => {
-            const split = SplitText.create(textRef.current, {
-                type: 'chars',
-                mask: 'chars',
-            });
-            splitRef.current = split;
+            const mm = gsap.matchMedia();
 
-            gsap.set(overlayRef.current, { yPercent: 100, autoAlpha: 1 });
-            gsap.set(split.chars, { yPercent: 100 });
+            mm.add(
+                {
+                    isDesktop: '(min-width: 768px) and (prefers-reduced-motion: no-preference)',
+                    isSimple: '(max-width: 767px), (prefers-reduced-motion: reduce)',
+                },
+                (context) => {
+                    const { isSimple } = context.conditions ?? {};
+                    useSimpleMotionRef.current = Boolean(isSimple);
 
-            return () => {
-                split.revert();
-                splitRef.current = null;
-            };
+                    if (isSimple) {
+                        gsap.set(overlayRef.current, { display: 'none', autoAlpha: 0 });
+                        gsap.set(contentRef.current, { clearProps: 'transform,opacity,visibility' });
+                        return;
+                    }
+
+                    gsap.set(overlayRef.current, { display: 'flex', autoAlpha: 0 });
+                    gsap.set(topCurtainRef.current, { yPercent: -100 });
+                    gsap.set(bottomCurtainRef.current, { yPercent: 100 });
+
+                    if (textRef.current) {
+                        const split = SplitText.create(textRef.current, {
+                            type: 'lines',
+                            mask: 'lines',
+                        });
+                        splitRef.current = split;
+                        gsap.set(split.lines, { yPercent: 110 });
+
+                        return () => {
+                            split.revert();
+                            splitRef.current = null;
+                        };
+                    }
+                }
+            );
+
+            return () => mm.revert();
         },
         { scope: containerRef }
     );
 
-    // Exit animation: runs when the new route finishes loading
+    // 2. Exit animation: runs when the new route finishes loading
     useGSAP(
         () => {
-            if (!isTransitioning.current || !splitRef.current) return;
+            if (!isTransitioning.current) return;
+
+            const finishTransition = () => {
+                isTransitioning.current = false;
+                setIsBusy(false);
+                gsap.set(contentRef.current, { clearProps: 'transform,opacity,visibility' });
+                gsap.set(overlayRef.current, { autoAlpha: 0 });
+                ScrollTrigger.refresh();
+            };
+
+            if (useSimpleMotionRef.current || !splitRef.current) {
+                gsap.to(contentRef.current, {
+                    opacity: 1,
+                    duration: 0.22,
+                    ease: 'power2.out',
+                    onComplete: finishTransition,
+                });
+                return;
+            }
 
             gsap.set(contentRef.current, {
-                y: 80,
-                scale: 0.95,
+                y: 24,
                 opacity: 0,
-                transformOrigin: 'center top',
             });
 
             const tl = gsap.timeline({
-                delay: 0.25,
-                onComplete: () => {
-                    isTransitioning.current = false;
-                    gsap.set(contentRef.current, { clearProps: 'transform,opacity' });
-                },
+                delay: 0.12,
+                onComplete: finishTransition,
             });
 
-            tl.to(splitRef.current.chars, {
-                yPercent: -100,
-                duration: 0.4,
-                ease: 'power3.in',
-                stagger: {
-                    each: 0.04,
-                    from: 'random',
-                },
+            tl.to(splitRef.current.lines, {
+                yPercent: -110,
+                duration: 0.35,
+                ease: 'power3.inOut',
             })
                 .to(
-                    overlayRef.current,
+                    topCurtainRef.current,
                     {
                         yPercent: -100,
-                        duration: 0.75,
+                        duration: 0.55,
                         ease: CURTAIN_EASE,
                     },
-                    '-=0.15'
+                    '-=0.12'
+                )
+                .to(
+                    bottomCurtainRef.current,
+                    {
+                        yPercent: 100,
+                        duration: 0.55,
+                        ease: CURTAIN_EASE,
+                    },
+                    '<'
                 )
                 .to(
                     contentRef.current,
                     {
                         y: 0,
-                        scale: 1,
                         opacity: 1,
-                        duration: 0.75,
-                        ease: CURTAIN_EASE,
+                        duration: 0.5,
+                        ease: 'power3.out',
                     },
-                    '-=0.55'
+                    '-=0.35'
                 );
         },
         { scope: containerRef, dependencies: [currentPath] }
     );
 
-    const navigateTo = (href: string) => {
-        const targetPath = new URL(href, window.location.origin).pathname;
+    // 3. Enter animation: triggered on link click
+    const navigateTo = contextSafe((href: string) => {
+        const targetUrl = new URL(href, window.location.origin);
 
-        if (targetPath === currentPath) {
+        if (targetUrl.pathname === currentPath) {
             router.push(href);
             return;
         }
 
-        if (isTransitioning.current || !splitRef.current) return;
+        if (isTransitioning.current) return;
         isTransitioning.current = true;
+        setIsBusy(true);
+
+        if (useSimpleMotionRef.current || !splitRef.current) {
+            gsap.to(contentRef.current, {
+                opacity: 0,
+                duration: 0.16,
+                ease: 'power2.in',
+                onComplete: () => {
+                    router.push(href);
+                },
+            });
+            return;
+        }
 
         const tl = gsap.timeline({
             onComplete: () => {
@@ -133,69 +186,66 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
             },
         });
 
-        tl.set(overlayRef.current, { yPercent: 100 })
-            .set(splitRef.current.chars, { yPercent: 100 })
-            .set(contentRef.current, { transformOrigin: 'center top' })
-            .to(contentRef.current, {
-                y: -24,
-                scale: 0.985,
-                duration: 0.22,
-                ease: 'power2.out',
+        tl.set(overlayRef.current, { display: 'flex', autoAlpha: 1 })
+            .set(topCurtainRef.current, { yPercent: -100 })
+            .set(bottomCurtainRef.current, { yPercent: 100 })
+            .set(splitRef.current.lines, { yPercent: 110 })
+            .to(topCurtainRef.current, {
+                yPercent: 0,
+                duration: 0.48,
+                ease: CURTAIN_EASE,
             })
             .to(
-                overlayRef.current,
+                bottomCurtainRef.current,
                 {
                     yPercent: 0,
-                    duration: 0.75,
-                    ease: CURTAIN_EASE,
-                },
-                '-=0.08'
-            )
-            .to(
-                contentRef.current,
-                {
-                    y: 110,
-                    scale: 0.92,
-                    opacity: 0.3,
-                    duration: 0.75,
+                    duration: 0.48,
                     ease: CURTAIN_EASE,
                 },
                 '<'
             )
             .to(
-                splitRef.current.chars,
+                splitRef.current.lines,
                 {
                     yPercent: 0,
-                    duration: 0.5,
+                    duration: 0.35,
                     ease: 'power3.out',
-                    stagger: {
-                        each: 0.05,
-                        from: 'random',
-                    },
                 },
-                '-=0.25'
-            )
-            .to({}, { duration: 0.2 });
-    };
+                '-=0.18'
+            );
+    });
 
     return (
         <TransitionContext.Provider value={{ navigateTo }}>
-            <Suspense fallback={null}>
-                <PathnameWatcher onChange={setCurrentPath} />
-            </Suspense>
+            <div
+                ref={containerRef}
+                className="overflow-x-clip bg-secondary text-foreground"
+            >
+                <div ref={contentRef} aria-busy={isBusy}>
+                    {children}
+                </div>
 
-            <div className="bg-foreground text-background overflow-x-clip" ref={containerRef}>
-                <div ref={contentRef}>{children}</div>
-
+                {/* Split-Curtain Transition Overlay (hidden in SSR/CSS by default) */}
                 <div
                     ref={overlayRef}
-                    className="fixed inset-0  flex items-center justify-center bg-secondary text-foreground pointer-events-none opacity-0"
+                    aria-hidden="true"
+                    className={`hidden invisible fixed inset-0 z-9998 items-center justify-center overflow-hidden opacity-0 select-none ${isBusy ? 'pointer-events-auto' : 'pointer-events-none'
+                        }`}
                 >
+                    <div
+                        ref={topCurtainRef}
+                        className="absolute top-0 right-0 left-0 h-1/2 bg-secondary will-change-transform"
+                    />
+                    <div
+                        ref={bottomCurtainRef}
+                        className="absolute right-0 bottom-0 left-0 h-1/2 bg-secondary will-change-transform"
+                    />
+
                     <p
                         ref={textRef}
-                        className="font-syne text-[clamp(2.5rem,12vmin,10rem)] font-extrabold leading-none select-none"
+                        className="relative z-10 font-syne text-[clamp(2rem,6vw,4.5rem)] font-extrabold uppercase leading-none tracking-tighter text-foreground"
                     >
-                        Aniwear
+                        ANIWÉAR
                     </p>
                 </div>
             </div>

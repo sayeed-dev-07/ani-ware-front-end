@@ -70,7 +70,7 @@ const ArrivalTile = ({ item }: ArrivalTileProps) => {
     return (
         <TransitionLink
             ref={tileRef}
-            href={`/products/${item.slug}`}
+            href={`/shop/${item.slug}`}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
             className={`arrival-tile relative block w-full overflow-hidden bg-neutral-900 select-none last:flex-1 ${item.aspectClass}`}
@@ -105,7 +105,7 @@ const ArrivalTile = ({ item }: ArrivalTileProps) => {
                 <span className="text-[11px] font-semibold leading-none tracking-wider">
                     {item.index}
                 </span>
-                <span className="text-right text-[10px] font-semibold uppercase leading-tight tracking-wider">
+                <span className="text-right text-[10px] font-semibold  leading-tight tracking-wider">
                     {item.name}
                 </span>
             </div>

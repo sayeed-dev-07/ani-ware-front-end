@@ -8,6 +8,7 @@ import { ArrowUpRight } from 'lucide-react';
 import HoverLink from '@/components/shared/HoverLink';
 import ProductCard from '@/components/shared/ProductCard';
 import { FEATURED_PRODUCTS } from './featuredData';
+import BlockRevealText from '../shared/BlockRevealText';
 
 
 
@@ -59,9 +60,13 @@ const FeaturedSection = () => {
             {/* Section Header */}
             <div className="mb-10 flex flex-col items-start justify-between gap-6 border-b border-background/15 pb-6 sm:flex-row sm:items-end">
                 <div>
-                    <p className="featured-head mb-2 text-xs font-medium  tracking-[0.2em] text-background/60">
-                        Featured Selection
-                    </p>
+                    <BlockRevealText
+                        as="p"
+                        text="( Featured Selection )"
+                        containerClassName="mb-2"
+                        className="text-xs font-medium tracking-[0.2em] text-background/60"
+                        blockColor="bg-secondary"
+                    />
                     <h2 className="featured-head font-syne text-3xl font-bold leading-none tracking-tight sm:text-5xl">
                         Selected Pieces
                     </h2>

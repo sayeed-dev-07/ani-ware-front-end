@@ -9,10 +9,10 @@ export const NAV_CONFIG = {
 };
 
 export const NAV_LINKS: NavItem[] = [
-    { label: 'HOME', href: '/' },
-    { label: 'SHOP ALL', href: '/shop' },
-    { label: 'ABOUT', href: '/about' },
-    { label: 'CONTACT', href: '/contact' },
+    { label: 'Home', href: '/' },
+    { label: 'Shop All', href: '/shop' },
+    { label: 'About', href: '/about' },
+    { label: 'Contact', href: '/contact' },
 ];
 
 export interface SearchItem {

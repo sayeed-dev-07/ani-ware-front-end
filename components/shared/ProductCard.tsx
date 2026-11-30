@@ -137,7 +137,7 @@ const ProductCard = ({
                 className="relative aspect-[3/4] w-full overflow-hidden bg-background/5"
             >
                 <TransitionLink
-                    href={`/products/${product.slug}`}
+                    href={`/shop/${product.slug}`}
                     className="block h-full w-full"
                 >
                     <Image
@@ -203,7 +203,7 @@ const ProductCard = ({
                 <div className="flex items-end justify-between gap-2">
                     <div className="min-w-0">
                         <TransitionLink
-                            href={`/products/${product.slug}`}
+                            href={`/shop/${product.slug}`}
                             className="block truncate text-xs font-medium text-background sm:text-[13px]"
                         >
                             {product.name}

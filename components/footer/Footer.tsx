@@ -8,6 +8,7 @@ import { useGSAP } from '@gsap/react';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import HoverLink from '@/components/shared/HoverLink';
 import { FOOTER_COLUMNS } from './footerData';
+import BlockRevealText from '../shared/BlockRevealText';
 
 
 const Footer = () => {
@@ -111,9 +112,12 @@ const Footer = () => {
                 {/* Newsletter / Drop Access */}
                 <div className="footer-fade flex flex-col justify-between gap-8 lg:col-span-4">
                     <div>
-                        <p className="text-xs font-medium  tracking-[0.2em] text-background/60">
-                            Early Drop Access
-                        </p>
+                        <BlockRevealText
+                            as="p"
+                            text="( Early Drop Access )"
+                            className="text-xs font-medium tracking-[0.2em] text-background/60"
+                            blockColor="bg-secondary"
+                        />
                         <h3 className="mt-3 max-w-xs font-syne text-2xl font-bold leading-tight tracking-tight">
                             Join the archive before public release.
                         </h3>

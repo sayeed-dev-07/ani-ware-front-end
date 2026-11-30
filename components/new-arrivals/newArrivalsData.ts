@@ -9,8 +9,8 @@ export interface ArrivalItem {
 }
 
 export const NEW_ARRIVALS_LEFT = {
-  eyebrow: 'NEW ARRIVALS',
-  title: 'THE ARCHIVE KNIT SERIES',
+  eyebrow: '( New Arrivals )',
+  title: 'The Archive Knit Series',
   tagline: 'Built for\neveryday\nform.',
   description:
     'Luxury isn’t always about occasions. Sometimes it’s simply what you choose every day.',

@@ -76,7 +76,7 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
 
             <div className="relative z-10 flex h-full flex-col justify-between p-5 text-white md:p-7">
                 <div className="flex items-center justify-between text-[11px] font-medium  tracking-[0.16em] text-white/75">
-                    <span className="tabular-nums">{category.index}</span>
+                    <div />
                     <span>{category.count}</span>
                 </div>
 

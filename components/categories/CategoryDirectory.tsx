@@ -8,6 +8,7 @@ import { ArrowUpRight } from 'lucide-react';
 import HoverLink from '@/components/shared/HoverLink';
 import { CATEGORIES } from './categoryData';
 import CategoryCard from './CategoryCard';
+import BlockRevealText from '../shared/BlockRevealText';
 
 
 
@@ -29,7 +30,7 @@ const CategoryDirectory = () => {
                 },
             });
 
-            gsap.set('.category-card', {  autoAlpha: 0 });
+            gsap.set('.category-card', { autoAlpha: 0 });
 
             ScrollTrigger.batch('.category-card', {
                 start: 'top 88%',
@@ -56,9 +57,13 @@ const CategoryDirectory = () => {
         >
             <div className="mb-10 flex flex-col items-start justify-between gap-6 border-b border-background/15 pb-6 sm:flex-row sm:items-end">
                 <div>
-                    <p className="category-head mb-2 text-xs font-medium  tracking-[0.2em] text-background/60">
-                        Index
-                    </p>
+                    <BlockRevealText
+                        as="p"
+                        text="( Index )"
+                        containerClassName="mb-2"
+                        className="text-xs font-medium tracking-[0.2em] text-background/60"
+                        blockColor="bg-secondary"
+                    />
                     <h2 className="category-head font-syne text-3xl font-bold leading-none tracking-tight sm:text-5xl">
                         Shop by Category
                     </h2>

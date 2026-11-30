@@ -20,7 +20,7 @@ const HeroBackground = ({
     return (
         <div
             ref={bgWrapRef}
-            className="absolute inset-x-0 -top-[15%] h-[115%] will-change-transform"
+            className="absolute inset-0 h-full will-change-transform md:inset-x-0 md:-top-[15%] md:h-[115%]"
         >
             {slides.map((slide, idx) => (
                 <div
@@ -28,11 +28,10 @@ const HeroBackground = ({
                     ref={(el) => {
                         bgRefs.current[idx] = el;
                     }}
-                    className={`absolute inset-0 h-full w-full overflow-hidden ${
-                        idx === 0
-                            ? 'z-[2] [clip-path:inset(0%_0%_0%_0%)]'
-                            : 'z-0 [clip-path:inset(100%_0%_0%_0%)]'
-                    }`}
+                    className={`absolute inset-0 h-full w-full overflow-hidden ${idx === 0
+                        ? 'z-[2] [clip-path:inset(0%_0%_0%_0%)]'
+                        : 'z-0 [clip-path:inset(100%_0%_0%_0%)]'
+                        }`}
                 >
                     <Image
                         src={slide.image}
@@ -40,13 +39,13 @@ const HeroBackground = ({
                         fill
                         priority={idx === 0}
                         sizes="100vw"
-                        className="object-cover object-[50%_-10%]"
+                        className="object-cover object-top md:object-[50%_20%]"
                     />
                 </div>
             ))}
 
             {/* Subtle editorial vignette for legibility */}
-            <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/70 via-black/20 to-black/25" />
+            <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/75 via-black/20 to-black/25" />
 
             {/* Depth scrim that darkens as the next section scrolls over */}
             <div

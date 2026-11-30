@@ -13,6 +13,7 @@ import {
     NEW_ARRIVALS_RIGHT,
 } from './newArrivalsData';
 import ArrivalTile from './ArrivalTile';
+import BlockRevealText from '../shared/BlockRevealText';
 
 
 
@@ -102,15 +103,17 @@ const NewArrivalsSection = () => {
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/20" />
 
                     <div className="relative z-10 flex h-full flex-col justify-between p-6 md:p-10">
-                        <span className="arrival-editorial-reveal text-[11px] font-semibold uppercase tracking-[0.2em] text-white/80">
-                            ANIWEAR
-                        </span>
+
 
                         <div className="my-auto pt-16">
-                            <p className="arrival-editorial-reveal mb-2 text-xs font-medium uppercase tracking-[0.22em] text-white/80">
-                                {NEW_ARRIVALS_LEFT.eyebrow}
-                            </p>
-                            <h2 className="arrival-editorial-reveal font-syne text-3xl font-bold uppercase leading-[1.02] tracking-tight sm:text-4xl xl:text-[2.75rem]">
+                            <BlockRevealText
+                                as="p"
+                                text={NEW_ARRIVALS_LEFT.eyebrow}
+                                containerClassName="mb-2"
+                                className="text-xs font-medium tracking-[0.22em] text-white/80"
+                                blockColor="bg-foreground"
+                            />
+                            <h2 className="arrival-editorial-reveal font-syne text-3xl font-bold  leading-[1.02] tracking-tight sm:text-4xl xl:text-[2.75rem]">
                                 {NEW_ARRIVALS_LEFT.title}
                             </h2>
 

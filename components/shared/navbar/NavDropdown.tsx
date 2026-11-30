@@ -99,7 +99,7 @@ const NavDropdown = ({
                                 onMouseEnter={handleLinkEnter}
                                 onMouseLeave={handleLinkLeave}
                                 aria-current={isActive ? 'page' : undefined}
-                                className="nav-link relative flex w-full text-secondary items-center text-xs font-semibold tracking-widest uppercase py-0.5"
+                                className="nav-link relative flex w-full text-secondary items-center text-xs font-semibold tracking-widest  py-0.5"
                             >
                                 <span className="nav-label inline-flex items-center gap-2">
                                     {isActive && (

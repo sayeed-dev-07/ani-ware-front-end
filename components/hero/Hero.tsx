@@ -13,7 +13,7 @@ import HeroText from './HeroText';
 import HeroScrollCta from './HeroScrollCta';
 import HeroPreviewBox from './HeroPreviewBox';
 
-
+gsap.registerPlugin(CustomEase, ScrollTrigger, useGSAP);
 
 const SLIDE_EASE = 'heroClipEase';
 CustomEase.create(SLIDE_EASE, 'M0,0 C0.76,0 0.24,1 1,1');
@@ -93,19 +93,37 @@ const Hero = () => {
                 startProgress(currentIdx);
             };
 
-            const scrollTl = gsap.timeline({
-                scrollTrigger: {
-                    trigger: document.documentElement,
-                    start: 'top top',
-                    end: () => `+=${window.innerHeight}`,
-                    scrub: true,
-                    invalidateOnRefresh: true,
-                },
+            const mm = gsap.matchMedia();
+
+            mm.add('(min-width: 768px)', () => {
+                const scrollTl = gsap.timeline({
+                    scrollTrigger: {
+                        trigger: document.documentElement,
+                        start: 'top top',
+                        end: () => `+=${window.innerHeight}`,
+                        scrub: true,
+                        invalidateOnRefresh: true,
+                    },
+                });
+
+                scrollTl
+                    .to(bgWrapRef.current, { yPercent: 14, scale: 1.04, ease: 'none' }, 0)
+                    .to(scrimRef.current, { opacity: 0.45, ease: 'none' }, 0);
             });
 
-            scrollTl
-                .to(bgWrapRef.current, { yPercent: 14, scale: 1.04, ease: 'none' }, 0)
-                .to(scrimRef.current, { opacity: 0.45, ease: 'none' }, 0);
+            mm.add('(max-width: 767px)', () => {
+                gsap.to(scrimRef.current, {
+                    opacity: 0.45,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: document.documentElement,
+                        start: 'top top',
+                        end: () => `+=${window.innerHeight}`,
+                        scrub: true,
+                        invalidateOnRefresh: true,
+                    },
+                });
+            });
 
             let isPreloaderDone = false;
             try {
@@ -126,6 +144,7 @@ const Hero = () => {
                 isMountedRef.current = false;
                 isAnimatingRef.current = false;
                 window.removeEventListener('aniwear:preloader-done', playHeroIntro);
+                mm.revert();
                 progressTweenRef.current?.kill();
                 slideTlRef.current?.kill();
                 progressTweenRef.current = null;

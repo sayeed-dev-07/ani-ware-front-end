@@ -9,6 +9,7 @@ import { useGSAP } from '@gsap/react';
 import { ArrowUpRight } from 'lucide-react';
 
 import HoverLink from '../shared/HoverLink';
+import BlockRevealText from '../shared/BlockRevealText';
 
 
 
@@ -81,7 +82,7 @@ const BrandManifesto = () => {
         { scope: sectionRef }
     );
 
-    
+
 
     return (
         <section
@@ -94,9 +95,12 @@ const BrandManifesto = () => {
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
                 {/* Left Column: Eyebrow & Brand Specs */}
                 <div className="flex flex-col justify-between gap-6 lg:col-span-3">
-                    <p className="text-xs font-medium  tracking-[0.2em] text-background/60">
-                        Philosophy
-                    </p>
+                    <BlockRevealText
+                        as="p"
+                        text="( Philosophy )"
+                        className="text-xs font-medium tracking-[0.2em] text-background/60"
+                        blockColor="bg-secondary"
+                    />
 
                     <div className="hidden flex-col gap-1 text-[11px] font-medium text-background/50 lg:flex">
                         <span>ANIWEAR STUDIO</span>

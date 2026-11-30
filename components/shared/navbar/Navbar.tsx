@@ -9,8 +9,6 @@ import { NAV_CONFIG } from './navData';
 import HamburgerButton from './HamburgerButton';
 import NavDropdown from './NavDropdown';
 
-
-
 const HIDDEN_ROUTES = ['/login', '/register', '/forgot-password'];
 
 const Navbar = () => {
@@ -132,9 +130,9 @@ const Navbar = () => {
     return (
         <nav
             ref={navRef}
-            className="fixed z-300 sm:top-5 top-0 left-0 sm:left-15  w-full sm:w-[300px] select-none font-cabin"
+            className="pointer-events-none fixed top-0 left-0 z-300 w-full select-none font-cabin sm:top-5 sm:left-15 sm:w-[300px]"
         >
-            <div className="flex items-center justify-between bg-secondary text-foreground px-4 py-3">
+            <div className="pointer-events-auto flex items-center justify-between bg-secondary px-4 py-3 text-foreground">
                 <TransitionLink
                     href="/"
                     onClick={closeMenu}

@@ -6,7 +6,9 @@ import Navbar from "@/components/shared/navbar/Navbar";
 import { Suspense } from "react";
 import PreLoader from "@/utils/PreLoader";
 import SmoothScroll from "@/providers/SmoothScroll";
+import QueryProvider from "@/providers/QueryProvider";
 import Footer from "@/components/footer/Footer";
+import AuthProvider from "@/providers/AuthProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -51,18 +53,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="flex min-h-full flex-col font-cabin">
-        <SmoothScroll>
-          <PreLoader />
-          <TransitionProvider>
-            <Suspense fallback={null}>
-              <Navbar />
-            </Suspense>
-            <main className="flex-1">{children}</main>
-            <Suspense fallback={null}>
-              <Footer />
-            </Suspense>
-          </TransitionProvider>
-        </SmoothScroll>
+        <QueryProvider>
+          <AuthProvider>
+            <SmoothScroll>
+              <PreLoader />
+              <TransitionProvider>
+                <Suspense fallback={null}>
+                  <Navbar />
+                </Suspense>
+                <main className="flex-1">{children}</main>
+                <Suspense fallback={null}>
+                  <Footer />
+                </Suspense>
+              </TransitionProvider>
+            </SmoothScroll>
+          </AuthProvider>
+        </QueryProvider>
       </body>
     </html>
   );
