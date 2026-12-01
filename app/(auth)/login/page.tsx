@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { TransitionLink } from '@/components/shared/TransitionLink';
 import { AuthShell } from '../_components/AuthShell';
@@ -28,7 +28,7 @@ const RegisteredBanner = ({ hidden }: { hidden: boolean }) => {
             role="status"
             className="border border-secondary/30 bg-secondary/10 px-3.5 py-2.5 text-xs text-secondary"
         >
-            Account created. Sign in to continue.
+            account created. sign in to continue.
         </div>
     );
 };
@@ -69,11 +69,11 @@ const LoginPage = () => {
         error && !identifierError && !passwordError ? error.message : null;
 
     return (
-        <AuthShell title="Sign In">
+        <AuthShell title="sign in">
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-
-                <RegisteredBanner hidden={Boolean(error)} />
-
+                <Suspense fallback={null}>
+                    <RegisteredBanner hidden={Boolean(error)} />
+                </Suspense>
 
                 {generalError && (
                     <div
@@ -86,7 +86,7 @@ const LoginPage = () => {
 
                 <AuthInput
                     id="identifier"
-                    label="Username or Email"
+                    label="username or email"
                     autoComplete="username"
                     placeholder="name@example.com"
                     value={identifier}
@@ -96,7 +96,7 @@ const LoginPage = () => {
 
                 <AuthInput
                     id="password"
-                    label="Password"
+                    label="password"
                     type="password"
                     autoComplete="current-password"
                     placeholder="••••••••"
@@ -106,8 +106,8 @@ const LoginPage = () => {
                 />
 
                 <AuthSubmitButton
-                    label="Sign In"
-                    loadingLabel="Signing In..."
+                    label="sign in"
+                    loadingLabel="signing in..."
                     isLoading={isPending}
                 />
             </form>
@@ -115,12 +115,12 @@ const LoginPage = () => {
             <GoogleAuthButton />
 
             <p className="auth-reveal mt-8 text-center text-xs text-background/70">
-                New here?{' '}
+                new here?{' '}
                 <TransitionLink
                     href="/register"
                     className="font-semibold text-secondary underline underline-offset-4 transition-opacity hover:opacity-75"
                 >
-                    Create an account
+                    create an account
                 </TransitionLink>
             </p>
         </AuthShell>

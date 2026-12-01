@@ -1,38 +1,80 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { ArrowLeft } from 'lucide-react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
-import ProductCard from '@/components/product/ProductCard';
-import BlockRevealText from '@/components/shared/BlockRevealText';
 
-import { ProductDetail, ProductReview } from './productData';
+import BlockRevealText from '@/components/shared/BlockRevealText';
+import { useProductBySlug, useProducts } from '@/hooks/useProducts';
+import type { ApiProduct, ApiProductDetail } from '@/types/product';
+
 import ProductGallery from './ProductGallery';
 import ProductInfo from './ProductInfo';
 import ProductReviews from './ProductReviews';
-import { ShopProduct } from '../../_components/shopData';
+import ProductCard, { ProductCardItem } from '@/components/product/ProductCard';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface ProductDetailClientProps {
-    product: ProductDetail;
-    relatedProducts: ShopProduct[];
+    slug: string;
+    initialProduct?: ApiProductDetail | null;
 }
 
-const ProductDetailClient = ({ product, relatedProducts }: ProductDetailClientProps) => {
-    const [reviews, setReviews] = useState<ProductReview[]>(product.reviews);
+function mapRelatedToCard(item: ApiProduct): ProductCardItem {
+    const badge = item.isHotSale
+        ? 'hot sale'
+        : item.isNewArrival
+          ? 'new in'
+          : undefined;
+
+    return {
+        id: item.id,
+        slug: item.slug,
+        name: item.name,
+        price: `$${Number(item.basePrice)}`,
+        badge,
+        image: item.images[0] ?? '/images/placeholder.jpg',
+        hoverImage: item.images[1],
+        alt: `${item.name} editorial view`,
+    };
+}
+
+const ProductDetailClient = ({ slug, initialProduct }: ProductDetailClientProps) => {
     const pageRef = useRef<HTMLElement>(null);
     const relatedGridRef = useRef<HTMLDivElement>(null);
 
-    const ratingAvg = reviews.length
-        ? Number((reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1))
-        : 0;
+    const { data, isLoading, isError, refetch } = useProductBySlug(slug, initialProduct ?? undefined);
+    const product = data ?? null;
+
+    const { data: relatedRes } = useProducts(
+        product
+            ? { category: product.category, limit: 5 }
+            : { limit: 5 }
+    );
+
+    const relatedProducts = useMemo(() => {
+        const list = relatedRes?.data ?? [];
+        return list
+            .filter((item) => item.slug !== slug)
+            .slice(0, 4)
+            .map(mapRelatedToCard);
+    }, [relatedRes?.data, slug]);
+
+    const galleryImages = useMemo(() => {
+        if (!product) return [];
+        return product.images.map((url, idx) => ({
+            url,
+            alt: `${product.name} — view ${idx + 1}`,
+        }));
+    }, [product]);
 
     useGSAP(
         () => {
+            if (!product) return;
+
             gsap.from('.pdp-intro', {
                 y: 20,
                 autoAlpha: 0,
@@ -63,12 +105,55 @@ const ProductDetailClient = ({ product, relatedProducts }: ProductDetailClientPr
                 }
             }
         },
-        { scope: pageRef }
+        { scope: pageRef, dependencies: [product?.id] }
     );
 
-    const handleAddReview = (newReview: ProductReview) => {
-        setReviews((prev) => [newReview, ...prev]);
-    };
+    if (isLoading && !product) {
+        return (
+            <section className="min-h-dvh w-full bg-foreground px-4 pt-24 pb-24 text-background font-cabin md:px-14 md:pt-32">
+                <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+                    <div className="aspect-[3/4] w-full animate-pulse bg-background/10 lg:col-span-7" />
+                    <div className="space-y-4 lg:col-span-5">
+                        <div className="h-4 w-1/3 animate-pulse bg-background/10" />
+                        <div className="h-10 w-3/4 animate-pulse bg-background/10" />
+                        <div className="h-6 w-1/4 animate-pulse bg-background/10" />
+                        <div className="h-24 w-full animate-pulse bg-background/10" />
+                    </div>
+                </div>
+            </section>
+        );
+    }
+
+    if (isError || !product) {
+        return (
+            <section className="flex min-h-dvh w-full flex-col items-center justify-center bg-foreground px-4 text-center text-background font-cabin lowercase">
+                <p className="font-syne text-2xl font-bold tracking-tight">
+                    couldn&apos;t load this piece right now.
+                </p>
+                <div className="mt-6 flex items-center gap-4">
+                    <button
+                        type="button"
+                        onClick={() => refetch()}
+                        className="cursor-pointer bg-background px-5 py-2.5 text-xs font-semibold tracking-[0.12em] text-foreground"
+                    >
+                        try again
+                    </button>
+                    <TransitionLink
+                        href="/shop"
+                        className="border border-background/25 px-5 py-2.5 text-xs font-medium tracking-[0.12em] text-background hover:border-background"
+                    >
+                        back to shop
+                    </TransitionLink>
+                </div>
+            </section>
+        );
+    }
+
+    const badge = product.isHotSale
+        ? 'hot sale'
+        : product.isNewArrival
+          ? 'new in'
+          : undefined;
 
     return (
         <section
@@ -76,41 +161,40 @@ const ProductDetailClient = ({ product, relatedProducts }: ProductDetailClientPr
             className="min-h-dvh w-full bg-foreground px-4 pt-24 pb-24 text-background font-cabin md:px-14 md:pt-32 md:pb-32"
         >
             {/* Breadcrumb / Back Link */}
-            <div className="mb-8 flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.16em] text-background/55">
+            <div className="mb-8 flex items-center justify-between text-[11px] font-medium tracking-[0.16em] lowercase text-background/55">
                 <TransitionLink
                     href="/shop"
                     className="inline-flex items-center gap-2 transition-colors hover:text-background"
                 >
                     <ArrowLeft className="h-3.5 w-3.5" />
-                    <span>Back to Shop</span>
+                    <span>back to shop</span>
                 </TransitionLink>
 
                 <span className="hidden sm:inline">
-                    Archive / {product.category} / {product.name}
+                    archive / {product.category.toLowerCase()} / {product.name.toLowerCase()}
                 </span>
             </div>
 
             {/* Main 2-Column Editorial Layout */}
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
                 <div className="lg:col-span-7">
-                    <ProductGallery images={product.images} badge={product.badge} />
+                    <ProductGallery images={galleryImages} badge={badge} />
                 </div>
 
                 <div className="lg:col-span-5">
-                    <ProductInfo
-                        product={product}
-                        ratingAvg={ratingAvg}
-                        reviewCount={reviews.length}
-                    />
+                    <ProductInfo product={product} />
                 </div>
             </div>
 
             {/* Reviews Section */}
-            <ProductReviews
-                reviews={reviews}
-                ratingAvg={ratingAvg}
-                onAddReview={handleAddReview}
-            />
+            <div id="reviews">
+                <ProductReviews
+                    productId={product.id}
+                    productSlug={product.slug}
+                    reviews={product.reviews}
+                    ratingAvg={Number(product.averageRating) || 0}
+                />
+            </div>
 
             {/* Related Pieces */}
             {relatedProducts.length > 0 && (
@@ -119,27 +203,27 @@ const ProductDetailClient = ({ product, relatedProducts }: ProductDetailClientPr
                         <div>
                             <BlockRevealText
                                 as="p"
-                                text="( Complete the Look )"
+                                text="( complete the look )"
                                 containerClassName="mb-2"
-                                className="text-xs font-medium tracking-[0.2em] text-background/55"
+                                className="text-xs font-medium tracking-[0.2em] lowercase text-background/55"
                                 blockColor="bg-secondary"
                             />
-                            <h2 className="font-syne text-2xl font-bold tracking-tight sm:text-4xl">
-                                Related Pieces
+                            <h2 className="font-syne text-2xl font-bold tracking-tight lowercase sm:text-4xl">
+                                related pieces
                             </h2>
                         </div>
 
                         <TransitionLink
                             href="/shop"
-                            className="text-xs font-bold uppercase tracking-[0.14em] text-background/70 underline underline-offset-4 hover:text-background"
+                            className="text-xs font-semibold tracking-[0.14em] lowercase text-background/70 underline underline-offset-4 hover:text-background"
                         >
-                            View All
+                            view all
                         </TransitionLink>
                     </div>
 
                     <div
                         ref={relatedGridRef}
-                        className="grid grid-cols-1 gap-x-2 gap-y-12 sm:grid-cols-2 lg:grid-cols-4"
+                        className="grid grid-cols-1 gap-x-3 gap-y-12 sm:grid-cols-2 lg:grid-cols-4"
                     >
                         {relatedProducts.map((item) => (
                             <ProductCard key={item.id} product={item} />
