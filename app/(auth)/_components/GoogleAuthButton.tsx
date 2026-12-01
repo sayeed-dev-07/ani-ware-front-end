@@ -5,7 +5,7 @@ import React, { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 
-const API_URL = process.env.API_URL;
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const GoogleAuthButton = () => {
     const wrapperRef = useRef<HTMLDivElement>(null);
