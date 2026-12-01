@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useState } from 'react';
+import React, { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { TransitionLink } from '@/components/shared/TransitionLink';
 import { AuthShell } from '../_components/AuthShell';
@@ -71,9 +71,9 @@ const LoginPage = () => {
     return (
         <AuthShell title="Sign In">
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-                <Suspense fallback={null}>
-                    <RegisteredBanner hidden={Boolean(error)} />
-                </Suspense>
+
+                <RegisteredBanner hidden={Boolean(error)} />
+
 
                 {generalError && (
                     <div

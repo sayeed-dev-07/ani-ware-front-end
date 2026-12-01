@@ -5,12 +5,12 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import {
-    ProductCategory,
     SHOP_CATEGORIES,
     SHOP_SIZES,
     SORT_OPTIONS,
     SortOption,
 } from './shopData';
+import { ProductCategory } from '@/types/product';
 
 gsap.registerPlugin(useGSAP);
 
@@ -93,11 +93,10 @@ const ShopFilters = ({
                                 key={cat.value}
                                 type="button"
                                 onClick={() => onCategoryChange(cat.value)}
-                                className={`cursor-pointer pb-1 text-xs uppercase tracking-[0.16em] transition-colors ${
-                                    isActive
-                                        ? 'border-b border-background font-bold text-background'
-                                        : 'font-medium text-background/50 hover:text-background'
-                                }`}
+                                className={`cursor-pointer pb-1 text-xs uppercase tracking-[0.16em] transition-colors ${isActive
+                                    ? 'border-b border-background font-bold text-background'
+                                    : 'font-medium text-background/50 hover:text-background'
+                                    }`}
                             >
                                 {cat.label}
                             </button>
@@ -174,11 +173,10 @@ const ShopFilters = ({
                                         key={size}
                                         type="button"
                                         onClick={() => onToggleSize(size)}
-                                        className={`min-w-9 cursor-pointer border px-2.5 py-1.5 text-[11px] font-semibold tabular-nums transition-colors ${
-                                            isSelected
-                                                ? 'border-background bg-background text-foreground'
-                                                : 'border-background/20 text-background/75 hover:border-background'
-                                        }`}
+                                        className={`min-w-9 cursor-pointer border px-2.5 py-1.5 text-[11px] font-semibold tabular-nums transition-colors ${isSelected
+                                            ? 'border-background bg-background text-foreground'
+                                            : 'border-background/20 text-background/75 hover:border-background'
+                                            }`}
                                     >
                                         {size}
                                     </button>
@@ -197,22 +195,20 @@ const ShopFilters = ({
                                 <button
                                     type="button"
                                     onClick={onToggleNew}
-                                    className={`cursor-pointer border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] ${
-                                        onlyNew
-                                            ? 'border-background bg-background text-foreground'
-                                            : 'border-background/20 text-background/75 hover:border-background'
-                                    }`}
+                                    className={`cursor-pointer border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] ${onlyNew
+                                        ? 'border-background bg-background text-foreground'
+                                        : 'border-background/20 text-background/75 hover:border-background'
+                                        }`}
                                 >
                                     New Arrivals
                                 </button>
                                 <button
                                     type="button"
                                     onClick={onToggleSale}
-                                    className={`cursor-pointer border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] ${
-                                        onlySale
-                                            ? 'border-background bg-background text-foreground'
-                                            : 'border-background/20 text-background/75 hover:border-background'
-                                    }`}
+                                    className={`cursor-pointer border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] ${onlySale
+                                        ? 'border-background bg-background text-foreground'
+                                        : 'border-background/20 text-background/75 hover:border-background'
+                                        }`}
                                 >
                                     On Sale
                                 </button>

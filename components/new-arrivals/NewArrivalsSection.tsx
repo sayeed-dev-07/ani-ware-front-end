@@ -1,28 +1,89 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
-import {
-    ARRIVAL_COL_LEFT,
-    ARRIVAL_COL_RIGHT,
-    NEW_ARRIVALS_LEFT,
-    NEW_ARRIVALS_RIGHT,
-} from './newArrivalsData';
-import ArrivalTile from './ArrivalTile';
+import { useProducts } from '@/hooks/useProducts';
+import type { ApiProduct } from '@/types/product';
+
+import ArrivalTile, { ArrivalItem } from './ArrivalTile';
 import BlockRevealText from '../shared/BlockRevealText';
 
+const NEW_ARRIVALS_LEFT = {
+    eyebrow: '( New Arrivals )',
+    title: 'The Archive Knit Series',
+    tagline: 'Built for\neveryday\nform.',
+    description:
+        'Luxury isn’t always about occasions. Sometimes it’s simply what you choose every day.',
+    image: 'https://i.pinimg.com/1200x/ea/d4/ea/ead4ea3be25f1b6d51880acaad3e1360.jpg',
+    alt: 'Aniwear New Arrivals left editorial feature',
+};
 
+const NEW_ARRIVALS_RIGHT = {
+    title: 'NEW ARRIVALS',
+    subtitle: 'Autumn / Winter 2026',
+    image: 'https://i.pinimg.com/1200x/5c/19/4c/5c194c5ab5f9e6df463fb72ef9264f69.jpg',
+    alt: 'Aniwear New Arrivals right editorial feature',
+    primaryCta: { label: 'About The Drop', href: '/about' },
+    secondaryCta: { label: 'View All Items', href: '/shop' },
+};
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+const LEFT_ASPECTS = ['aspect-[3/4]', 'aspect-[4/5]', 'aspect-[3/4]', 'aspect-[4/5]'];
+const RIGHT_ASPECTS = ['aspect-[4/5]', 'aspect-[3/4]', 'aspect-[4/5]', 'aspect-[3/4]'];
+
+function mapProductsToColumns(products: ApiProduct[]) {
+    const left: ArrivalItem[] = [];
+    const right: ArrivalItem[] = [];
+
+    products.forEach((product, idx) => {
+        const isLeft = idx % 2 === 0;
+        const colIdx = Math.floor(idx / 2);
+        const aspectList = isLeft ? LEFT_ASPECTS : RIGHT_ASPECTS;
+
+        const tile: ArrivalItem = {
+            id: product.id,
+            slug: product.slug,
+            index: String(idx + 1).padStart(2, '0'),
+            name: product.name,
+            image: product.images[0] ?? '/images/placeholder.jpg',
+            hoverImage: product.images[1],
+            alt: `${product.name} editorial view`,
+            aspectClass: aspectList[colIdx % aspectList.length],
+        };
+
+        if (isLeft) {
+            left.push(tile);
+        } else {
+            right.push(tile);
+        }
+    });
+
+    return { left, right };
+}
 
 const NewArrivalsSection = () => {
     const sectionRef = useRef<HTMLElement>(null);
+    const gridRef = useRef<HTMLDivElement>(null);
 
+    const { data, isLoading } = useProducts({
+        isNewArrival: true,
+        limit: 8,
+    });
+
+    const { left: leftCol, right: rightCol } = useMemo(
+        () => mapProductsToColumns(data?.data ?? []),
+        [data]
+    );
+    const tileCount = leftCol.length + rightCol.length;
+
+    // Editorial text reveals (runs once)
     const { contextSafe } = useGSAP(
         () => {
-            // Left & right editorial text reveals
             gsap.from('.arrival-editorial-reveal', {
                 autoAlpha: 0,
                 duration: 0.8,
@@ -35,26 +96,41 @@ const NewArrivalsSection = () => {
                     once: true,
                 },
             });
+        },
+        { scope: sectionRef }
+    );
 
-            // One-by-one image card reveal as each tile enters the viewport
-            gsap.set('.arrival-tile', { autoAlpha: 0 });
+    // Tile reveal after backend products load
+    useGSAP(
+        () => {
+            if (!gridRef.current || tileCount === 0) return;
+            const tiles = gridRef.current.querySelectorAll('.arrival-tile');
+            if (!tiles.length) return;
 
-            ScrollTrigger.batch('.arrival-tile', {
+            gsap.set(tiles, { autoAlpha: 0 });
+
+            ScrollTrigger.batch(tiles, {
                 start: 'top 88%',
                 once: true,
                 onEnter: (batch) => {
                     gsap.to(batch, {
                         autoAlpha: 1,
                         duration: 0.8,
-                        stagger: 0.14,
+                        stagger: 0.12,
                         ease: 'power3.out',
                         overwrite: 'auto',
                         clearProps: 'transform,opacity',
                     });
                 },
             });
+
+            ScrollTrigger.refresh();
         },
-        { scope: sectionRef }
+        {
+            scope: gridRef,
+            dependencies: [tileCount],
+            revertOnUpdate: true,
+        }
     );
 
     const handlePillEnter = contextSafe((e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -103,8 +179,6 @@ const NewArrivalsSection = () => {
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/20" />
 
                     <div className="relative z-10 flex h-full flex-col justify-between p-6 md:p-10">
-
-
                         <div className="my-auto pt-16">
                             <BlockRevealText
                                 as="p"
@@ -113,7 +187,7 @@ const NewArrivalsSection = () => {
                                 className="text-xs font-medium tracking-[0.22em] text-white/80"
                                 blockColor="bg-foreground"
                             />
-                            <h2 className="arrival-editorial-reveal font-syne text-3xl font-bold  leading-[1.02] tracking-tight sm:text-4xl xl:text-[2.75rem]">
+                            <h2 className="arrival-editorial-reveal font-syne text-3xl font-bold leading-[1.02] tracking-tight sm:text-4xl xl:text-[2.75rem]">
                                 {NEW_ARRIVALS_LEFT.title}
                             </h2>
 
@@ -132,18 +206,44 @@ const NewArrivalsSection = () => {
                 </div>
 
                 {/* MIDDLE COLUMN: Tight Asymmetric 2-Column Numbered Grid */}
-                <div className="arrival-grid grid grid-cols-2 gap-[2px] bg-white/15 p-[2px] lg:py-0">
-                    <div className="flex h-full flex-col gap-[2px]">
-                        {ARRIVAL_COL_LEFT.map((item) => (
-                            <ArrivalTile key={item.id} item={item} />
-                        ))}
-                    </div>
+                <div
+                    ref={gridRef}
+                    className="arrival-grid grid grid-cols-2 gap-[2px] bg-white/15 p-[2px] lg:py-0"
+                >
+                    {isLoading ? (
+                        <>
+                            <div className="flex h-full flex-col gap-[2px]">
+                                {LEFT_ASPECTS.map((aspect, i) => (
+                                    <div
+                                        key={`sk-l-${i}`}
+                                        className={`w-full animate-pulse bg-neutral-900 ${aspect}`}
+                                    />
+                                ))}
+                            </div>
+                            <div className="flex h-full flex-col gap-[2px]">
+                                {RIGHT_ASPECTS.map((aspect, i) => (
+                                    <div
+                                        key={`sk-r-${i}`}
+                                        className={`w-full animate-pulse bg-neutral-900 ${aspect}`}
+                                    />
+                                ))}
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            <div className="flex h-full flex-col gap-[2px]">
+                                {leftCol.map((item) => (
+                                    <ArrivalTile key={item.id} item={item} />
+                                ))}
+                            </div>
 
-                    <div className="flex h-full flex-col gap-[2px]">
-                        {ARRIVAL_COL_RIGHT.map((item) => (
-                            <ArrivalTile key={item.id} item={item} />
-                        ))}
-                    </div>
+                            <div className="flex h-full flex-col gap-[2px]">
+                                {rightCol.map((item) => (
+                                    <ArrivalTile key={item.id} item={item} />
+                                ))}
+                            </div>
+                        </>
+                    )}
                 </div>
 
                 {/* RIGHT COLUMN: Sticky Feature + Pill CTAs */}

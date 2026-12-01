@@ -3,12 +3,12 @@ import { Cabin, Geist, Geist_Mono, Syne } from "next/font/google";
 import "./globals.css";
 import { TransitionProvider } from "@/providers/TransitionProvider";
 import Navbar from "@/components/shared/navbar/Navbar";
-import { Suspense } from "react";
 import PreLoader from "@/utils/PreLoader";
 import SmoothScroll from "@/providers/SmoothScroll";
 import QueryProvider from "@/providers/QueryProvider";
 import Footer from "@/components/footer/Footer";
 import AuthProvider from "@/providers/AuthProvider";
+import CartDrawer from "@/components/cart/CartDrawer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -58,13 +58,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <SmoothScroll>
               <PreLoader />
               <TransitionProvider>
-                <Suspense fallback={null}>
-                  <Navbar />
-                </Suspense>
+
+                <Navbar />
+                <CartDrawer />
+
                 <main className="flex-1">{children}</main>
-                <Suspense fallback={null}>
-                  <Footer />
-                </Suspense>
+
+                <Footer />
+
               </TransitionProvider>
             </SmoothScroll>
           </AuthProvider>

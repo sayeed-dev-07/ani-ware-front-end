@@ -4,7 +4,6 @@ import FeaturedSection from '@/components/featured/FeaturedSection';
 import Hero from '@/components/hero/Hero';
 import BrandManifesto from '@/components/manifesto/BrandManifesto';
 import NewArrivalsSection from '@/components/new-arrivals/NewArrivalsSection';
-import ServicesStrip from '@/components/services/ServicesStrip';
 
 const page = () => {
   return (

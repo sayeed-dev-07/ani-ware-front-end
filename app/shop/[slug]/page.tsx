@@ -1,18 +1,25 @@
-export const instant = false
 import React from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-
-import ProductDetailClient from './_components/ProductDetailClient';
-import { getProductBySlug, getRelatedProducts } from './_components/productData';
+import { productService } from '@/services/product.service';
+import ProductDetailClient from '@/components/product/ProductDetailClient';
 
 interface ProductPageProps {
     params: Promise<{ slug: string }>;
 }
 
+async function fetchProduct(slug: string) {
+    try {
+        const res = await productService.getProductBySlug(slug);
+        return res.data;
+    } catch {
+        return null;
+    }
+}
+
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
     const { slug } = await params;
-    const product = getProductBySlug(slug);
+    const product = await fetchProduct(slug);
 
     if (!product) {
         return { title: 'Product Not Found | AniWear' };
@@ -20,19 +27,17 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
     return {
         title: `${product.name} | AniWear`,
-        description: product.description,
+        description: product.description ?? `Shop ${product.name} at AniWear.`,
     };
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
     const { slug } = await params;
-    const product = getProductBySlug(slug);
+    const product = await fetchProduct(slug);
 
     if (!product) {
         notFound();
     }
 
-    const relatedProducts = getRelatedProducts(slug, 4);
-
-    return <ProductDetailClient product={product} relatedProducts={relatedProducts} />;
+    return <ProductDetailClient initialProduct={product} />;
 }

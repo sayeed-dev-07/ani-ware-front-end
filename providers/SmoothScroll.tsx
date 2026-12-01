@@ -1,7 +1,7 @@
 // providers/LenisProvider.tsx
 'use client';
 
-import React, { Suspense, useEffect, useRef } from 'react';
+import React, {  useEffect, useRef } from 'react';
 import { ReactLenis, useLenis, type LenisRef } from 'lenis/react';
 import type { LenisOptions } from 'lenis';
 import gsap from 'gsap';
@@ -118,9 +118,9 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
 
     return (
         <ReactLenis root ref={lenisRef} options={LENIS_OPTIONS}>
-            <Suspense fallback={null}>
-                <LenisRouteReset />
-            </Suspense>
+
+            <LenisRouteReset />
+
             {children}
         </ReactLenis>
     );

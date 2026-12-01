@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { ArrowLeft } from 'lucide-react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
-import ProductCard from '@/components/shared/ProductCard';
+import ProductCard from '@/components/product/ProductCard';
 import BlockRevealText from '@/components/shared/BlockRevealText';
 
 import { ProductDetail, ProductReview } from './productData';

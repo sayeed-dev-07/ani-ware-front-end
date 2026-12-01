@@ -1,5 +1,6 @@
-import React, { Suspense } from 'react';
-import ShopClient from './_components/ShopClient';
+import ShopClient from '@/components/shop/ShopClient';
+
+
 
 
 export const metadata = {
@@ -9,8 +10,6 @@ export const metadata = {
 
 export default function ShopPage() {
     return (
-        <Suspense fallback={null}>
             <ShopClient />
-        </Suspense>
     );
 }
