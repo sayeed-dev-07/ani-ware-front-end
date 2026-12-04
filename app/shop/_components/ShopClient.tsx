@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -5,8 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { ArrowLeft, ArrowRight, X } from 'lucide-react';
-import BlockRevealText from '@/components/shared/BlockRevealText';
+import { Loader2, X } from 'lucide-react';
 
 import { useProducts } from '@/hooks/useProducts';
 import type { ApiProduct, ProductCategory, ProductFilters } from '@/types/product';
@@ -19,50 +19,15 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 const VALID_CATEGORIES = new Set(SHOP_CATEGORIES.map((c) => c.value));
 const PAGE_LIMIT = 12;
 
-const CATEGORY_COPY: Record<
-    ProductCategory | 'ALL',
-    { eyebrow: string; title: string; note: string }
-> = {
-    ALL: {
-        eyebrow: '( the full wardrobe )',
-        title: 'every piece, built to stay.',
-        note: 'designed in small runs for people who care how fabric falls, ages, and feels after the hundredth wear.',
-    },
-    JACKET: {
-        eyebrow: '( outerwear )',
-        title: 'jackets & heavy layers.',
-        note: 'structured shells, 400gsm fleece, and cropped cuts made to anchor whatever you throw on underneath.',
-    },
-    TSHIRT: {
-        eyebrow: '( daily rotation )',
-        title: 'heavyweight tees.',
-        note: 'dropped shoulders, thick collars that never bacon, and dry-hand cotton that softens with every wash.',
-    },
-    PANTS: {
-        eyebrow: '( silhouettes )',
-        title: 'trousers & cargos.',
-        note: 'wide-leg drape and clean tailoring engineered to stack cleanly over boots or sneakers.',
-    },
-    SHIRT: {
-        eyebrow: '( shirting )',
-        title: 'structured shirts.',
-        note: 'crisp weaves and relaxed cuts that move easily from late-night studio hours to quiet mornings.',
-    },
-    JERSEY: {
-        eyebrow: '( archive sport )',
-        title: 'knitted & mesh jerseys.',
-        note: 'oversized athletic forms reimagined in monochrome palettes and heavyweight textures.',
-    },
-    SHOES: {
-        eyebrow: '( footwear )',
-        title: 'grounded footwear.',
-        note: 'solid soles and understated silhouettes built to carry the whole outfit.',
-    },
-    DRESS: {
-        eyebrow: '( draped form )',
-        title: 'minimalist dresses.',
-        note: 'fluid movement, clean lines, and effortless layering without the noise.',
-    },
+const CATEGORY_TITLES: Record<ProductCategory | 'ALL', string> = {
+    ALL: 'all pieces',
+    JACKET: 'jackets',
+    TSHIRT: 't-shirts',
+    SHIRT: 'shirts',
+    PANTS: 'pants',
+    DRESS: 'dresses',
+    JERSEY: 'jerseys',
+    SHOES: 'shoes',
 };
 
 function mapSortToApi(sort: SortOption): Pick<ProductFilters, 'sortBy' | 'sortOrder'> {
@@ -119,10 +84,13 @@ const ShopClient = () => {
     const [page, setPage] = useState(1);
     const [isFilterOpen, setIsFilterOpen] = useState(false);
 
+    // Accumulated products for "load more"
+    const [loadedProducts, setLoadedProducts] = useState<ApiProduct[]>([]);
+
     const pageRef = useRef<HTMLElement>(null);
     const gridRef = useRef<HTMLDivElement>(null);
 
-    // Debounce search input so typing doesn't spam GET /api/products
+    // Debounce search input
     useEffect(() => {
         const timer = window.setTimeout(() => {
             setDebouncedSearch(searchQuery.trim());
@@ -148,47 +116,55 @@ const ShopClient = () => {
 
     const { data, isLoading, isError, isFetching, refetch } = useProducts(filters);
 
-    const products = useMemo(
-        () => (data?.data ?? []).map(mapApiProductToCard),
-        [data]
-    );
-    const meta = data?.meta;
-    const copy = CATEGORY_COPY[activeCategory] ?? CATEGORY_COPY.ALL;
-    const totalCount = meta?.total ?? products.length;
+    // Sync fetched page into accumulated list
+    useEffect(() => {
+        if (!data?.data) return;
 
-    // Header intro animation (runs once)
-    useGSAP(
-        () => {
-            gsap.from('.shop-head', {
-                y: 24,
-                autoAlpha: 0,
-                duration: 0.75,
-                stagger: 0.08,
-                ease: 'power3.out',
-                clearProps: 'transform,opacity',
+        if (page === 1) {
+            setLoadedProducts(data.data);
+        } else {
+            setLoadedProducts((prev) => {
+                const seen = new Set(prev.map((p) => p.id));
+                const next = data.data.filter((p) => !seen.has(p.id));
+                return [...prev, ...next];
             });
-        },
-        { scope: pageRef }
+        }
+    }, [data, page]);
+
+    const products = useMemo(
+        () => loadedProducts.map(mapApiProductToCard),
+        [loadedProducts]
     );
 
-    // One-by-one card reveal whenever the fetched product list changes
+    const meta = data?.meta;
+    const totalCount = meta?.total ?? products.length;
+    const hasMore = Boolean(meta?.hasNextPage) && products.length < totalCount;
+    const isInitialLoading = isLoading && page === 1 && products.length === 0;
+    const isLoadingMore = isFetching && page > 1;
+    const progressPct = totalCount > 0 ? Math.min(100, (products.length / totalCount) * 100) : 0;
+
+    // Reveal only newly mounted cards so "load more" never flickers existing ones
     useGSAP(
         () => {
             if (!gridRef.current || products.length === 0) return;
-            const cards = gridRef.current.querySelectorAll('.product-card');
-            if (!cards.length) return;
 
-            gsap.set(cards, { y: 28, autoAlpha: 0 });
+            const unrevealed = gridRef.current.querySelectorAll(
+                '.product-card:not([data-revealed="true"])'
+            );
+            if (!unrevealed.length) return;
 
-            ScrollTrigger.batch(cards, {
-                start: 'top 90%',
+            gsap.set(unrevealed, {  autoAlpha: 0 });
+
+            ScrollTrigger.batch(unrevealed, {
+                start: 'top 92%',
                 once: true,
                 onEnter: (batch) => {
+                    batch.forEach((el) => el.setAttribute('data-revealed', 'true'));
                     gsap.to(batch, {
-                        y: 0,
+                        
                         autoAlpha: 1,
-                        duration: 0.75,
-                        stagger: 0.07,
+                        duration: 0.6,
+                        stagger: 0.05,
                         ease: 'power3.out',
                         overwrite: 'auto',
                         clearProps: 'transform,opacity',
@@ -200,37 +176,30 @@ const ShopClient = () => {
         },
         {
             scope: gridRef,
-            dependencies: [products],
-            revertOnUpdate: true,
+            dependencies: [products.length],
         }
     );
 
-    const handleCategoryChange = (cat: ProductCategory | 'ALL') => {
-        setActiveCategory(cat);
+    const resetAndUpdate = (updater: () => void) => {
         setPage(1);
+        updater();
+    };
+
+    const handleCategoryChange = (cat: ProductCategory | 'ALL') => {
+        resetAndUpdate(() => setActiveCategory(cat));
     };
 
     const handleToggleSize = (size: string) => {
-        setSelectedSizes((prev) =>
-            prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]
+        resetAndUpdate(() =>
+            setSelectedSizes((prev) =>
+                prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]
+            )
         );
-        setPage(1);
     };
 
-    const handleToggleNew = () => {
-        setOnlyNew((prev) => !prev);
-        setPage(1);
-    };
-
-    const handleToggleSale = () => {
-        setOnlySale((prev) => !prev);
-        setPage(1);
-    };
-
-    const handleSortChange = (sort: SortOption) => {
-        setSortBy(sort);
-        setPage(1);
-    };
+    const handleToggleNew = () => resetAndUpdate(() => setOnlyNew((prev) => !prev));
+    const handleToggleSale = () => resetAndUpdate(() => setOnlySale((prev) => !prev));
+    const handleSortChange = (sort: SortOption) => resetAndUpdate(() => setSortBy(sort));
 
     const handleClearAll = () => {
         setActiveCategory('ALL');
@@ -243,56 +212,29 @@ const ShopClient = () => {
         setPage(1);
     };
 
-    const handlePageChange = (nextPage: number) => {
-        setPage(nextPage);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
     const activeFilterCount =
-        selectedSizes.length +
-        (onlyNew ? 1 : 0) +
-        (onlySale ? 1 : 0) +
-        (activeCategory !== 'ALL' ? 1 : 0);
+        selectedSizes.length + (onlyNew ? 1 : 0) + (onlySale ? 1 : 0);
 
-    const hasAnyActiveTag = activeFilterCount > 0 || Boolean(debouncedSearch);
+    const hasAnyActiveTag =
+        activeFilterCount > 0 || activeCategory !== 'ALL' || Boolean(debouncedSearch);
 
     return (
         <section
             ref={pageRef}
-            className="min-h-dvh w-full bg-foreground px-4 pt-28 pb-24 text-background font-cabin md:px-14 md:pt-36 md:pb-32"
+            className="min-h-dvh w-full bg-foreground px-4 pt-24 pb-24 text-background font-cabin lowercase md:px-14 md:pt-32 md:pb-32"
         >
-            {/* Editorial Header */}
-            <header className="mb-10 border-b border-background/15 pb-10 md:mb-12 md:pb-12">
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-                    <div className="lg:col-span-8">
-                        <BlockRevealText
-                            as="p"
-                            text={copy.eyebrow}
-                            useScrollTrigger={false}
-                            containerClassName="mb-3"
-                            className="text-xs font-medium tracking-[0.18em] lowercase text-background/55"
-                            blockColor="bg-secondary"
-                        />
+            {/* Minimal Editorial Header */}
+            <header className="mb-6 flex items-baseline justify-between gap-4">
+                <h1 className="font-syne text-3xl font-bold tracking-tight sm:text-5xl">
+                    {CATEGORY_TITLES[activeCategory] ?? 'all pieces'}
+                    <span className="ml-2.5 align-top font-cabin text-xs font-medium text-background/45 tabular-nums sm:text-sm">
+                        ({String(totalCount).padStart(2, '0')})
+                    </span>
+                </h1>
 
-                        <h1 className="shop-head font-syne text-4xl font-bold leading-[0.98] tracking-tight lowercase sm:text-6xl xl:text-7xl">
-                            {copy.title}
-                            <span className="ml-3 align-top font-cabin text-sm font-medium tracking-normal text-background/45 tabular-nums sm:text-base">
-                                ({String(totalCount).padStart(2, '0')})
-                            </span>
-                        </h1>
-                    </div>
-
-                    <div className="shop-head flex flex-col items-start gap-2 lg:col-span-4 lg:items-end lg:text-right">
-                        <p className="max-w-sm text-sm leading-relaxed lowercase text-background/65">
-                            {copy.note}
-                        </p>
-                        <p className="text-[11px] tracking-[0.14em] lowercase text-background/40 tabular-nums">
-                            {isLoading
-                                ? 'curating pieces...'
-                                : `showing ${products.length} of ${totalCount} pieces`}
-                        </p>
-                    </div>
-                </div>
+                <span className="text-[11px] tracking-[0.1em] text-background/45 tabular-nums">
+                    {isInitialLoading ? 'loading...' : `${products.length} / ${totalCount}`}
+                </span>
             </header>
 
             {/* Filters & Sorting */}
@@ -316,18 +258,14 @@ const ShopClient = () => {
                 resultCount={totalCount}
             />
 
-            {/* Active Filter Pills Strip */}
+            {/* Active Filter Chips */}
             {hasAnyActiveTag && (
-                <div className="mb-8 flex flex-wrap items-center gap-2 text-xs lowercase">
-                    <span className="mr-1 text-[11px] tracking-[0.12em] text-background/45">
-                        active:
-                    </span>
-
+                <div className="mb-6 flex flex-wrap items-center gap-2 text-[11px]">
                     {activeCategory !== 'ALL' && (
                         <button
                             type="button"
                             onClick={() => handleCategoryChange('ALL')}
-                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-2.5 py-1 text-background/80 transition-colors hover:border-background hover:text-background"
+                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-2.5 py-1 text-background/75 transition-colors hover:border-background hover:text-background"
                         >
                             <span>{activeCategory.toLowerCase()}</span>
                             <X className="h-3 w-3" />
@@ -342,7 +280,7 @@ const ShopClient = () => {
                                 setDebouncedSearch('');
                                 setPage(1);
                             }}
-                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-2.5 py-1 text-background/80 transition-colors hover:border-background hover:text-background"
+                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-2.5 py-1 text-background/75 transition-colors hover:border-background hover:text-background"
                         >
                             <span>&ldquo;{debouncedSearch}&rdquo;</span>
                             <X className="h-3 w-3" />
@@ -354,7 +292,7 @@ const ShopClient = () => {
                             key={size}
                             type="button"
                             onClick={() => handleToggleSize(size)}
-                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-2.5 py-1 text-background/80 transition-colors hover:border-background hover:text-background"
+                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-2.5 py-1 text-background/75 transition-colors hover:border-background hover:text-background"
                         >
                             <span>size {size.toLowerCase()}</span>
                             <X className="h-3 w-3" />
@@ -365,7 +303,7 @@ const ShopClient = () => {
                         <button
                             type="button"
                             onClick={handleToggleNew}
-                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-2.5 py-1 text-background/80 transition-colors hover:border-background hover:text-background"
+                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-2.5 py-1 text-background/75 transition-colors hover:border-background hover:text-background"
                         >
                             <span>new arrivals</span>
                             <X className="h-3 w-3" />
@@ -376,7 +314,7 @@ const ShopClient = () => {
                         <button
                             type="button"
                             onClick={handleToggleSale}
-                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-2.5 py-1 text-background/80 transition-colors hover:border-background hover:text-background"
+                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-2.5 py-1 text-background/75 transition-colors hover:border-background hover:text-background"
                         >
                             <span>on sale</span>
                             <X className="h-3 w-3" />
@@ -386,7 +324,7 @@ const ShopClient = () => {
                     <button
                         type="button"
                         onClick={handleClearAll}
-                        className="ml-1 cursor-pointer text-[11px] underline underline-offset-4 text-background/55 transition-colors hover:text-background"
+                        className="ml-1 cursor-pointer text-background/50 underline underline-offset-4 transition-colors hover:text-background"
                     >
                         clear all
                     </button>
@@ -394,39 +332,36 @@ const ShopClient = () => {
             )}
 
             {/* Loading Skeleton */}
-            {isLoading ? (
-                <div className="grid grid-cols-1 gap-x-3 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            {isInitialLoading ? (
+                <div className="grid grid-cols-2 gap-x-3 gap-y-10 lg:grid-cols-4">
                     {Array.from({ length: 8 }).map((_, idx) => (
-                        <div key={idx} className="space-y-3">
+                        <div key={idx} className="space-y-2.5">
                             <div className="aspect-[3/4] w-full animate-pulse bg-background/10" />
-                            <div className="h-3.5 w-2/3 animate-pulse bg-background/10" />
+                            <div className="h-3 w-2/3 animate-pulse bg-background/10" />
                             <div className="h-3 w-1/4 animate-pulse bg-background/10" />
                         </div>
                     ))}
                 </div>
-            ) : isError ? (
+            ) : isError && products.length === 0 ? (
                 /* Error State */
-                <div className="flex flex-col items-center justify-center border-t border-b border-background/15 py-24 text-center lowercase">
-                    <p className="font-syne text-2xl font-bold tracking-tight">
-                        we couldn&apos;t load the rack right now.
-                    </p>
-                    <p className="mt-2 max-w-xs text-xs leading-relaxed text-background/60">
-                        looks like a quick hiccup on the wire. give it another try.
+                <div className="flex flex-col items-center justify-center border-y border-background/15 py-20 text-center">
+                    <p className="font-syne text-xl font-bold tracking-tight">
+                        couldn&apos;t load products.
                     </p>
                     <button
                         type="button"
                         onClick={() => refetch()}
-                        className="mt-6 cursor-pointer bg-background px-6 py-3 text-xs font-semibold tracking-[0.12em] lowercase text-foreground transition-opacity hover:opacity-90"
+                        className="mt-5 cursor-pointer bg-background px-5 py-2.5 text-xs font-semibold tracking-[0.1em] text-foreground transition-opacity hover:opacity-90"
                     >
                         try again
                     </button>
                 </div>
             ) : products.length > 0 ? (
-                /* Product Grid + Editorial Pagination */
+                /* Product Grid + Load More */
                 <>
                     <div
                         ref={gridRef}
-                        className={`grid grid-cols-1 gap-x-3 gap-y-14 transition-opacity duration-200 sm:grid-cols-2 lg:grid-cols-4 ${isFetching ? 'opacity-60' : 'opacity-100'
+                        className={`grid grid-cols-2 gap-x-3 gap-y-12 transition-opacity duration-200 lg:grid-cols-4 ${isFetching && page === 1 ? 'opacity-50' : 'opacity-100'
                             }`}
                     >
                         {products.map((product) => (
@@ -434,53 +369,51 @@ const ShopClient = () => {
                         ))}
                     </div>
 
-                    {meta && meta.totalPages > 1 && (
-                        <nav
-                            aria-label="pagination"
-                            className="mt-20 flex items-center justify-between border-t border-background/15 pt-8 lowercase"
-                        >
-                            <button
-                                type="button"
-                                disabled={!meta.hasPrevPage || isFetching}
-                                onClick={() => handlePageChange(meta.currentPage - 1)}
-                                className="inline-flex cursor-pointer items-center gap-2 border border-background/25 px-4 py-2.5 text-xs font-medium tracking-[0.1em] text-background transition-colors hover:border-background disabled:cursor-not-allowed disabled:opacity-30"
-                            >
-                                <ArrowLeft className="h-3.5 w-3.5" />
-                                <span>previous</span>
-                            </button>
-
-                            <span className="text-xs tracking-[0.14em] text-background/55 tabular-nums">
-                                page {String(meta.currentPage).padStart(2, '0')} /{' '}
-                                {String(meta.totalPages).padStart(2, '0')}
+                    {/* Load More Footer */}
+                    <div className="mt-16 flex flex-col items-center gap-4">
+                        <div className="flex flex-col items-center gap-2">
+                            <span className="text-[11px] tracking-[0.1em] text-background/50 tabular-nums">
+                                showing {products.length} of {totalCount}
                             </span>
+                            <div className="h-[1px] w-40 bg-background/15">
+                                <div
+                                    className="h-full bg-background transition-all duration-500"
+                                    style={{ width: `${progressPct}%` }}
+                                />
+                            </div>
+                        </div>
 
+                        {hasMore && (
                             <button
                                 type="button"
-                                disabled={!meta.hasNextPage || isFetching}
-                                onClick={() => handlePageChange(meta.currentPage + 1)}
-                                className="inline-flex cursor-pointer items-center gap-2 border border-background/25 px-4 py-2.5 text-xs font-medium tracking-[0.1em] text-background transition-colors hover:border-background disabled:cursor-not-allowed disabled:opacity-30"
+                                disabled={isLoadingMore}
+                                onClick={() => setPage((p) => p + 1)}
+                                className="inline-flex min-w-44 cursor-pointer items-center justify-center gap-2 border border-background/30 px-6 py-3 text-xs font-semibold tracking-[0.12em] text-background transition-colors hover:border-background hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                <span>next</span>
-                                <ArrowRight className="h-3.5 w-3.5" />
+                                {isLoadingMore ? (
+                                    <>
+                                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                        <span>loading...</span>
+                                    </>
+                                ) : (
+                                    <span>load more</span>
+                                )}
                             </button>
-                        </nav>
-                    )}
+                        )}
+                    </div>
                 </>
             ) : (
                 /* Empty State */
-                <div className="flex flex-col items-center justify-center border-t border-b border-background/15 py-24 text-center lowercase">
-                    <p className="font-syne text-2xl font-bold tracking-tight">
-                        nothing fits that exact combo yet.
-                    </p>
-                    <p className="mt-2 max-w-xs text-xs leading-relaxed text-background/60">
-                        try loosening a size or category filter to see the rest of the drop.
+                <div className="flex flex-col items-center justify-center border-y border-background/15 py-20 text-center">
+                    <p className="font-syne text-xl font-bold tracking-tight">
+                        no pieces match these filters.
                     </p>
                     <button
                         type="button"
                         onClick={handleClearAll}
-                        className="mt-6 cursor-pointer bg-background px-6 py-3 text-xs font-semibold tracking-[0.12em] lowercase text-foreground transition-opacity hover:opacity-90"
+                        className="mt-5 cursor-pointer bg-background px-5 py-2.5 text-xs font-semibold tracking-[0.1em] text-foreground transition-opacity hover:opacity-90"
                     >
-                        see all pieces
+                        reset filters
                     </button>
                 </div>
             )}

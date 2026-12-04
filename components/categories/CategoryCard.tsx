@@ -22,39 +22,55 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
     const imgRef = useRef<HTMLImageElement>(null);
     const videoRef = useRef<HTMLVideoElement>(null);
     const arrowRef = useRef<SVGSVGElement>(null);
+    const lineRef = useRef<HTMLSpanElement>(null);
 
-    // Track md+ breakpoint so <video> is never mounted or fetched on mobile
-    useGSAP(() => {
-        const mm = gsap.matchMedia();
+    // Mount <video> only on md+ viewports
+    useGSAP(
+        () => {
+            const mm = gsap.matchMedia();
 
-        mm.add('(min-width: 768px)', () => {
-            setIsDesktop(true);
-            return () => setIsDesktop(false);
-        });
+            mm.add('(min-width: 768px)', () => {
+                setIsDesktop(true);
+                return () => setIsDesktop(false);
+            });
 
-        return () => mm.revert();
-    }, { scope: cardRef });
+            return () => mm.revert();
+        },
+        { scope: cardRef }
+    );
 
-    // Attach hover animations & video playback only on md+ screens
+    // Smooth GPU-composited hover animations on md+
     useGSAP(
         () => {
             const card = cardRef.current;
             if (!card || !isDesktop) return;
 
+            gsap.set(lineRef.current, { scaleX: 0, transformOrigin: 'left center' });
+
             const onEnter = (e: PointerEvent) => {
                 if (e.pointerType !== 'mouse') return;
 
                 gsap.to(imgRef.current, {
-                    scale: 1.05,
-                    duration: 0.7,
+                    scale: 1.04,
+                    duration: 0.85,
                     ease: 'power3.out',
+                    force3D: true,
                     overwrite: 'auto',
                 });
 
                 gsap.to(arrowRef.current, {
-                    x: 3,
-                    y: -3,
-                    duration: 0.3,
+                    x: 2,
+                    y: -2,
+                    opacity: 1,
+                    duration: 0.35,
+                    ease: 'power3.out',
+                    force3D: true,
+                    overwrite: 'auto',
+                });
+
+                gsap.to(lineRef.current, {
+                    scaleX: 1,
+                    duration: 0.45,
                     ease: 'power3.out',
                     overwrite: 'auto',
                 });
@@ -62,12 +78,13 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
                 const video = videoRef.current;
                 if (video) {
                     video.currentTime = 0;
-                    video.play().catch(() => {});
+                    video.play().catch(() => { });
                     gsap.to(video, {
                         opacity: 1,
                         scale: 1.03,
-                        duration: 0.45,
-                        ease: 'power3.out',
+                        duration: 0.55,
+                        ease: 'power2.out',
+                        force3D: true,
                         overwrite: 'auto',
                     });
                 }
@@ -78,15 +95,25 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
 
                 gsap.to(imgRef.current, {
                     scale: 1,
-                    duration: 0.65,
+                    duration: 0.75,
                     ease: 'power2.inOut',
+                    force3D: true,
                     overwrite: 'auto',
                 });
 
                 gsap.to(arrowRef.current, {
                     x: 0,
                     y: 0,
-                    duration: 0.3,
+                    opacity: 0.75,
+                    duration: 0.35,
+                    ease: 'power2.inOut',
+                    force3D: true,
+                    overwrite: 'auto',
+                });
+
+                gsap.to(lineRef.current, {
+                    scaleX: 0,
+                    duration: 0.35,
                     ease: 'power2.inOut',
                     overwrite: 'auto',
                 });
@@ -96,8 +123,9 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
                     gsap.to(video, {
                         opacity: 0,
                         scale: 1,
-                        duration: 0.4,
+                        duration: 0.45,
                         ease: 'power2.inOut',
+                        force3D: true,
                         overwrite: 'auto',
                         onComplete: () => {
                             video.pause();
@@ -133,7 +161,7 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
                 className="object-cover object-[50%_20%] will-change-transform"
             />
 
-            {/* Hover Video (only mounted on md+ viewports) */}
+            {/* Hover Video (md+ only) */}
             {isDesktop && category.video && (
                 <video
                     ref={videoRef}
@@ -147,30 +175,27 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
                 />
             )}
 
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+            {/* Subtle Bottom Scrim */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/55 to-transparent" />
 
-            <div className="relative z-10 flex h-full flex-col justify-between p-5 text-white md:p-7">
-                <div className="flex items-center justify-between text-[11px] font-medium tracking-[0.16em] text-white/75">
-                    <span>{category.index}</span>
-                    <span>{category.count}</span>
-                </div>
-
-                <div className="flex items-end justify-between gap-4">
-                    <div>
-                        <h3 className="font-syne text-2xl font-bold leading-none tracking-tight sm:text-3xl">
-                            {category.name}
-                        </h3>
-                        <p className="mt-1.5 text-xs text-white/75">
-                            {category.subtitle}
-                        </p>
-                    </div>
-
-                    <ArrowUpRight
-                        ref={arrowRef}
-                        strokeWidth={1.6}
-                        className="h-5 w-5 shrink-0 text-white"
+            {/* Minimal Bottom Label */}
+            <div className="relative z-10 flex h-full items-end justify-between p-3.5 text-white md:p-4">
+                <div className="relative inline-block pb-1">
+                    <h3 className="font-syne text-xl font-semibold leading-none tracking-tight lowercase sm:text-2xl">
+                        {category.name}
+                    </h3>
+                    <span
+                        ref={lineRef}
+                        aria-hidden="true"
+                        className="absolute bottom-0 left-0 h-[1px] w-full bg-white/85"
                     />
                 </div>
+
+                <ArrowUpRight
+                    ref={arrowRef}
+                    strokeWidth={1.5}
+                    className="h-4 w-4 shrink-0 text-white/75 will-change-transform"
+                />
             </div>
         </TransitionLink>
     );

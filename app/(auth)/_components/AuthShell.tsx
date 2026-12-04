@@ -1,10 +1,14 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ArrowLeft } from 'lucide-react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
+import { useAuthStore } from '@/stores/useAuthStore';
+
+gsap.registerPlugin(useGSAP);
 
 interface AuthShellProps {
     eyebrow?: string;
@@ -13,10 +17,25 @@ interface AuthShellProps {
 }
 
 export const AuthShell = ({ eyebrow = 'Account', title, children }: AuthShellProps) => {
+    const router = useRouter();
     const containerRef = useRef<HTMLDivElement>(null);
+    const user = useAuthStore((s) => s.user);
+    const isInitialized = useAuthStore((s) => s.isInitialized);
+
+    useLayoutEffect(() => {
+        if (isInitialized && user) {
+            router.replace('/');
+        }
+    }, [isInitialized, user, router]);
+
+    useEffect(() => {
+        router.prefetch('/');
+    }, [router]);
 
     const { contextSafe } = useGSAP(
         () => {
+            if (!isInitialized || user || !containerRef.current) return;
+
             gsap.from('.auth-reveal', {
                 y: 16,
                 autoAlpha: 0,
@@ -26,7 +45,7 @@ export const AuthShell = ({ eyebrow = 'Account', title, children }: AuthShellPro
                 clearProps: 'transform,opacity',
             });
         },
-        { scope: containerRef }
+        { scope: containerRef, dependencies: [isInitialized, user] }
     );
 
     const handleBackEnter = contextSafe((e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -46,6 +65,10 @@ export const AuthShell = ({ eyebrow = 'Account', title, children }: AuthShellPro
     const handlePressUp = contextSafe((e: React.PointerEvent<HTMLElement>) => {
         gsap.to(e.currentTarget, { scale: 1, duration: 0.25, ease: 'power3.out', overwrite: 'auto' });
     });
+
+    if (!isInitialized || user) {
+        return <main className="min-h-dvh w-full bg-foreground" />;
+    }
 
     return (
         <main

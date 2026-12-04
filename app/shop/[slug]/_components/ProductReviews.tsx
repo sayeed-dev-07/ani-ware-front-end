@@ -56,7 +56,7 @@ const ProductReviews = ({
         }
     }, [isFormOpen]);
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.SubmitEvent) => {
         e.preventDefault();
         if (!comment.trim()) return;
 

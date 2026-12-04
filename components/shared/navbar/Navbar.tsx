@@ -15,7 +15,7 @@ import NavDropdown from './NavDropdown';
 
 gsap.registerPlugin(useGSAP);
 
-const HIDDEN_ROUTES = ['/login', '/register', '/forgot-password'];
+const HIDDEN_ROUTES = ['/login', '/register', '/forgot-password', '/admin'];
 
 const Navbar = () => {
     const pathname = usePathname();

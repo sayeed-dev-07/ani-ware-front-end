@@ -159,7 +159,6 @@ const ShopClient = () => {
     useGSAP(
         () => {
             gsap.from('.shop-head', {
-                y: 24,
                 autoAlpha: 0,
                 duration: 0.75,
                 stagger: 0.08,
@@ -177,14 +176,13 @@ const ShopClient = () => {
             const cards = gridRef.current.querySelectorAll('.product-card');
             if (!cards.length) return;
 
-            gsap.set(cards, { y: 28, autoAlpha: 0 });
+            gsap.set(cards, { autoAlpha: 0 });
 
             ScrollTrigger.batch(cards, {
                 start: 'top 90%',
                 once: true,
                 onEnter: (batch) => {
                     gsap.to(batch, {
-                        y: 0,
                         autoAlpha: 1,
                         duration: 0.75,
                         stagger: 0.07,

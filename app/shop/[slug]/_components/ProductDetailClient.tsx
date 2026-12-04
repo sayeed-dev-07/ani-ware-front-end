@@ -4,15 +4,13 @@ import React, { useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { ArrowLeft } from 'lucide-react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
-
 import BlockRevealText from '@/components/shared/BlockRevealText';
 import { useProductBySlug, useProducts } from '@/hooks/useProducts';
 import type { ApiProduct, ApiProductDetail } from '@/types/product';
 
 import ProductGallery from './ProductGallery';
-import ProductInfo from './ProductInfo';
+import ProductInfo, { ProductDetailsLeft } from './ProductInfo';
 import ProductReviews from './ProductReviews';
 import ProductCard, { ProductCardItem } from '@/components/product/ProductCard';
 
@@ -27,8 +25,8 @@ function mapRelatedToCard(item: ApiProduct): ProductCardItem {
     const badge = item.isHotSale
         ? 'hot sale'
         : item.isNewArrival
-          ? 'new in'
-          : undefined;
+            ? 'new in'
+            : undefined;
 
     return {
         id: item.id,
@@ -46,13 +44,14 @@ const ProductDetailClient = ({ slug, initialProduct }: ProductDetailClientProps)
     const pageRef = useRef<HTMLElement>(null);
     const relatedGridRef = useRef<HTMLDivElement>(null);
 
-    const { data, isLoading, isError, refetch } = useProductBySlug(slug, initialProduct ?? undefined);
+    const { data, isLoading, isError, refetch } = useProductBySlug(
+        slug,
+        initialProduct ?? undefined
+    );
     const product = data ?? null;
 
     const { data: relatedRes } = useProducts(
-        product
-            ? { category: product.category, limit: 5 }
-            : { limit: 5 }
+        product ? { category: product.category, limit: 5 } : { limit: 5 }
     );
 
     const relatedProducts = useMemo(() => {
@@ -111,13 +110,17 @@ const ProductDetailClient = ({ slug, initialProduct }: ProductDetailClientProps)
     if (isLoading && !product) {
         return (
             <section className="min-h-dvh w-full bg-foreground px-4 pt-24 pb-24 text-background font-cabin md:px-14 md:pt-32">
-                <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-                    <div className="aspect-[3/4] w-full animate-pulse bg-background/10 lg:col-span-7" />
-                    <div className="space-y-4 lg:col-span-5">
-                        <div className="h-4 w-1/3 animate-pulse bg-background/10" />
-                        <div className="h-10 w-3/4 animate-pulse bg-background/10" />
-                        <div className="h-6 w-1/4 animate-pulse bg-background/10" />
+                <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+                    <div className="space-y-4 lg:col-span-3 lg:pt-20">
+                        <div className="h-3 w-1/3 animate-pulse bg-background/10" />
+                        <div className="h-8 w-3/4 animate-pulse bg-background/10" />
                         <div className="h-24 w-full animate-pulse bg-background/10" />
+                    </div>
+                    <div className="aspect-[3/4] w-full animate-pulse bg-background/10 lg:col-span-5" />
+                    <div className="space-y-4 lg:col-span-4 lg:pt-20">
+                        <div className="h-6 w-1/4 animate-pulse bg-background/10" />
+                        <div className="h-12 w-full animate-pulse bg-background/10" />
+                        <div className="h-12 w-full animate-pulse bg-background/10" />
                     </div>
                 </div>
             </section>
@@ -152,36 +155,28 @@ const ProductDetailClient = ({ slug, initialProduct }: ProductDetailClientProps)
     const badge = product.isHotSale
         ? 'hot sale'
         : product.isNewArrival
-          ? 'new in'
-          : undefined;
+            ? 'new in'
+            : undefined;
 
     return (
         <section
             ref={pageRef}
-            className="min-h-dvh w-full bg-foreground px-4 pt-24 pb-24 text-background font-cabin md:px-14 md:pt-32 md:pb-32"
+            className="min-h-dvh w-full bg-foreground px-4 pt-24 pb-24 text-background font-cabin md:px-14 md:pt-28 md:pb-32"
         >
-            {/* Breadcrumb / Back Link */}
-            <div className="mb-8 flex items-center justify-between text-[11px] font-medium tracking-[0.16em] lowercase text-background/55">
-                <TransitionLink
-                    href="/shop"
-                    className="inline-flex items-center gap-2 transition-colors hover:text-background"
-                >
-                    <ArrowLeft className="h-3.5 w-3.5" />
-                    <span>back to shop</span>
-                </TransitionLink>
+            {/* 3-Column Editorial Layout: Left Info (Middle + Top Back) | Center Images | Right Purchase (Middle) */}
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-10 xl:gap-14">
+                {/* Left Column: Back on Top-Left, Details Centered */}
+                <div className="order-2 lg:order-1 lg:col-span-3 lg:sticky lg:top-20 lg:flex lg:min-h-[calc(100dvh-6rem)] lg:flex-col lg:py-6">
+                    <ProductDetailsLeft product={product} />
+                </div>
 
-                <span className="hidden sm:inline">
-                    archive / {product.category.toLowerCase()} / {product.name.toLowerCase()}
-                </span>
-            </div>
-
-            {/* Main 2-Column Editorial Layout */}
-            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-                <div className="lg:col-span-7">
+                {/* Middle Column: Scrollable Editorial Image Stack */}
+                <div className="order-1 lg:order-2 lg:col-span-5">
                     <ProductGallery images={galleryImages} badge={badge} />
                 </div>
 
-                <div className="lg:col-span-5">
+                {/* Right Column: Sticky & Vertically Centered */}
+                <div className="order-3 lg:order-3 lg:col-span-4 lg:sticky lg:top-20 lg:flex lg:min-h-[calc(100dvh-6rem)] lg:flex-col lg:justify-center lg:py-6">
                     <ProductInfo product={product} />
                 </div>
             </div>

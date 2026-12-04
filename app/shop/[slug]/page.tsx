@@ -2,7 +2,8 @@ import React from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { productService } from '@/services/product.service';
-import ProductDetailClient from '@/components/product/ProductDetailClient';
+import ProductDetailClient from './_components/ProductDetailClient';
+
 
 interface ProductPageProps {
     params: Promise<{ slug: string }>;
@@ -39,5 +40,5 @@ export default async function ProductPage({ params }: ProductPageProps) {
         notFound();
     }
 
-    return <ProductDetailClient initialProduct={product} />;
+    return <ProductDetailClient slug={slug} initialProduct={product} />;
 }

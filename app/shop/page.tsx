@@ -1,5 +1,6 @@
-import ShopClient from '@/components/shop/ShopClient';
+
 import { Suspense } from 'react';
+import ShopClient from './_components/ShopClient';
 
 
 

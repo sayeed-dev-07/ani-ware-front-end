@@ -1,14 +1,11 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
 import { ArrowUpRight, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
 import { useCartStore } from '@/stores/useCartStore';
-
-gsap.registerPlugin(useGSAP);
 
 const CartDrawer = () => {
     const [mounted, setMounted] = useState(false);
@@ -20,20 +17,22 @@ const CartDrawer = () => {
     const removeItem = useCartStore((s) => s.removeItem);
     const clearCart = useCartStore((s) => s.clearCart);
 
-    const rootRef = useRef<HTMLDivElement>(null);
-    const backdropRef = useRef<HTMLDivElement>(null);
-    const panelRef = useRef<HTMLElement>(null);
-
     useEffect(() => {
         setMounted(true);
     }, []);
 
-    // Close on Escape and lock background scroll while open
+    // Close on Escape and lock scroll without horizontal layout shift
     useEffect(() => {
         if (!isOpen) return;
 
+        const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
         const prevOverflow = document.body.style.overflow;
+        const prevPaddingRight = document.body.style.paddingRight;
+
         document.body.style.overflow = 'hidden';
+        if (scrollbarWidth > 0) {
+            document.body.style.paddingRight = `${scrollbarWidth}px`;
+        }
 
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') closeCart();
@@ -42,71 +41,10 @@ const CartDrawer = () => {
 
         return () => {
             document.body.style.overflow = prevOverflow;
+            document.body.style.paddingRight = prevPaddingRight;
             window.removeEventListener('keydown', handleKeyDown);
         };
     }, [isOpen, closeCart]);
-
-    const isFirstRender = useRef(true);
-
-    useGSAP(
-        () => {
-            if (!mounted || !rootRef.current || !panelRef.current || !backdropRef.current) return;
-
-            if (isFirstRender.current) {
-                isFirstRender.current = false;
-                gsap.set(rootRef.current, { pointerEvents: isOpen ? 'auto' : 'none' });
-                gsap.set(backdropRef.current, { autoAlpha: isOpen ? 1 : 0 });
-                gsap.set(panelRef.current, { xPercent: isOpen ? 0 : 100 });
-                return;
-            }
-
-            if (isOpen) {
-                gsap.set(rootRef.current, { pointerEvents: 'auto' });
-
-                gsap.timeline()
-                    .to(
-                        backdropRef.current,
-                        { autoAlpha: 1, duration: 0.35, ease: 'power2.out', overwrite: 'auto' },
-                        0
-                    )
-                    .to(
-                        panelRef.current,
-                        { xPercent: 0, duration: 0.5, ease: 'power4.out', overwrite: 'auto' },
-                        0
-                    );
-            } else {
-                gsap.timeline({
-                    onComplete: () => {
-                        if (rootRef.current) {
-                            gsap.set(rootRef.current, { pointerEvents: 'none' });
-                        }
-                    },
-                })
-                    .to(
-                        panelRef.current,
-                        { xPercent: 100, duration: 0.4, ease: 'power3.inOut', overwrite: 'auto' },
-                        0
-                    )
-                    .to(
-                        backdropRef.current,
-                        { autoAlpha: 0, duration: 0.3, ease: 'power2.inOut', overwrite: 'auto' },
-                        0
-                    );
-            }
-        },
-        { scope: rootRef, dependencies: [isOpen, mounted] }
-    );
-
-    // Set initial off-screen state once mounted
-    useGSAP(
-        () => {
-            if (!mounted) return;
-            gsap.set(rootRef.current, { pointerEvents: 'none' });
-            gsap.set(backdropRef.current, { autoAlpha: 0 });
-            gsap.set(panelRef.current, { xPercent: 100 });
-        },
-        { scope: rootRef, dependencies: [mounted] }
-    );
 
     if (!mounted) return null;
 
@@ -115,24 +53,24 @@ const CartDrawer = () => {
 
     return (
         <div
-            ref={rootRef}
             aria-hidden={!isOpen}
-            className="pointer-events-none fixed inset-0 z-400 flex justify-end font-cabin select-none"
+            className={`fixed inset-0 z-400 flex justify-end font-cabin select-none ${isOpen ? 'pointer-events-auto' : 'pointer-events-none'
+                }`}
         >
             {/* Dimmed Backdrop */}
             <div
-                ref={backdropRef}
                 onClick={closeCart}
-                className="invisible fixed inset-0 bg-black/60 backdrop-blur-[2px] opacity-0"
+                className={`fixed inset-0 bg-black/60 transition-opacity duration-300 ease-out will-change-opacity ${isOpen ? 'opacity-100' : 'opacity-0'
+                    }`}
             />
 
             {/* Right-Side Full-Height Drawer */}
             <aside
-                ref={panelRef}
                 role="dialog"
                 aria-modal="true"
                 aria-label="Shopping Bag"
-                className="relative z-10 flex h-dvh w-full max-w-[440px]  flex-col border-l border-background/15 bg-foreground text-background shadow-2xl will-change-transform"
+                className={`relative z-10 flex h-dvh w-full max-w-[440px] flex-col border-l border-background/15 bg-foreground text-background transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform [contain:layout_style_paint] ${isOpen ? 'translate-x-0' : 'translate-x-full'
+                    }`}
             >
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-background/15 px-6 py-5">
@@ -166,11 +104,8 @@ const CartDrawer = () => {
                     </div>
                 </div>
 
-                {/* Scrollable Items Area (data-lenis-prevent stops Lenis from hijacking drawer scroll) */}
-                <div
-                    data-lenis-prevent
-                    className="flex-1 overflow-y-auto px-6 py-4"
-                >
+                {/* Scrollable Items Area */}
+                <div data-lenis-prevent className="flex-1 overflow-y-auto px-6 py-4">
                     {items.length === 0 ? (
                         <div className="flex h-full flex-col items-center justify-center text-center">
                             <div className="flex h-12 w-12 items-center justify-center border border-background/15 text-background/50">
@@ -198,7 +133,6 @@ const CartDrawer = () => {
                                     key={item.productVariantId}
                                     className="flex gap-4 py-5 first:pt-2"
                                 >
-                                    {/* Product Thumbnail */}
                                     <TransitionLink
                                         href={`/shop/${item.slug}`}
                                         onClick={closeCart}
@@ -213,7 +147,6 @@ const CartDrawer = () => {
                                         />
                                     </TransitionLink>
 
-                                    {/* Details + Controls */}
                                     <div className="flex min-w-0 flex-1 flex-col justify-between">
                                         <div>
                                             <div className="flex items-start justify-between gap-2">
@@ -244,7 +177,6 @@ const CartDrawer = () => {
                                         </div>
 
                                         <div className="mt-3 flex items-center justify-between">
-                                            {/* Quantity Stepper */}
                                             <div className="flex items-center border border-background/20">
                                                 <button
                                                     type="button"
@@ -278,7 +210,6 @@ const CartDrawer = () => {
                                                 </button>
                                             </div>
 
-                                            {/* Line Price */}
                                             <div className="text-right tabular-nums">
                                                 <p className="text-sm font-bold">
                                                     ${(item.unitPrice * item.quantity).toFixed(2)}

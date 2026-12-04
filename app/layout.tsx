@@ -9,6 +9,7 @@ import QueryProvider from "@/providers/QueryProvider";
 import Footer from "@/components/footer/Footer";
 import AuthProvider from "@/providers/AuthProvider";
 import CartDrawer from "@/components/cart/CartDrawer";
+import RoamingCat from "@/components/shared/RoamingCat";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -61,7 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
                 <Navbar />
                 <CartDrawer />
-
+                <RoamingCat initialDelayMs={5000} intervalMs={10000} />
                 <main className="flex-1">{children}</main>
 
                 <Footer />

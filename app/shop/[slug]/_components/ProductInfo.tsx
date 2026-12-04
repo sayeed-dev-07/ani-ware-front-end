@@ -1,9 +1,11 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { Check, Heart, Minus, Plus, ShoppingBag, Star } from 'lucide-react';
+import { ArrowLeft, Check, Heart, Minus, Plus, ShoppingBag, Star } from 'lucide-react';
+import { TransitionLink } from '@/components/shared/TransitionLink';
 import BlockRevealText from '@/components/shared/BlockRevealText';
 import { useCartStore } from '@/stores/useCartStore';
 import { useWishlist } from '@/hooks/useWishlist';
@@ -34,6 +36,19 @@ interface SpecRowItem {
     label: string;
     content: string;
 }
+
+const DEFAULT_SPECS: SpecRowItem[] = [
+    {
+        label: 'fit & proportions',
+        content:
+            'relaxed cut with clean drape. stay true to size for the intended silhouette or size down for a closer line.',
+    },
+    {
+        label: 'care & dispatch',
+        content:
+            'cold gentle wash inside out and line dry away from direct sun. ships within 24–48 hours with 14-day exchanges.',
+    },
+];
 
 const SpecRow = ({ spec }: { spec: SpecRowItem }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -80,7 +95,7 @@ const SpecRow = ({ spec }: { spec: SpecRowItem }) => {
                 type="button"
                 onClick={() => setIsOpen((prev) => !prev)}
                 aria-expanded={isOpen}
-                className="flex w-full cursor-pointer items-center justify-between py-4 text-left"
+                className="flex w-full cursor-pointer items-center justify-between py-3.5 text-left"
             >
                 <span className="text-xs font-semibold tracking-[0.14em] lowercase text-background">
                     {spec.label}
@@ -93,7 +108,7 @@ const SpecRow = ({ spec }: { spec: SpecRowItem }) => {
                 ref={contentRef}
                 className="h-0 overflow-hidden opacity-0 [clip-path:inset(0%_0%_100%_0%)]"
             >
-                <p className="pb-5 text-xs leading-relaxed lowercase text-background/65">
+                <p className="pb-4 text-xs leading-relaxed lowercase text-background/65">
                     {spec.content}
                 </p>
             </div>
@@ -105,6 +120,48 @@ interface ProductInfoProps {
     product: ApiProductDetail;
 }
 
+/** Left Column: Back link pinned top-left, details vertically centered */
+export const ProductDetailsLeft = ({ product }: ProductInfoProps) => {
+    return (
+        <div className="flex flex-1 flex-col font-cabin lowercase">
+            <TransitionLink
+                href="/shop"
+                className="pdp-intro mb-6 inline-flex self-start items-center gap-1.5 text-[11px] font-medium tracking-[0.14em] text-background/55 transition-colors hover:text-background lg:mb-0"
+            >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>back</span>
+            </TransitionLink>
+
+            <div className="lg:my-auto">
+                <BlockRevealText
+                    as="p"
+                    text={`( ${product.brand ? `${product.brand.toLowerCase()} / ` : ''}${product.category.toLowerCase()} )`}
+                    useScrollTrigger={false}
+                    className="text-[11px] font-medium tracking-[0.18em] text-background/50"
+                    blockColor="bg-secondary"
+                />
+
+                <h1 className="pdp-intro mt-2.5 font-syne text-2xl font-bold leading-[1.08] tracking-tight sm:text-3xl">
+                    {product.name}
+                </h1>
+
+                {product.description && (
+                    <p className="pdp-intro mt-5 text-xs leading-relaxed text-background/70 sm:text-sm">
+                        {product.description}
+                    </p>
+                )}
+
+                <div className="pdp-intro mt-8 border-t border-background/15">
+                    {DEFAULT_SPECS.map((spec) => (
+                        <SpecRow key={spec.label} spec={spec} />
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+/** Right Column: Price, rating, color/size selectors, quantity, and Add to Bag */
 const ProductInfo = ({ product }: ProductInfoProps) => {
     const [mounted, setMounted] = useState(false);
 
@@ -178,19 +235,6 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
     const isWishlisted = mounted ? checkWishlisted(product.id) : false;
     const ratingAvg = Number(product.averageRating) || 0;
 
-    const specs: SpecRowItem[] = [
-        {
-            label: 'fit & proportions',
-            content:
-                'relaxed cut with clean drape. stay true to size for the intended silhouette or size down for a closer line.',
-        },
-        {
-            label: 'care & dispatch',
-            content:
-                'cold gentle wash inside out and line dry away from direct sun. ships within 24–48 hours with 14-day exchanges.',
-        },
-    ];
-
     const handleColorSelect = (color: string) => {
         setSelectedColor(color);
         const matching = product.variants.filter((v) => v.color === color);
@@ -225,23 +269,13 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
     };
 
     return (
-        <div className="font-cabin lowercase lg:sticky lg:top-28 lg:self-start">
-            <BlockRevealText
-                as="p"
-                text={`( ${product.brand ? `${product.brand.toLowerCase()} / ` : ''}${product.category.toLowerCase()} )`}
-                useScrollTrigger={false}
-                className="text-xs font-medium tracking-[0.2em] text-background/55"
-                blockColor="bg-secondary"
-            />
-
-            <h1 className="pdp-intro mt-3 font-syne text-3xl font-bold leading-[1.04] tracking-tight sm:text-4xl">
-                {product.name}
-            </h1>
-
+        <div className="font-cabin lowercase">
             {/* Price + Rating Row */}
-            <div className="pdp-intro mt-4 flex items-center justify-between border-b border-background/15 pb-5">
+            <div className="pdp-intro flex items-center justify-between border-b border-background/15 pb-5">
                 <div className="flex items-baseline gap-3">
-                    <span className="text-xl font-bold tabular-nums">${pricing.finalPrice}</span>
+                    <span className="font-syne text-2xl font-bold tabular-nums">
+                        ${pricing.finalPrice}
+                    </span>
                     {pricing.compareAtPrice && (
                         <span className="text-sm text-background/45 line-through tabular-nums">
                             ${pricing.compareAtPrice}
@@ -266,15 +300,9 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                 </a>
             </div>
 
-            {product.description && (
-                <p className="pdp-intro mt-5 text-sm leading-relaxed text-background/70">
-                    {product.description}
-                </p>
-            )}
-
             {/* Color Selector */}
             {colors.length > 0 && (
-                <div className="pdp-intro mt-7">
+                <div className="pdp-intro mt-6">
                     <div className="mb-3 flex items-center justify-between text-xs">
                         <span className="font-medium tracking-[0.14em] text-background/55">
                             color
@@ -343,7 +371,7 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                         </span>
                     </div>
 
-                    <div className="grid grid-cols-5 gap-2">
+                    <div className="grid grid-cols-4 gap-2">
                         {variantsForColor.map((variant) => {
                             const isSelected = variant.size === selectedSize;
                             const soldOut = variant.stock === 0;
@@ -372,27 +400,33 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
             )}
 
             {/* Quantity + Actions */}
-            <div className="pdp-intro mt-7 flex flex-col gap-3">
-                <div className="flex items-stretch gap-2.5">
+            <div className="pdp-intro mt-6 flex flex-col gap-3">
+                <div className="flex items-stretch gap-2">
                     <div className="flex items-center border border-background/25">
                         <button
                             type="button"
                             disabled={safeQuantity <= 1 || isOutOfStock || isMaxInCart}
                             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                             aria-label="Decrease quantity"
-                            className="cursor-pointer px-3 py-3 text-background/70 hover:text-background disabled:cursor-not-allowed disabled:opacity-30"
+                            className="cursor-pointer px-2.5 py-3 text-background/70 hover:text-background disabled:cursor-not-allowed disabled:opacity-30"
                         >
                             <Minus className="h-3.5 w-3.5" />
                         </button>
-                        <span className="w-8 text-center text-xs font-bold tabular-nums">
+                        <span className="w-7 text-center text-xs font-bold tabular-nums">
                             {safeQuantity}
                         </span>
                         <button
                             type="button"
-                            disabled={safeQuantity >= remainingStock || isOutOfStock || isMaxInCart}
-                            onClick={() => setQuantity((q) => Math.min(remainingStock, q + 1))}
+                            disabled={
+                                safeQuantity >= remainingStock ||
+                                isOutOfStock ||
+                                isMaxInCart
+                            }
+                            onClick={() =>
+                                setQuantity((q) => Math.min(remainingStock, q + 1))
+                            }
                             aria-label="Increase quantity"
-                            className="cursor-pointer px-3 py-3 text-background/70 hover:text-background disabled:cursor-not-allowed disabled:opacity-30"
+                            className="cursor-pointer px-2.5 py-3 text-background/70 hover:text-background disabled:cursor-not-allowed disabled:opacity-30"
                         >
                             <Plus className="h-3.5 w-3.5" />
                         </button>
@@ -402,12 +436,12 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                         type="button"
                         disabled={isOutOfStock || isMaxInCart}
                         onClick={handleAddToBag}
-                        className="flex flex-1 cursor-pointer items-center justify-center gap-2 bg-background px-6 py-3.5 text-xs font-semibold tracking-[0.14em] text-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex flex-1 cursor-pointer items-center justify-center gap-2 bg-background px-4 py-3.5 text-xs font-semibold tracking-[0.14em] text-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         {justAdded ? (
                             <>
                                 <Check className="h-4 w-4" />
-                                <span>added to bag</span>
+                                <span>added</span>
                             </>
                         ) : (
                             <>
@@ -416,7 +450,7 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                                     {isOutOfStock
                                         ? 'out of stock'
                                         : isMaxInCart
-                                            ? 'max stock in bag'
+                                            ? 'max in bag'
                                             : 'add to bag'}
                                 </span>
                             </>
@@ -428,7 +462,7 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                         onClick={() => toggleWishlist(product.id)}
                         aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
                         aria-pressed={isWishlisted}
-                        className={`flex w-12 cursor-pointer items-center justify-center border transition-colors ${isWishlisted
+                        className={`flex w-11 shrink-0 cursor-pointer items-center justify-center border transition-colors ${isWishlisted
                             ? 'border-background bg-background text-foreground'
                             : 'border-background/25 text-background hover:border-background'
                             }`}
@@ -445,13 +479,6 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                         sku: {activeVariant.sku.toLowerCase()}
                     </p>
                 )}
-            </div>
-
-            {/* Details & Care Accordions */}
-            <div className="pdp-intro mt-8 border-t border-background/15">
-                {specs.map((spec) => (
-                    <SpecRow key={spec.label} spec={spec} />
-                ))}
             </div>
         </div>
     );

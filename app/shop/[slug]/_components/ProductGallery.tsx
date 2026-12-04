@@ -17,13 +17,15 @@ interface ProductGalleryProps {
 const ProductGallery = ({ images, badge }: ProductGalleryProps) => {
     const [activeIdx, setActiveIdx] = useState(0);
 
+    if (!images.length) return null;
+
     return (
         <div className="w-full">
             {/* Mobile: Primary Image + Thumbnail Strip */}
             <div className="lg:hidden">
                 <div className="relative aspect-[3/4] w-full overflow-hidden bg-background/5">
                     {badge && (
-                        <span className="absolute top-3 left-3 z-10 bg-foreground px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-background">
+                        <span className="absolute top-3 left-3 z-10 border border-foreground/15 bg-background/90 px-2.5 py-1 text-[10px] font-semibold tracking-wide lowercase text-foreground backdrop-blur-xs">
                             {badge}
                         </span>
                     )}
@@ -64,15 +66,15 @@ const ProductGallery = ({ images, badge }: ProductGalleryProps) => {
                 )}
             </div>
 
-            {/* Desktop: Editorial Vertical Stack */}
-            <div className="hidden flex-col gap-3 lg:flex">
+            {/* Desktop: Centered Vertical Stack */}
+            <div className="hidden flex-col gap-4 lg:flex">
                 {images.map((img, idx) => (
                     <div
                         key={idx}
-                        className="pdp-gallery-item relative aspect-[4/5] w-full overflow-hidden bg-background/5"
+                        className="pdp-gallery-item relative aspect-[3/4] w-full overflow-hidden bg-background/5"
                     >
                         {idx === 0 && badge && (
-                            <span className="absolute top-4 left-4 z-10 bg-foreground px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-background">
+                            <span className="absolute top-4 left-4 z-10 border border-foreground/15 bg-background/90 px-3 py-1 text-[10px] font-semibold tracking-wide lowercase text-foreground backdrop-blur-xs">
                                 {badge}
                             </span>
                         )}
@@ -81,7 +83,7 @@ const ProductGallery = ({ images, badge }: ProductGalleryProps) => {
                             alt={img.alt}
                             fill
                             priority={idx === 0}
-                            sizes="(min-width: 1024px) 55vw, 100vw"
+                            sizes="(min-width: 1024px) 42vw, 100vw"
                             className="object-cover"
                         />
                     </div>

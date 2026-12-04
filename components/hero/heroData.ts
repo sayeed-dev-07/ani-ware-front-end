@@ -21,7 +21,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     index: '02',
     collection: 'Monochrome Study',
     title: 'Heavyweight Essentials',
-    image: '/images/img-2.jpg',
+    image: '/images/img4.jpg',
     alt: 'Aniwear Monochrome Study look 02',
   },
   {

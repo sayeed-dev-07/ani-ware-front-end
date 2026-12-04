@@ -1,70 +1,98 @@
-/* eslint-disable react-hooks/refs */
 'use client';
 
 import React, { useRef } from 'react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-
 import { useGSAP } from '@gsap/react';
 import { ArrowUpRight } from 'lucide-react';
-
 import HoverLink from '../shared/HoverLink';
-import BlockRevealText from '../shared/BlockRevealText';
 
-
+gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
 const MANIFESTO_TEXT =
-    'Aniwear is built on quiet structure—heavyweight fabrics, deliberate silhouettes, and everyday pieces designed to outlast seasonal noise.';
+    'aniwear is built on quiet structure—heavyweight fabrics, deliberate silhouettes, and everyday pieces made to outlast seasonal noise.';
 
 const BrandManifesto = () => {
     const sectionRef = useRef<HTMLElement>(null);
     const statementRef = useRef<HTMLHeadingElement>(null);
-    const arrowRef = useRef<SVGSVGElement>(null);
-    const linkLineRef = useRef<HTMLSpanElement>(null);
+    const smallTextRef = useRef<HTMLParagraphElement>(null);
 
-    const { contextSafe } = useGSAP(
+    useGSAP(
         () => {
-            if (!statementRef.current) return;
+            if (!sectionRef.current || !statementRef.current) return;
 
-            // 1. Draw top hairline border across on enter
-            gsap.from('.manifesto-rule', {
-                scaleX: 0,
-                transformOrigin: 'left center',
-                duration: 1,
-                ease: 'power3.inOut',
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: 'top 82%',
-                    once: true,
-                },
+            // 1. Draw top & bottom hairlines on enter
+            gsap.utils.toArray<HTMLElement>('.manifesto-rule').forEach((rule) => {
+                gsap.from(rule, {
+                    scaleX: 0,
+                    transformOrigin: 'left center',
+                    duration: 1.1,
+                    ease: 'power4.inOut',
+                    scrollTrigger: {
+                        trigger: rule,
+                        start: 'top 88%',
+                        once: true,
+                    },
+                });
             });
 
-            // 2. Scroll-scrubbed word-by-word opacity reveal
-            const split = SplitText.create(statementRef.current, {
+            // 2. Dramatic scroll-scrubbed word reveal on main statement
+            const statementSplit = SplitText.create(statementRef.current, {
                 type: 'words',
             });
 
             gsap.fromTo(
-                split.words,
-                { opacity: 0.15 },
+                statementSplit.words,
+                { opacity: 0.12 },
                 {
                     opacity: 1,
-                    stagger: 0.06,
+                    stagger: 0.05,
                     ease: 'none',
                     scrollTrigger: {
                         trigger: statementRef.current,
-                        start: 'top 78%',
-                        end: 'bottom 52%',
-                        scrub: true,
+                        start: 'top 82%',
+                        end: 'bottom 48%',
+                        scrub: 0.4,
                     },
                 }
             );
 
-            // 3. Secondary metadata & copy entrance
-            gsap.from('.manifesto-fade', {
-                y: 22,
+            // 3. Masked line-by-line reveal on small text ONLY on md+ screens
+            const mm = gsap.matchMedia();
+
+            mm.add('(min-width: 768px)', () => {
+                if (!smallTextRef.current) return;
+
+                const smallSplit = SplitText.create(smallTextRef.current, {
+                    type: 'lines',
+                    mask: 'lines',
+                    autoSplit: true,
+                    onSplit(self) {
+                        return gsap.from(self.lines, {
+                            yPercent: 115,
+                            duration: 0.95,
+                            stagger: 0.1,
+                            ease: 'power4.out',
+                            scrollTrigger: {
+                                trigger: smallTextRef.current,
+                                start: 'top 86%',
+                                once: true,
+                            },
+                        });
+                    },
+                });
+
+                return () => {
+                    smallSplit.revert();
+                };
+            });
+
+            // 4. Subtle rise for metadata & CTA
+            gsap.from('.manifesto-meta', {
+                y: 16,
                 autoAlpha: 0,
-                duration: 0.8,
+                duration: 0.75,
                 stagger: 0.08,
                 ease: 'power3.out',
                 clearProps: 'transform,opacity',
@@ -76,61 +104,65 @@ const BrandManifesto = () => {
             });
 
             return () => {
-                split.revert();
+                statementSplit.revert();
+                mm.revert();
             };
         },
         { scope: sectionRef }
     );
 
-
-
     return (
         <section
             ref={sectionRef}
-            className="relative z-10 w-full bg-foreground px-6 py-24 text-background font-cabin select-none md:px-14 md:py-36"
+            className="relative z-10 w-full bg-foreground px-4 py-24 text-background font-cabin lowercase select-none md:px-14 md:py-40"
         >
-            {/* Top Hairline */}
-            <div className="manifesto-rule mb-12 h-[1px] w-full bg-background/15 md:mb-16" />
-
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-                {/* Left Column: Eyebrow & Brand Specs */}
-                <div className="flex flex-col justify-between gap-6 lg:col-span-3">
-                    <BlockRevealText
-                        as="p"
-                        text="( Philosophy )"
-                        className="text-xs font-medium tracking-[0.2em] text-background/60"
-                        blockColor="bg-secondary"
-                    />
-
-                    <div className="hidden flex-col gap-1 text-[11px] font-medium text-background/50 lg:flex">
-                        <span>ANIWEAR STUDIO</span>
-                        <span>HEAVYWEIGHT ESSENTIALS</span>
-                        <span>EST. 2026</span>
-                    </div>
+            {/* Top Bar */}
+            <div className="mb-12 md:mb-20">
+                <div className="manifesto-rule mb-4 h-[1px] w-full bg-background/20" />
+                <div className="flex items-center justify-between text-[11px] font-medium tracking-[0.16em] text-background/50">
+                    <span>( philosophy )</span>
+                    <span className="tabular-nums">aniwear studio / est. 2026</span>
                 </div>
+            </div>
 
-                {/* Right Column: Scrubbed Statement + Secondary Copy */}
-                <div className="lg:col-span-9">
-                    <h2
-                        ref={statementRef}
-                        className="font-syne text-2xl font-bold leading-[1.18] tracking-tight sm:text-4xl lg:text-5xl"
-                    >
-                        {MANIFESTO_TEXT}
-                    </h2>
+            {/* Dramatic Full-Width Display Statement */}
+            <div className="max-w-6xl">
+                <h2
+                    ref={statementRef}
+                    className="font-syne text-3xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl xl:text-[4.25rem]"
+                >
+                    {MANIFESTO_TEXT}
+                </h2>
+            </div>
 
-                    <div className="manifesto-footer mt-12 flex flex-col items-start justify-between gap-8 border-t border-background/15 pt-8 sm:flex-row sm:items-end md:mt-16">
-                        <p className="manifesto-fade max-w-md text-sm leading-relaxed text-background/70">
-                            Every garment starts with fabric density and proportion. No loud logos,
-                            no disposable trends—just clean, architectural staples made to hold
-                            their shape wear after wear.
+            {/* Editorial Footer Row */}
+            <div className="manifesto-footer mt-16 md:mt-28">
+                <div className="manifesto-rule mb-8 h-[1px] w-full bg-background/20 md:mb-10" />
+
+                <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-end">
+                    <div className="manifesto-meta hidden flex-col gap-1 text-[11px] tracking-[0.14em] text-background/45 md:col-span-4 md:flex">
+                        <span>01 / fabric density</span>
+                        <span>02 / architectural drape</span>
+                    </div>
+
+                    <div className="md:col-span-5">
+                        <p
+                            ref={smallTextRef}
+                            className="max-w-md text-sm leading-relaxed text-background/75 md:text-[15px]"
+                        >
+                            every garment starts with weight and proportion. no loud logos, no
+                            disposable trends—just clean staples built to hold their line wear
+                            after wear.
                         </p>
+                    </div>
 
+                    <div className="manifesto-meta flex md:col-span-3 md:justify-end">
                         <HoverLink
                             href="/about"
-                            className="manifesto-fade shrink-0 gap-1.5 text-xs font-bold uppercase tracking-[0.14em]"
+                            className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-background"
                         >
-                            <span>Our Story</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" />
+                            <span>our story</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.6} />
                         </HoverLink>
                     </div>
                 </div>

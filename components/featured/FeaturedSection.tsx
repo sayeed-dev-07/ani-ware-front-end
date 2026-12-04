@@ -72,14 +72,14 @@ const FeaturedSection = () => {
             const cards = gridRef.current.querySelectorAll('.product-card');
             if (!cards.length) return;
 
-            gsap.set(cards, { y: 24, autoAlpha: 0 });
+            gsap.set(cards, { autoAlpha: 0 });
 
             ScrollTrigger.batch(cards, {
                 start: 'top 88%',
                 once: true,
                 onEnter: (batch) => {
                     gsap.to(batch, {
-                        y: 0,
+                        
                         autoAlpha: 1,
                         duration: 0.8,
                         stagger: 0.14,
