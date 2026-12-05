@@ -1,10 +1,11 @@
 export interface User {
     id: string;
     email: string;
-    username: string | null;
-    role: 'USER' | 'ADMIN';
+    username?: string | null;
+    displayName?: string | null;
+    avatarUrl?: string | null;
+    role: 'USER' | 'ADMIN' | string;
 }
-
 export interface RegisterPayload {
     username: string;
     email: string;

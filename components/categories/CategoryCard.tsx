@@ -78,7 +78,7 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
                 const video = videoRef.current;
                 if (video) {
                     video.currentTime = 0;
-                    video.play().catch(() => { });
+                    video.play().catch(() => {});
                     gsap.to(video, {
                         opacity: 1,
                         scale: 1.03,
@@ -149,7 +149,7 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
         <TransitionLink
             ref={cardRef}
             href={`/shop?category=${category.slug}`}
-            className={`category-card relative block w-full overflow-hidden bg-background/5 select-none ${className}`}
+            className={`category-card relative block h-full w-full overflow-hidden bg-background/5 select-none ${className}`}
         >
             {/* Base Poster Image */}
             <Image
@@ -157,7 +157,7 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
                 src={category.image}
                 alt={category.alt}
                 fill
-                sizes="(max-width: 768px) 100vw, 50vw"
+                sizes="(max-width: 768px) 50vw, 33vw"
                 className="object-cover object-[50%_20%] will-change-transform"
             />
 
@@ -176,12 +176,12 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
             )}
 
             {/* Subtle Bottom Scrim */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/55 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/60 to-transparent" />
 
             {/* Minimal Bottom Label */}
-            <div className="relative z-10 flex h-full items-end justify-between p-3.5 text-white md:p-4">
-                <div className="relative inline-block pb-1">
-                    <h3 className="font-syne text-xl font-semibold leading-none tracking-tight lowercase sm:text-2xl">
+            <div className="relative z-10 flex h-full items-end justify-between gap-2 p-2.5 text-white sm:p-3.5 md:p-4">
+                <div className="relative inline-block pb-0.5 md:pb-1">
+                    <h3 className="font-syne text-base font-semibold leading-none tracking-tight lowercase sm:text-lg md:text-xl">
                         {category.name}
                     </h3>
                     <span
@@ -194,7 +194,7 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
                 <ArrowUpRight
                     ref={arrowRef}
                     strokeWidth={1.5}
-                    className="h-4 w-4 shrink-0 text-white/75 will-change-transform"
+                    className="h-3.5 w-3.5 shrink-0 text-white/75 will-change-transform md:h-4 md:w-4"
                 />
             </div>
         </TransitionLink>

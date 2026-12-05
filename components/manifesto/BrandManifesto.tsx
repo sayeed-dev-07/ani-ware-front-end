@@ -121,7 +121,7 @@ const BrandManifesto = () => {
                 <div className="manifesto-rule mb-4 h-[1px] w-full bg-background/20" />
                 <div className="flex items-center justify-between text-[11px] font-medium tracking-[0.16em] text-background/50">
                     <span>( philosophy )</span>
-                    <span className="tabular-nums">aniwear studio / est. 2026</span>
+                    <span className="tabular-nums">aniwear </span>
                 </div>
             </div>
 

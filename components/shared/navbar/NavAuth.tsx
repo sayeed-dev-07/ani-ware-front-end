@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ArrowUpRight, LogOut } from 'lucide-react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
+import { UserAvatar } from '@/components/shared/UserAvatar';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useLogout } from '@/hooks/useAuth';
 
@@ -21,7 +22,9 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
 
     const containerRef = useRef<HTMLDivElement>(null);
 
-    const displayName = user ? user.username || user.email.split('@')[0] : null;
+    const displayName = user
+        ? user.username || user.displayName || user.email.split('@')[0]
+        : null;
 
     const { contextSafe } = useGSAP({ scope: containerRef });
 
@@ -46,7 +49,9 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
 
         if (content) {
             gsap.to(content, {
-                color: isInverted ? 'var(--color-secondary, #3A4338)' : 'var(--color-foreground, #FFFFFF)',
+                color: isInverted
+                    ? 'var(--color-secondary, #3A4338)'
+                    : 'var(--color-foreground, #FFFFFF)',
                 duration: 0.3,
                 ease: 'power2.out',
                 overwrite: 'auto',
@@ -117,26 +122,36 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
         >
             {!isInitialized ? (
                 <div className="flex items-center justify-between py-1">
-                    <div className="h-3.5 w-24 animate-pulse bg-secondary/15" />
+                    <div className="flex items-center gap-2.5">
+                        <div className="h-8 w-8 animate-pulse rounded-full bg-secondary/15" />
+                        <div className="h-3.5 w-24 animate-pulse bg-secondary/15" />
+                    </div>
                     <div className="h-7 w-16 animate-pulse bg-secondary/10" />
                 </div>
             ) : user ? (
                 <div className="flex flex-col gap-3">
                     <div className="flex w-full items-center justify-between gap-3">
-                        <div className="min-w-0 flex-1 overflow-hidden">
-                            <p className="flex items-center gap-1.5 text-[9px] font-semibold  tracking-[0.2em] text-secondary/50">
-                                <span
-                                    aria-hidden="true"
-                                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-secondary"
-                                />
-                                Account
-                            </p>
-                            <p
-                                title={displayName ?? undefined}
-                                className="mt-0.5 truncate font-syne text-xs font-bold lowercase tracking-wide text-secondary"
-                            >
-                                {displayName}
-                            </p>
+                        <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden text-secondary">
+                            <UserAvatar
+                                src={user.avatarUrl}
+                                name={displayName}
+                                size="md"
+                            />
+                            <div className="min-w-0 flex-1 overflow-hidden">
+                                <p className="flex items-center gap-1.5 text-[9px] font-semibold tracking-[0.2em] text-secondary/50">
+                                    <span
+                                        aria-hidden="true"
+                                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-secondary"
+                                    />
+                                    Account
+                                </p>
+                                <p
+                                    title={displayName ?? undefined}
+                                    className="mt-0.5 truncate font-syne text-xs font-bold lowercase tracking-wide text-secondary"
+                                >
+                                    {displayName}
+                                </p>
+                            </div>
                         </div>
 
                         <button
@@ -145,7 +160,7 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
                             disabled={isPending}
                             onPointerEnter={handleEnter}
                             onPointerLeave={handleLeave}
-                            className="relative shrink-0 cursor-pointer overflow-hidden border border-secondary px-3 py-1.5 text-[10px] font-semibold  tracking-[0.16em] text-secondary disabled:cursor-not-allowed disabled:opacity-50"
+                            className="relative shrink-0 cursor-pointer overflow-hidden border border-secondary px-3 py-1.5 text-[10px] font-semibold tracking-[0.16em] text-secondary disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             <span
                                 aria-hidden="true"
@@ -167,7 +182,7 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
                         data-icon-type="arrow"
                         onPointerEnter={handleEnter}
                         onPointerLeave={handleLeave}
-                        className="relative flex items-center justify-between overflow-hidden border border-secondary bg-secondary px-3 py-2.5 text-[11px] font-semibold  tracking-[0.16em] text-foreground"
+                        className="relative flex items-center justify-between overflow-hidden border border-secondary bg-secondary px-3 py-2.5 text-[11px] font-semibold tracking-[0.16em] text-foreground"
                     >
                         <span
                             aria-hidden="true"
@@ -185,7 +200,7 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
                         data-icon-type="arrow"
                         onPointerEnter={handleEnter}
                         onPointerLeave={handleLeave}
-                        className="relative flex items-center justify-between overflow-hidden border border-secondary/40 px-3 py-2.5 text-[11px] font-semibold  tracking-[0.16em] text-secondary"
+                        className="relative flex items-center justify-between overflow-hidden border border-secondary/40 px-3 py-2.5 text-[11px] font-semibold tracking-[0.16em] text-secondary"
                     >
                         <span
                             aria-hidden="true"

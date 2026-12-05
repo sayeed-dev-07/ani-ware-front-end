@@ -186,8 +186,9 @@ const ProductDetailClient = ({ slug, initialProduct }: ProductDetailClientProps)
                 <ProductReviews
                     productId={product.id}
                     productSlug={product.slug}
-                    reviews={product.reviews}
-                    ratingAvg={Number(product.averageRating) || 0}
+                    reviews={product.reviews ?? []}
+                    averageRating={product.averageRating}
+                    reviewCount={product.reviewCount}
                 />
             </div>
 

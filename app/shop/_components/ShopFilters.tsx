@@ -1,14 +1,30 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
-import {
-    SHOP_CATEGORIES,
-    SHOP_SIZES,
-    SORT_OPTIONS,
-    SortOption,
-} from './shopData';
+import { SHOP_CATEGORIES, SORT_OPTIONS, SortOption } from './shopData';
 import { ProductCategory } from '@/types/product';
+
+type SizeGroup = 'CLOTHING' | 'PANTS' | 'SHOES';
+
+const SIZES_BY_GROUP: Record<SizeGroup, string[]> = {
+    CLOTHING: ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', 'FREE'],
+    PANTS: ['26', '28', '30', '32', '34', '36', '38', '40', '42', '44'],
+    SHOES: ['5', '6', '7', '8', '9', '10', '11', '12', '13', '14'],
+};
+
+const SIZE_GROUP_TABS: { value: SizeGroup; label: string }[] = [
+    { value: 'CLOTHING', label: 'clothing' },
+    { value: 'PANTS', label: 'pants' },
+    { value: 'SHOES', label: 'shoes' },
+];
+
+function getSizeGroupForCategory(category: ProductCategory | 'ALL'): SizeGroup | null {
+    if (category === 'ALL') return null;
+    if (category === 'PANTS') return 'PANTS';
+    if (category === 'SHOES') return 'SHOES';
+    return 'CLOTHING';
+}
 
 interface ShopFiltersProps {
     activeCategory: ProductCategory | 'ALL';
@@ -48,6 +64,12 @@ const ShopFilters = ({
     onClearAll,
     activeFilterCount,
 }: ShopFiltersProps) => {
+    const [manualSizeGroup, setManualSizeGroup] = useState<SizeGroup>('CLOTHING');
+
+    const lockedGroup = getSizeGroupForCategory(activeCategory);
+    const activeSizeGroup: SizeGroup = lockedGroup ?? manualSizeGroup;
+    const visibleSizes = SIZES_BY_GROUP[activeSizeGroup];
+
     return (
         <div className="mb-8 select-none lowercase">
             {/* Single-Row Control Bar */}
@@ -61,10 +83,11 @@ const ShopFilters = ({
                                 key={cat.value}
                                 type="button"
                                 onClick={() => onCategoryChange(cat.value)}
-                                className={`relative shrink-0 cursor-pointer py-1 text-xs tracking-[0.06em] transition-colors ${isActive
-                                    ? 'font-semibold text-background'
-                                    : 'text-background/45 hover:text-background'
-                                    }`}
+                                className={`relative shrink-0 cursor-pointer py-1 text-xs tracking-[0.06em] transition-colors ${
+                                    isActive
+                                        ? 'font-semibold text-background'
+                                        : 'text-background/45 hover:text-background'
+                                }`}
                             >
                                 {cat.label.toLowerCase()}
                                 {isActive && (
@@ -110,10 +133,11 @@ const ShopFilters = ({
                         type="button"
                         onClick={onToggleFilterPanel}
                         aria-expanded={isFilterOpen}
-                        className={`inline-flex cursor-pointer items-center gap-1.5 text-xs tracking-[0.06em] transition-colors ${isFilterOpen || activeFilterCount > 0
-                            ? 'font-semibold text-background'
-                            : 'text-background/65 hover:text-background'
-                            }`}
+                        className={`inline-flex cursor-pointer items-center gap-1.5 text-xs tracking-[0.06em] transition-colors ${
+                            isFilterOpen || activeFilterCount > 0
+                                ? 'font-semibold text-background'
+                                : 'text-background/65 hover:text-background'
+                        }`}
                     >
                         <SlidersHorizontal strokeWidth={1.5} className="h-3.5 w-3.5" />
                         <span>filter</span>
@@ -150,32 +174,64 @@ const ShopFilters = ({
 
             {/* Smooth CSS Grid-Row Expandable Filter Panel */}
             <div
-                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isFilterOpen
-                    ? 'grid-rows-[1fr] opacity-100'
-                    : 'grid-rows-[0fr] opacity-0'
-                    }`}
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isFilterOpen
+                        ? 'grid-rows-[1fr] opacity-100'
+                        : 'grid-rows-[0fr] opacity-0'
+                }`}
             >
                 <div className="overflow-hidden">
-                    <div className="flex flex-col gap-6 border-b border-background/15 py-5 md:flex-row md:items-center md:justify-between">
-                        {/* Sizes */}
-                        <div className="flex flex-wrap items-center gap-3">
-                            <span className="text-[11px] tracking-[0.12em] text-background/45">
-                                size
-                            </span>
+                    <div className="flex flex-col gap-5 border-b border-background/15 py-5 lg:flex-row lg:items-center lg:justify-between">
+                        {/* Category-Aware Sizes */}
+                        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
+                            <div className="flex items-center gap-3">
+                                <span className="text-[11px] tracking-[0.12em] text-background/45">
+                                    {lockedGroup
+                                        ? `${lockedGroup.toLowerCase()} size`
+                                        : 'size'}
+                                </span>
+
+                                {/* Show group switcher only when viewing ALL categories */}
+                                {!lockedGroup && (
+                                    <div className="inline-flex items-center gap-2 border-l border-background/15 pl-3">
+                                        {SIZE_GROUP_TABS.map((tab) => {
+                                            const active = activeSizeGroup === tab.value;
+                                            return (
+                                                <button
+                                                    key={tab.value}
+                                                    type="button"
+                                                    onClick={() => setManualSizeGroup(tab.value)}
+                                                    className={`cursor-pointer text-[11px] transition-colors ${
+                                                        active
+                                                            ? 'font-semibold text-background underline underline-offset-4'
+                                                            : 'text-background/45 hover:text-background'
+                                                    }`}
+                                                >
+                                                    {tab.label}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+
                             <div className="flex flex-wrap gap-1.5">
-                                {SHOP_SIZES.map((size) => {
+                                {visibleSizes.map((size) => {
                                     const isSelected = selectedSizes.includes(size);
                                     return (
                                         <button
-                                            key={size}
+                                            key={`${activeSizeGroup}-${size}`}
                                             type="button"
                                             onClick={() => onToggleSize(size)}
-                                            className={`min-w-8 cursor-pointer border px-2.5 py-1 text-[11px] font-medium tabular-nums transition-colors ${isSelected
-                                                ? 'border-background bg-background text-foreground'
-                                                : 'border-background/20 text-background/70 hover:border-background hover:text-background'
-                                                }`}
+                                            className={`min-w-8 cursor-pointer border px-2.5 py-1 text-[11px] font-medium tabular-nums transition-colors ${
+                                                isSelected
+                                                    ? 'border-background bg-background text-foreground'
+                                                    : 'border-background/20 text-background/70 hover:border-background hover:text-background'
+                                            }`}
                                         >
-                                            {size.toLowerCase()}
+                                            {activeSizeGroup === 'SHOES'
+                                                ? `us ${size}`
+                                                : size.toLowerCase()}
                                         </button>
                                     );
                                 })}
@@ -183,14 +239,15 @@ const ShopFilters = ({
                         </div>
 
                         {/* Flags + Reset */}
-                        <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2.5">
                             <button
                                 type="button"
                                 onClick={onToggleNew}
-                                className={`cursor-pointer border px-3 py-1 text-[11px] font-medium tracking-[0.06em] transition-colors ${onlyNew
-                                    ? 'border-background bg-background text-foreground'
-                                    : 'border-background/20 text-background/70 hover:border-background hover:text-background'
-                                    }`}
+                                className={`cursor-pointer border px-3 py-1 text-[11px] font-medium tracking-[0.06em] transition-colors ${
+                                    onlyNew
+                                        ? 'border-background bg-background text-foreground'
+                                        : 'border-background/20 text-background/70 hover:border-background hover:text-background'
+                                }`}
                             >
                                 new arrivals
                             </button>
@@ -198,10 +255,11 @@ const ShopFilters = ({
                             <button
                                 type="button"
                                 onClick={onToggleSale}
-                                className={`cursor-pointer border px-3 py-1 text-[11px] font-medium tracking-[0.06em] transition-colors ${onlySale
-                                    ? 'border-background bg-background text-foreground'
-                                    : 'border-background/20 text-background/70 hover:border-background hover:text-background'
-                                    }`}
+                                className={`cursor-pointer border px-3 py-1 text-[11px] font-medium tracking-[0.06em] transition-colors ${
+                                    onlySale
+                                        ? 'border-background bg-background text-foreground'
+                                        : 'border-background/20 text-background/70 hover:border-background hover:text-background'
+                                }`}
                             >
                                 on sale
                             </button>
