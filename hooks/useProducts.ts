@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { productService } from '@/services/product.service';
 import { queryKeys } from '@/lib/query-keys';
 import type { ApiProductDetail, ProductFilters } from '@/types/product';
@@ -7,6 +7,7 @@ export function useProducts(filters: ProductFilters = {}) {
     return useQuery({
         queryKey: queryKeys.products.list(filters as Record<string, unknown>),
         queryFn: () => productService.getProducts(filters),
+        placeholderData: keepPreviousData,
     });
 }
 

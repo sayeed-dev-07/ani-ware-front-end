@@ -14,26 +14,28 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 function getBentoClasses(idx: number, total: number): string {
     const isLastOddMobile = total % 2 !== 0 && idx === total - 1;
-    const mobileSpan = isLastOddMobile ? 'col-span-2' : 'col-span-1';
+    const mobileSpan = isLastOddMobile ? 'col-span-2 row-span-2' : 'col-span-1 row-span-1';
 
-    // Core 5-card asymmetric bento block (fills 12 cols × 2 rows cleanly)
+    // Asymmetric 7-card editorial bento: vertical slots for 9:16 reels, compact horizontal slots for 4:3 clips
     const desktopMap: Record<number, string> = {
-        0: 'md:col-span-5 md:row-span-2',
-        1: 'md:col-span-4 md:row-span-1',
-        2: 'md:col-span-3 md:row-span-1',
-        3: 'md:col-span-3 md:row-span-1',
-        4: 'md:col-span-4 md:row-span-1',
+        0: 'md:col-span-4 md:row-span-2',
+        1: 'md:col-span-3 md:row-span-2',
+        2: 'md:col-span-5 md:row-span-1',
+        3: 'md:col-span-5 md:row-span-1',
+        4: 'md:col-span-5 md:row-span-2',
+        5: 'md:col-span-3 md:row-span-2',
+        6: 'md:col-span-4 md:row-span-2',
     };
 
     if (desktopMap[idx]) {
         return `${mobileSpan} ${desktopMap[idx]}`;
     }
 
-    // Extra row if CATEGORIES has more than 5 items
-    const extraCount = total - 5;
+    // Extra row if CATEGORIES grows beyond 7 items
+    const extraCount = total - 7;
     if (extraCount === 1) return `${mobileSpan} md:col-span-12 md:row-span-1`;
-    if (extraCount === 2) return `${mobileSpan} md:col-span-6 md:row-span-1`;
-    return `${mobileSpan} md:col-span-4 md:row-span-1`;
+    if (extraCount === 2) return `${mobileSpan} md:col-span-6 md:row-span-2`;
+    return `${mobileSpan} md:col-span-4 md:row-span-2`;
 }
 
 const CategoryDirectory = () => {
@@ -103,7 +105,7 @@ const CategoryDirectory = () => {
                 </HoverLink>
             </div>
 
-            <div className="grid grid-cols-2 auto-rows-[165px] gap-2 sm:auto-rows-[195px] md:grid-cols-12 md:auto-rows-[190px] md:gap-2.5 lg:auto-rows-[220px]">
+            <div className="grid grid-cols-2 auto-rows-[210px] gap-2.5 sm:auto-rows-[285px] md:grid-cols-12 md:grid-flow-dense md:auto-rows-[245px] md:gap-3 lg:auto-rows-[275px]">
                 {CATEGORIES.map((category, idx) => (
                     <CategoryCard
                         key={category.id}

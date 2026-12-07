@@ -21,10 +21,11 @@ export const SHOP_SIZES = [
     '30',
     '32',
     '34',
-    '40',
-    '41',
-    '42',
-    '43',
+    '7',
+    '8',
+    '9',
+    '10',
+    '11',
 ];
 
 export type SortOption =
