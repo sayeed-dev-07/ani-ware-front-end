@@ -4,39 +4,20 @@ import React, { useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Loader2, RefreshCw } from 'lucide-react';
 import HoverLink from '@/components/shared/HoverLink';
-import ProductCard, { ProductCardItem } from '@/components/product/ProductCard';
+import ProductCard from '@/components/product/ProductCard';
 import { useProducts } from '@/hooks/useProducts';
-import type { ApiProduct } from '@/types/product';
+import { mapApiProductToCard } from '@/lib/product-card';
 import BlockRevealText from '../shared/BlockRevealText';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-function mapApiProductToCard(item: ApiProduct): ProductCardItem {
-    const badge = item.isHotSale
-        ? 'Hot Sale'
-        : item.isNewArrival
-            ? 'New'
-            : undefined;
-
-    return {
-        id: item.id,
-        slug: item.slug,
-        name: item.name,
-        price: `$${Number(item.basePrice)}`,
-        badge,
-        image: item.images[0] ?? '/images/placeholder.jpg',
-        hoverImage: item.images[1],
-        alt: `${item.name} editorial view`,
-    };
-}
 
 const FeaturedSection = () => {
     const sectionRef = useRef<HTMLElement>(null);
     const gridRef = useRef<HTMLDivElement>(null);
 
-    const { data, isLoading } = useProducts({
+    const { data, isLoading, isFetching, isError, refetch } = useProducts({
         isFeatured: true,
         limit: 4,
     });
@@ -79,7 +60,6 @@ const FeaturedSection = () => {
                 once: true,
                 onEnter: (batch) => {
                     gsap.to(batch, {
-                        
                         autoAlpha: 1,
                         duration: 0.8,
                         stagger: 0.14,
@@ -99,6 +79,8 @@ const FeaturedSection = () => {
         }
     );
 
+    const showLoading = isLoading || (isFetching && products.length === 0);
+
     return (
         <section
             ref={sectionRef}
@@ -111,7 +93,7 @@ const FeaturedSection = () => {
                         as="p"
                         text="( Featured Selection )"
                         containerClassName="mb-2"
-                        className="text-xs font-medium tracking-[0.2em] text-background/60"
+                        className="text-sm font-medium tracking-[0.18em] text-background/65"
                         blockColor="bg-secondary"
                     />
                     <h2 className="featured-head font-syne text-3xl font-bold leading-none tracking-tight sm:text-5xl">
@@ -121,23 +103,52 @@ const FeaturedSection = () => {
 
                 <HoverLink
                     href="/shop"
-                    className="featured-head gap-1.5 text-xs font-bold tracking-[0.14em]"
+                    className="featured-head gap-1.5 text-sm font-bold tracking-[0.1em]"
                 >
                     <span>View all products</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
+                    <ArrowUpRight className="h-4 w-4" />
                 </HoverLink>
             </div>
 
             {/* Tight 4-Column Product Grid */}
-            {isLoading ? (
-                <div className="grid grid-cols-1 gap-x-2 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-                    {Array.from({ length: 4 }).map((_, idx) => (
-                        <div key={idx} className="space-y-3">
-                            <div className="aspect-[3/4] w-full animate-pulse bg-background/10" />
-                            <div className="h-3.5 w-2/3 animate-pulse bg-background/10" />
-                            <div className="h-3 w-1/4 animate-pulse bg-background/10" />
-                        </div>
-                    ))}
+            {showLoading ? (
+                <div className="space-y-5">
+                    <div className="flex items-center gap-2 text-sm text-background/60">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>Loading featured pieces...</span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-x-2 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+                        {Array.from({ length: 4 }).map((_, idx) => (
+                            <div key={idx} className="space-y-3">
+                                <div className="aspect-[3/4] w-full animate-pulse bg-background/10" />
+                                <div className="h-4 w-2/3 animate-pulse bg-background/10" />
+                                <div className="h-4 w-1/4 animate-pulse bg-background/10" />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            ) : isError && products.length === 0 ? (
+                <div className="flex flex-col items-center justify-center border border-background/15 py-16 text-center">
+                    <p className="font-syne text-xl font-bold tracking-tight">
+                        Couldn&apos;t load featured pieces.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => refetch()}
+                        className="mt-4 inline-flex cursor-pointer items-center gap-2 bg-background px-5 py-2.5 text-sm font-semibold text-foreground transition-opacity hover:opacity-90"
+                    >
+                        <RefreshCw className="h-4 w-4" />
+                        <span>Try again</span>
+                    </button>
+                </div>
+            ) : products.length === 0 ? (
+                <div className="border border-background/15 py-16 text-center">
+                    <p className="font-syne text-xl font-bold tracking-tight">
+                        No featured products available right now.
+                    </p>
+                    <p className="mt-2 text-sm text-background/60">
+                        Check back soon or browse the full shop.
+                    </p>
                 </div>
             ) : (
                 <div

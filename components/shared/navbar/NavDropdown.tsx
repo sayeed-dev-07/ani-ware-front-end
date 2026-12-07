@@ -2,21 +2,18 @@
 
 import { usePathname } from 'next/navigation';
 import React from 'react';
-import Image from 'next/image';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
-import { NAV_CONFIG, NAV_LINKS } from './navData';
-import { NavDropdownProps } from '@/types';
-import { Search } from 'lucide-react';
-import NavSearch from './NavSearch';
+import { NAV_LINKS } from './navData';
 import NavAuth from './NavAuth';
 
-const NavDropdown = ({
-    dropdownRef,
-    imageRef,
-    onLinkClick,
-}: NavDropdownProps) => {
+interface MobileNavDropdownProps {
+    dropdownRef: React.RefObject<HTMLDivElement | null>;
+    onLinkClick: () => void;
+}
+
+const NavDropdown = ({ dropdownRef, onLinkClick }: MobileNavDropdownProps) => {
     const { contextSafe } = useGSAP({ scope: dropdownRef });
 
     const pathname = usePathname();
@@ -47,8 +44,6 @@ const NavDropdown = ({
             ease: 'power3.out',
             overwrite: 'auto',
         });
-        // w-6 is 24px -> x: 32 gives a clean 8px gap between the dash and label
-        // Inside handleLinkEnter:
         gsap.to(label, {
             x: 6,
             duration: 0.35,
@@ -85,9 +80,9 @@ const NavDropdown = ({
     return (
         <div
             ref={dropdownRef}
-            className="w-full  [clip-path:inset(0%_0%_100%_0%)] pointer-events-none bg-white border border-secondary text-secondary px-4 pt-2 pb-4"
+            className="w-full [clip-path:inset(0%_0%_100%_0%)] pointer-events-none bg-white border border-secondary text-secondary px-4 pt-3 pb-4"
         >
-            <ul className="flex flex-col gap-2.5">
+            <ul className="flex flex-col gap-3">
                 {NAV_LINKS.map((item) => {
                     const isActive = isActiveLink(item.href);
 
@@ -99,7 +94,7 @@ const NavDropdown = ({
                                 onMouseEnter={handleLinkEnter}
                                 onMouseLeave={handleLinkLeave}
                                 aria-current={isActive ? 'page' : undefined}
-                                className="nav-link relative flex w-full text-secondary items-center text-xs font-semibold tracking-widest  py-0.5"
+                                className="nav-link relative flex w-full text-secondary items-center text-sm font-semibold tracking-widest py-1"
                             >
                                 <span className="nav-label inline-flex items-center gap-2">
                                     {isActive && (
@@ -117,23 +112,6 @@ const NavDropdown = ({
                 })}
             </ul>
 
-            {/* <div className="nav-meta mt-8">
-                <p className="mb-2.5 text-[11px] text-secondary">
-                    {NAV_CONFIG.caption}
-                </p>
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-secondary">
-                    <Image
-                        ref={imageRef}
-                        src={NAV_CONFIG.previewImage}
-                        alt={NAV_CONFIG.previewAlt}
-                        fill
-                        sizes="260px"
-                        className="object-cover"
-                    />
-                </div>
-            </div> */}
-
-            <NavSearch onSelect={onLinkClick} />
             <NavAuth onSelect={onLinkClick} />
         </div>
     );

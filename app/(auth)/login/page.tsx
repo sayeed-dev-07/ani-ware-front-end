@@ -26,7 +26,7 @@ const RegisteredBanner = ({ hidden }: { hidden: boolean }) => {
     return (
         <div
             role="status"
-            className="border border-secondary/30 bg-secondary/10 px-3.5 py-2.5 text-xs text-secondary"
+            className="border border-secondary/30 bg-secondary/10 px-3.5 py-2.5 text-sm text-secondary"
         >
             account created. sign in to continue.
         </div>
@@ -78,7 +78,7 @@ const LoginPage = () => {
                 {generalError && (
                     <div
                         role="alert"
-                        className="border border-red-700/30 bg-red-700/5 px-3.5 py-2.5 text-xs text-red-800"
+                        className="border border-red-700/30 bg-red-700/5 px-3.5 py-2.5 text-sm text-red-800"
                     >
                         {generalError}
                     </div>
@@ -114,7 +114,7 @@ const LoginPage = () => {
 
             <GoogleAuthButton />
 
-            <p className="auth-reveal mt-8 text-center text-xs text-background/70">
+            <p className="auth-reveal mt-8 text-center text-sm text-background/70">
                 new here?{' '}
                 <TransitionLink
                     href="/register"

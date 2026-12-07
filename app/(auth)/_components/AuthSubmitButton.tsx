@@ -49,7 +49,7 @@ export const AuthSubmitButton = ({
             onPointerDown={handlePressDown}
             onPointerUp={handlePressUp}
             onPointerLeave={handlePressUp}
-            className="auth-reveal mt-2 flex w-full cursor-pointer items-center justify-between bg-background px-4 py-3.5 text-xs font-semibold uppercase tracking-widest text-foreground transition-colors duration-200 hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50"
+            className="auth-reveal mt-2 flex w-full cursor-pointer items-center justify-between bg-background px-4 py-3.5 text-sm font-semibold uppercase tracking-widest text-foreground transition-colors duration-200 hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50"
         >
             <span>{isLoading ? loadingLabel : label}</span>
             <ArrowUpRight className="submit-arrow h-4 w-4" />

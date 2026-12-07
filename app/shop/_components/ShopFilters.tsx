@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Check, ChevronDown, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { SHOP_CATEGORIES, SORT_OPTIONS, SortOption } from './shopData';
 import { ProductCategory } from '@/types/product';
 
@@ -63,6 +63,7 @@ const ShopFilters = ({
     onToggleFilterPanel,
     onClearAll,
     activeFilterCount,
+    resultCount,
 }: ShopFiltersProps) => {
     const [manualSizeGroup, setManualSizeGroup] = useState<SizeGroup>('CLOTHING');
 
@@ -72,91 +73,96 @@ const ShopFilters = ({
 
     return (
         <div className="mb-8 select-none lowercase">
-            {/* Single-Row Control Bar */}
-            <div className="flex flex-col gap-4 border-y border-background/15 py-3.5 lg:flex-row lg:items-center lg:justify-between">
-                {/* Category Tabs (horizontally scrollable on mobile) */}
-                <div className="flex items-center gap-5 overflow-x-auto pb-1 lg:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                    {SHOP_CATEGORIES.map((cat) => {
-                        const isActive = activeCategory === cat.value;
-                        return (
-                            <button
-                                key={cat.value}
-                                type="button"
-                                onClick={() => onCategoryChange(cat.value)}
-                                className={`relative shrink-0 cursor-pointer py-1 text-xs tracking-[0.06em] transition-colors ${
-                                    isActive
-                                        ? 'font-semibold text-background'
-                                        : 'text-background/45 hover:text-background'
-                                }`}
-                            >
-                                {cat.label.toLowerCase()}
-                                {isActive && (
-                                    <span className="absolute right-0 bottom-0 left-0 h-[1px] bg-background" />
-                                )}
-                            </button>
-                        );
-                    })}
+            {/* Row 1: Clear Category Pill Tabs */}
+            <div className="mb-4 flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {SHOP_CATEGORIES.map((cat) => {
+                    const isActive = activeCategory === cat.value;
+                    return (
+                        <button
+                            key={cat.value}
+                            type="button"
+                            onClick={() => onCategoryChange(cat.value)}
+                            aria-pressed={isActive}
+                            className={`shrink-0 cursor-pointer border px-4 py-2 text-sm font-medium transition-all duration-200 active:scale-[0.97] ${
+                                isActive
+                                    ? 'border-background bg-background text-foreground shadow-xs'
+                                    : 'border-background/20 bg-transparent text-background/70 hover:border-background/60 hover:text-background'
+                            }`}
+                        >
+                            {cat.label.toLowerCase()}
+                        </button>
+                    );
+                })}
+            </div>
+
+            {/* Row 2: Search Input + Filter Drawer Toggle + Labeled Sort */}
+            <div className="flex flex-col gap-3 border-y border-background/15 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+                {/* Search Field */}
+                <div className="flex flex-1 items-center gap-2.5 border border-background/20 bg-background/[0.02] px-3.5 py-2 transition-colors focus-within:border-background sm:max-w-sm">
+                    <Search
+                        strokeWidth={1.6}
+                        className="h-4 w-4 shrink-0 text-background/55"
+                    />
+                    <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => onSearchChange(e.target.value)}
+                        placeholder="search pieces by name..."
+                        aria-label="Search products"
+                        className="w-full bg-transparent text-sm text-background placeholder:text-background/45 focus:outline-none"
+                    />
+                    {searchQuery && (
+                        <button
+                            type="button"
+                            onClick={() => onSearchChange('')}
+                            aria-label="Clear search"
+                            className="cursor-pointer p-0.5 text-background/55 transition-colors hover:text-background"
+                        >
+                            <X className="h-4 w-4" />
+                        </button>
+                    )}
                 </div>
 
-                {/* Right Controls: Search · Filter · Sort */}
-                <div className="flex flex-wrap items-center gap-5">
-                    {/* Search */}
-                    <div className="flex items-center gap-2 border-b border-transparent pb-0.5 transition-colors focus-within:border-background/40">
-                        <Search
-                            strokeWidth={1.5}
-                            className="h-3.5 w-3.5 shrink-0 text-background/45"
-                        />
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => onSearchChange(e.target.value)}
-                            placeholder="search..."
-                            aria-label="Search products"
-                            className="w-28 bg-transparent text-xs text-background placeholder:text-background/40 focus:outline-none sm:w-36"
-                        />
-                        {searchQuery && (
-                            <button
-                                type="button"
-                                onClick={() => onSearchChange('')}
-                                aria-label="Clear search"
-                                className="cursor-pointer text-background/45 hover:text-background"
-                            >
-                                <X className="h-3 w-3" />
-                            </button>
-                        )}
-                    </div>
-
-                    <span className="hidden h-3 w-[1px] bg-background/15 sm:inline-block" />
-
-                    {/* Filter Drawer Toggle */}
+                {/* Right Controls: Filter Panel Toggle + Sort Select */}
+                <div className="flex flex-wrap items-center gap-3">
                     <button
                         type="button"
                         onClick={onToggleFilterPanel}
                         aria-expanded={isFilterOpen}
-                        className={`inline-flex cursor-pointer items-center gap-1.5 text-xs tracking-[0.06em] transition-colors ${
+                        className={`inline-flex cursor-pointer items-center gap-2 border px-4 py-2 text-sm font-medium transition-all duration-200 active:scale-[0.98] ${
                             isFilterOpen || activeFilterCount > 0
-                                ? 'font-semibold text-background'
-                                : 'text-background/65 hover:text-background'
+                                ? 'border-background bg-background text-foreground'
+                                : 'border-background/25 text-background/85 hover:border-background'
                         }`}
                     >
-                        <SlidersHorizontal strokeWidth={1.5} className="h-3.5 w-3.5" />
-                        <span>filter</span>
+                        <SlidersHorizontal strokeWidth={1.6} className="h-4 w-4" />
+                        <span>filters</span>
                         {activeFilterCount > 0 && (
-                            <span className="tabular-nums text-background/55">
-                                ({activeFilterCount})
+                            <span
+                                className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold tabular-nums ${
+                                    isFilterOpen || activeFilterCount > 0
+                                        ? 'bg-foreground text-background'
+                                        : 'bg-background text-foreground'
+                                }`}
+                            >
+                                {activeFilterCount}
                             </span>
                         )}
+                        <ChevronDown
+                            strokeWidth={1.6}
+                            className={`h-4 w-4 transition-transform duration-300 ${
+                                isFilterOpen ? 'rotate-180' : 'rotate-0'
+                            }`}
+                        />
                     </button>
 
-                    <span className="hidden h-3 w-[1px] bg-background/15 sm:inline-block" />
-
-                    {/* Sort Select */}
-                    <div className="relative inline-flex items-center">
+                    <div className="relative inline-flex items-center border border-background/25 bg-foreground px-3.5 py-2 transition-colors hover:border-background">
+                        <span className="mr-2 text-xs text-background/55">sort:</span>
                         <select
                             value={sortBy}
                             onChange={(e) => onSortChange(e.target.value as SortOption)}
                             aria-label="Sort products"
-                            className="cursor-pointer appearance-none bg-foreground pr-5 text-xs tracking-[0.06em] text-background/75 lowercase transition-colors hover:text-background focus:outline-none"
+                            className="cursor-pointer appearance-none bg-foreground pr-6 text-sm font-medium text-background lowercase focus:outline-none"
                         >
                             {SORT_OPTIONS.map((opt) => (
                                 <option key={opt.value} value={opt.value}>
@@ -165,14 +171,14 @@ const ShopFilters = ({
                             ))}
                         </select>
                         <ChevronDown
-                            strokeWidth={1.5}
-                            className="pointer-events-none absolute right-0 h-3.5 w-3.5 text-background/50"
+                            strokeWidth={1.6}
+                            className="pointer-events-none absolute right-2.5 h-4 w-4 text-background/60"
                         />
                     </div>
                 </div>
             </div>
 
-            {/* Smooth CSS Grid-Row Expandable Filter Panel */}
+            {/* Structured Expandable Filter Menu */}
             <div
                 className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isFilterOpen
@@ -181,98 +187,128 @@ const ShopFilters = ({
                 }`}
             >
                 <div className="overflow-hidden">
-                    <div className="flex flex-col gap-5 border-b border-background/15 py-5 lg:flex-row lg:items-center lg:justify-between">
-                        {/* Category-Aware Sizes */}
-                        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
-                            <div className="flex items-center gap-3">
-                                <span className="text-[11px] tracking-[0.12em] text-background/45">
-                                    {lockedGroup
-                                        ? `${lockedGroup.toLowerCase()} size`
-                                        : 'size'}
-                                </span>
+                    <div className="mt-3 space-y-6 border border-background/20 bg-background/[0.02] p-5">
+                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                            {/* Section 1: Highlights */}
+                            <div className="space-y-3 lg:col-span-4">
+                                <p className="text-xs font-semibold tracking-[0.14em] text-background/60">
+                                    highlights
+                                </p>
+                                <div className="flex flex-wrap gap-2.5">
+                                    <button
+                                        type="button"
+                                        onClick={onToggleNew}
+                                        aria-pressed={onlyNew}
+                                        className={`inline-flex cursor-pointer items-center gap-2 border px-4 py-2 text-sm font-medium transition-all duration-200 active:scale-[0.97] ${
+                                            onlyNew
+                                                ? 'border-background bg-background text-foreground'
+                                                : 'border-background/20 text-background/80 hover:border-background'
+                                        }`}
+                                    >
+                                        {onlyNew && <Check className="h-3.5 w-3.5" />}
+                                        <span>new arrivals</span>
+                                    </button>
 
-                                {/* Show group switcher only when viewing ALL categories */}
-                                {!lockedGroup && (
-                                    <div className="inline-flex items-center gap-2 border-l border-background/15 pl-3">
-                                        {SIZE_GROUP_TABS.map((tab) => {
-                                            const active = activeSizeGroup === tab.value;
-                                            return (
-                                                <button
-                                                    key={tab.value}
-                                                    type="button"
-                                                    onClick={() => setManualSizeGroup(tab.value)}
-                                                    className={`cursor-pointer text-[11px] transition-colors ${
-                                                        active
-                                                            ? 'font-semibold text-background underline underline-offset-4'
-                                                            : 'text-background/45 hover:text-background'
-                                                    }`}
-                                                >
-                                                    {tab.label}
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                )}
+                                    <button
+                                        type="button"
+                                        onClick={onToggleSale}
+                                        aria-pressed={onlySale}
+                                        className={`inline-flex cursor-pointer items-center gap-2 border px-4 py-2 text-sm font-medium transition-all duration-200 active:scale-[0.97] ${
+                                            onlySale
+                                                ? 'border-background bg-background text-foreground'
+                                                : 'border-background/20 text-background/80 hover:border-background'
+                                        }`}
+                                    >
+                                        {onlySale && <Check className="h-3.5 w-3.5" />}
+                                        <span>on sale</span>
+                                    </button>
+                                </div>
                             </div>
 
-                            <div className="flex flex-wrap gap-1.5">
-                                {visibleSizes.map((size) => {
-                                    const isSelected = selectedSizes.includes(size);
-                                    return (
-                                        <button
-                                            key={`${activeSizeGroup}-${size}`}
-                                            type="button"
-                                            onClick={() => onToggleSize(size)}
-                                            className={`min-w-8 cursor-pointer border px-2.5 py-1 text-[11px] font-medium tabular-nums transition-colors ${
-                                                isSelected
-                                                    ? 'border-background bg-background text-foreground'
-                                                    : 'border-background/20 text-background/70 hover:border-background hover:text-background'
-                                            }`}
-                                        >
-                                            {activeSizeGroup === 'SHOES'
-                                                ? `us ${size}`
-                                                : size.toLowerCase()}
-                                        </button>
-                                    );
-                                })}
+                            {/* Section 2: Sizes */}
+                            <div className="space-y-3 lg:col-span-8">
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <p className="text-xs font-semibold tracking-[0.14em] text-background/60">
+                                        {lockedGroup
+                                            ? `${lockedGroup.toLowerCase()} sizes`
+                                            : 'sizes'}
+                                    </p>
+
+                                    {/* Group switcher when viewing ALL categories */}
+                                    {!lockedGroup && (
+                                        <div className="inline-flex items-center gap-1.5 border border-background/15 p-1">
+                                            {SIZE_GROUP_TABS.map((tab) => {
+                                                const active = activeSizeGroup === tab.value;
+                                                return (
+                                                    <button
+                                                        key={tab.value}
+                                                        type="button"
+                                                        onClick={() => setManualSizeGroup(tab.value)}
+                                                        className={`cursor-pointer px-3 py-1 text-xs font-medium transition-colors ${
+                                                            active
+                                                                ? 'bg-background text-foreground'
+                                                                : 'text-background/65 hover:text-background'
+                                                        }`}
+                                                    >
+                                                        {tab.label}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="flex flex-wrap gap-2">
+                                    {visibleSizes.map((size) => {
+                                        const isSelected = selectedSizes.includes(size);
+                                        return (
+                                            <button
+                                                key={`${activeSizeGroup}-${size}`}
+                                                type="button"
+                                                onClick={() => onToggleSize(size)}
+                                                aria-pressed={isSelected}
+                                                className={`min-w-12 cursor-pointer border px-3 py-2 text-sm font-medium tabular-nums transition-all duration-150 active:scale-[0.96] ${
+                                                    isSelected
+                                                        ? 'border-background bg-background text-foreground'
+                                                        : 'border-background/20 text-background/80 hover:border-background hover:text-background'
+                                                }`}
+                                            >
+                                                {activeSizeGroup === 'SHOES'
+                                                    ? `us ${size}`
+                                                    : size.toLowerCase()}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
                             </div>
                         </div>
 
-                        {/* Flags + Reset */}
-                        <div className="flex flex-wrap items-center gap-2.5">
-                            <button
-                                type="button"
-                                onClick={onToggleNew}
-                                className={`cursor-pointer border px-3 py-1 text-[11px] font-medium tracking-[0.06em] transition-colors ${
-                                    onlyNew
-                                        ? 'border-background bg-background text-foreground'
-                                        : 'border-background/20 text-background/70 hover:border-background hover:text-background'
-                                }`}
-                            >
-                                new arrivals
-                            </button>
+                        {/* Panel Footer */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-background/15 pt-4">
+                            <span className="text-sm text-background/65 tabular-nums">
+                                {resultCount} {resultCount === 1 ? 'piece' : 'pieces'} available
+                            </span>
 
-                            <button
-                                type="button"
-                                onClick={onToggleSale}
-                                className={`cursor-pointer border px-3 py-1 text-[11px] font-medium tracking-[0.06em] transition-colors ${
-                                    onlySale
-                                        ? 'border-background bg-background text-foreground'
-                                        : 'border-background/20 text-background/70 hover:border-background hover:text-background'
-                                }`}
-                            >
-                                on sale
-                            </button>
+                            <div className="flex items-center gap-3">
+                                {activeFilterCount > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={onClearAll}
+                                        className="inline-flex cursor-pointer items-center gap-1.5 border border-background/25 px-3.5 py-2 text-xs font-medium text-background/80 transition-colors hover:border-background hover:text-background"
+                                    >
+                                        <RotateCcw className="h-3.5 w-3.5" />
+                                        <span>reset filters</span>
+                                    </button>
+                                )}
 
-                            {activeFilterCount > 0 && (
                                 <button
                                     type="button"
-                                    onClick={onClearAll}
-                                    className="ml-1 cursor-pointer text-[11px] text-background/55 underline underline-offset-4 transition-colors hover:text-background"
+                                    onClick={onToggleFilterPanel}
+                                    className="cursor-pointer bg-background px-5 py-2 text-xs font-semibold tracking-[0.08em] text-foreground transition-opacity hover:opacity-90"
                                 >
-                                    reset
+                                    done
                                 </button>
-                            )}
+                            </div>
                         </div>
                     </div>
                 </div>

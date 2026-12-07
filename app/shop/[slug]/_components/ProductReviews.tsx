@@ -286,7 +286,7 @@ const ProductReviews = ({
                     <BlockRevealText
                         as="p"
                         text="( Client Reviews )"
-                        className="text-xs font-medium tracking-[0.2em] text-background/55"
+                        className="text-sm font-medium tracking-[0.18em] text-background/60"
                         blockColor="bg-secondary"
                     />
 
@@ -306,7 +306,7 @@ const ProductReviews = ({
                                     />
                                 ))}
                             </div>
-                            <p className="mt-1 text-xs text-background/55 tabular-nums">
+                            <p className="mt-1 text-sm text-background/60 tabular-nums">
                                 Based on {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}
                             </p>
                         </div>
@@ -316,7 +316,7 @@ const ProductReviews = ({
                         {!user ? (
                             <Link
                                 href="/login"
-                                className="inline-flex items-center gap-1.5 border border-background/25 px-4 py-2 text-xs font-semibold tracking-[0.12em] text-background transition-colors hover:border-background hover:bg-background hover:text-foreground"
+                                className="inline-flex items-center gap-1.5 border border-background/25 px-5 py-2.5 text-sm font-semibold tracking-[0.08em] text-background transition-colors hover:border-background hover:bg-background hover:text-foreground"
                             >
                                 Sign in to review
                             </Link>
@@ -325,7 +325,7 @@ const ProductReviews = ({
                                 type="button"
                                 aria-expanded={showForm}
                                 onClick={handleToggleForm}
-                                className="inline-flex cursor-pointer items-center gap-1.5 bg-background px-4 py-2 text-xs font-semibold tracking-[0.12em] text-foreground transition-opacity hover:opacity-90"
+                                className="inline-flex cursor-pointer items-center gap-1.5 bg-background px-5 py-2.5 text-sm font-semibold tracking-[0.08em] text-foreground transition-opacity hover:opacity-90"
                             >
                                 {showForm ? (
                                     <>
@@ -358,10 +358,10 @@ const ProductReviews = ({
                         <form
                             ref={formRef}
                             onSubmit={handleCreate}
-                            className="mb-8 space-y-4 border border-background/15 p-5 text-xs"
+                            className="mb-8 space-y-4 border border-background/15 p-5 text-sm"
                         >
                             <div className="flex items-center justify-between">
-                                <span className="text-[11px] text-background/60">Your rating</span>
+                                <span className="text-xs text-background/65">Your rating</span>
                                 <StarRatingInput value={rating} onChange={setRating} />
                             </div>
 
@@ -371,7 +371,7 @@ const ProductReviews = ({
                                 value={comment}
                                 onChange={(e) => setComment(e.target.value)}
                                 placeholder="Share notes on fit, fabric, or quality (optional)..."
-                                className="w-full resize-none border border-background/20 bg-transparent p-3 text-background placeholder:text-background/35 focus:border-background focus:outline-none"
+                                className="w-full resize-none border border-background/20 bg-transparent p-3 text-sm text-background placeholder:text-background/35 focus:border-background focus:outline-none"
                             />
 
                             {createError && (
@@ -385,14 +385,14 @@ const ProductReviews = ({
                                     type="button"
                                     disabled={createMutation.isPending}
                                     onClick={handleToggleForm}
-                                    className="cursor-pointer border border-background/25 px-4 py-2 text-xs font-medium hover:border-background disabled:opacity-40"
+                                    className="cursor-pointer border border-background/25 px-4 py-2 text-sm font-medium hover:border-background disabled:opacity-40"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={createMutation.isPending}
-                                    className="inline-flex cursor-pointer items-center gap-2 bg-background px-5 py-2 text-xs font-semibold tracking-[0.12em] text-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+                                    className="inline-flex cursor-pointer items-center gap-2 bg-background px-5 py-2 text-sm font-semibold tracking-[0.08em] text-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
                                 >
                                     {createMutation.isPending && (
                                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -405,8 +405,8 @@ const ProductReviews = ({
 
                     {reviews.length === 0 ? (
                         <div className="border-t border-b border-background/12 py-12 text-center">
-                            <p className="font-syne text-base font-bold">No reviews yet.</p>
-                            <p className="mt-1.5 text-xs text-background/55">
+                            <p className="font-syne text-lg font-bold">No reviews yet.</p>
+                            <p className="mt-1.5 text-sm text-background/60">
                                 Be the first to share notes on fit and fabric once you receive this
                                 piece.
                             </p>
@@ -497,7 +497,7 @@ const ProductReviews = ({
                                                                 size="md"
                                                             />
                                                             <div>
-                                                                <span className="block text-xs font-bold text-background">
+                                                                <span className="block text-sm font-bold text-background">
                                                                     {author}
                                                                 </span>
                                                                 <div className="mt-1 flex items-center gap-0.5">
@@ -518,7 +518,7 @@ const ProductReviews = ({
                                                         </div>
 
                                                         <div className="flex items-center gap-3">
-                                                            <time className="text-[11px] tabular-nums text-background/45">
+                                                            <time className="text-xs tabular-nums text-background/50">
                                                                 {new Date(review.createdAt)
                                                                     .toISOString()
                                                                     .slice(0, 10)}
@@ -561,7 +561,7 @@ const ProductReviews = ({
                                                     </div>
 
                                                     {review.comment && (
-                                                        <p className="mt-3 max-w-2xl pl-11 text-sm leading-relaxed text-background/70">
+                                                        <p className="mt-3 max-w-2xl pl-11 text-base leading-relaxed text-background/75">
                                                             {review.comment}
                                                         </p>
                                                     )}
@@ -575,7 +575,7 @@ const ProductReviews = ({
                             {/* Load More / Show Less Controls */}
                             {(remainingCount > 0 || canCollapse) && (
                                 <div className="mt-6 flex items-center justify-between gap-3">
-                                    <span className="text-[11px] tabular-nums text-background/45">
+                                    <span className="text-xs tabular-nums text-background/55">
                                         Showing {visibleReviews.length} of {reviews.length}
                                     </span>
 
@@ -585,10 +585,10 @@ const ProductReviews = ({
                                                 type="button"
                                                 disabled={isCollapsing}
                                                 onClick={handleShowLess}
-                                                className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-3.5 py-2 text-xs font-medium text-background/70 transition-colors hover:border-background hover:text-background disabled:opacity-40"
+                                                className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-4 py-2 text-sm font-medium text-background/75 transition-colors hover:border-background hover:text-background disabled:opacity-40"
                                             >
                                                 <span>Show less</span>
-                                                <ChevronUp className="h-3.5 w-3.5" />
+                                                <ChevronUp className="h-4 w-4" />
                                             </button>
                                         )}
 
@@ -599,10 +599,10 @@ const ProductReviews = ({
                                                 onClick={() =>
                                                     setVisibleCount((c) => c + LOAD_MORE_STEP)
                                                 }
-                                                className="inline-flex cursor-pointer items-center gap-1.5 border border-background/25 px-4 py-2 text-xs font-semibold tracking-[0.1em] text-background transition-colors hover:border-background hover:bg-background hover:text-foreground disabled:opacity-40"
+                                                className="inline-flex cursor-pointer items-center gap-1.5 border border-background/25 px-4 py-2 text-sm font-semibold tracking-[0.08em] text-background transition-colors hover:border-background hover:bg-background hover:text-foreground disabled:opacity-40"
                                             >
                                                 <span>Load more ({remainingCount})</span>
-                                                <ChevronDown className="h-3.5 w-3.5" />
+                                                <ChevronDown className="h-4 w-4" />
                                             </button>
                                         )}
                                     </div>

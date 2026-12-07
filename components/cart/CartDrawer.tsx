@@ -75,10 +75,10 @@ const CartDrawer = () => {
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-background/15 px-6 py-5">
                     <div className="flex items-baseline gap-2.5">
-                        <h2 className="font-syne text-lg font-bold uppercase tracking-tight">
+                        <h2 className="font-syne text-xl font-bold uppercase tracking-tight">
                             Your Bag
                         </h2>
-                        <span className="text-xs font-medium tabular-nums text-background/55">
+                        <span className="text-sm font-medium tabular-nums text-background/60">
                             ({totalItems})
                         </span>
                     </div>
@@ -88,7 +88,7 @@ const CartDrawer = () => {
                             <button
                                 type="button"
                                 onClick={clearCart}
-                                className="cursor-pointer text-[10px] font-semibold uppercase tracking-[0.16em] text-background/50 transition-colors hover:text-background"
+                                className="cursor-pointer text-xs font-semibold uppercase tracking-[0.14em] text-background/55 transition-colors hover:text-background"
                             >
                                 Clear
                             </button>
@@ -111,19 +111,19 @@ const CartDrawer = () => {
                             <div className="flex h-12 w-12 items-center justify-center border border-background/15 text-background/50">
                                 <ShoppingBag className="h-5 w-5" strokeWidth={1.5} />
                             </div>
-                            <p className="mt-5 font-syne text-lg font-bold tracking-tight">
+                            <p className="mt-5 font-syne text-xl font-bold tracking-tight">
                                 Your bag is empty.
                             </p>
-                            <p className="mt-1.5 max-w-[240px] text-xs leading-relaxed text-background/55">
+                            <p className="mt-2 max-w-[260px] text-sm leading-relaxed text-background/60">
                                 Explore the archive and add pieces to begin your order.
                             </p>
                             <TransitionLink
                                 href="/shop"
                                 onClick={closeCart}
-                                className="mt-6 inline-flex items-center gap-2 bg-background px-5 py-3 text-xs font-bold uppercase tracking-[0.16em] text-foreground transition-opacity hover:opacity-90"
+                                className="mt-6 inline-flex items-center gap-2 bg-background px-5 py-3 text-sm font-bold uppercase tracking-[0.12em] text-foreground transition-opacity hover:opacity-90"
                             >
                                 <span>Explore Shop</span>
-                                <ArrowUpRight className="h-3.5 w-3.5" />
+                                <ArrowUpRight className="h-4 w-4" />
                             </TransitionLink>
                         </div>
                     ) : (
@@ -153,7 +153,7 @@ const CartDrawer = () => {
                                                 <TransitionLink
                                                     href={`/shop/${item.slug}`}
                                                     onClick={closeCart}
-                                                    className="truncate font-syne text-sm font-bold leading-snug tracking-tight hover:underline"
+                                                    className="truncate font-syne text-base font-bold leading-snug tracking-tight hover:underline"
                                                 >
                                                     {item.name}
                                                 </TransitionLink>
@@ -163,13 +163,13 @@ const CartDrawer = () => {
                                                         removeItem(item.productVariantId)
                                                     }
                                                     aria-label={`Remove ${item.name}`}
-                                                    className="shrink-0 cursor-pointer p-0.5 text-background/45 transition-colors hover:text-background"
+                                                    className="shrink-0 cursor-pointer p-0.5 text-background/50 transition-colors hover:text-background"
                                                 >
-                                                    <Trash2 className="h-3.5 w-3.5" />
+                                                    <Trash2 className="h-4 w-4" />
                                                 </button>
                                             </div>
 
-                                            <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-background/55">
+                                            <p className="mt-1 text-xs uppercase tracking-[0.12em] text-background/60">
                                                 {[item.color, `Size ${item.size}`]
                                                     .filter(Boolean)
                                                     .join(' · ')}
@@ -191,7 +191,7 @@ const CartDrawer = () => {
                                                 >
                                                     <Minus className="h-3 w-3" />
                                                 </button>
-                                                <span className="w-7 text-center text-xs font-bold tabular-nums">
+                                                <span className="w-8 text-center text-sm font-bold tabular-nums">
                                                     {item.quantity}
                                                 </span>
                                                 <button
@@ -211,11 +211,11 @@ const CartDrawer = () => {
                                             </div>
 
                                             <div className="text-right tabular-nums">
-                                                <p className="text-sm font-bold">
+                                                <p className="text-base font-bold">
                                                     ${(item.unitPrice * item.quantity).toFixed(2)}
                                                 </p>
                                                 {item.compareAtPrice && (
-                                                    <p className="text-[11px] text-background/40 line-through">
+                                                    <p className="text-xs text-background/45 line-through">
                                                         $
                                                         {(
                                                             item.compareAtPrice * item.quantity
@@ -235,14 +235,14 @@ const CartDrawer = () => {
                 {items.length > 0 && (
                     <div className="border-t border-background/15 px-6 py-5">
                         <div className="flex items-baseline justify-between">
-                            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-background/60">
+                            <span className="text-sm font-semibold uppercase tracking-[0.14em] text-background/65">
                                 Subtotal
                             </span>
-                            <span className="font-syne text-xl font-bold tabular-nums">
+                            <span className="font-syne text-2xl font-bold tabular-nums">
                                 ${subtotal.toFixed(2)}
                             </span>
                         </div>
-                        <p className="mt-1 text-[11px] text-background/50">
+                        <p className="mt-1 text-xs text-background/55">
                             Shipping and taxes calculated at checkout.
                         </p>
 
@@ -250,7 +250,7 @@ const CartDrawer = () => {
                             <TransitionLink
                                 href="/checkout"
                                 onClick={closeCart}
-                                className="flex w-full items-center justify-between bg-background px-5 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-foreground transition-opacity hover:opacity-90"
+                                className="flex w-full items-center justify-between bg-background px-5 py-3.5 text-sm font-bold uppercase tracking-[0.14em] text-foreground transition-opacity hover:opacity-90"
                             >
                                 <span>Proceed to Checkout</span>
                                 <ArrowUpRight className="h-4 w-4" />
@@ -259,7 +259,7 @@ const CartDrawer = () => {
                             <button
                                 type="button"
                                 onClick={closeCart}
-                                className="w-full cursor-pointer border border-background/25 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-background/80 transition-colors hover:border-background hover:text-background"
+                                className="w-full cursor-pointer border border-background/25 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-background/85 transition-colors hover:border-background hover:text-background"
                             >
                                 Continue Shopping
                             </button>

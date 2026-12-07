@@ -79,14 +79,14 @@ const NavSearch = ({ onSelect }: NavSearchProps) => {
         <div ref={searchRef} className="nav-meta mt-5 border-t border-secondary pt-3">
             <form onSubmit={handleSubmit}>
                 <div className="flex items-center gap-2  pb-1.5 ">
-                    <Search className="h-3.5 w-3.5 shrink-0 text-secondary" />
+                    <Search className="h-4 w-4 shrink-0 text-secondary" />
                     <input
                         type="text"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Search products..."
                         aria-label="Search products"
-                        className="w-full bg-transparent text-xs text-secondary placeholder:text-secondary focus:outline-none"
+                        className="w-full bg-transparent text-sm text-secondary placeholder:text-secondary focus:outline-none"
                     />
                     {query && (
                         <button
@@ -124,17 +124,17 @@ const NavSearch = ({ onSelect }: NavSearchProps) => {
                                     />
                                 </div>
                                 <div className="search-item-text min-w-0 flex-1">
-                                    <p className="truncate text-[11px] font-semibold uppercase tracking-wide text-secondary">
+                                    <p className="truncate text-xs font-semibold uppercase tracking-wide text-secondary">
                                         {item.title}
                                     </p>
-                                    <p className="text-[10px] text-secondary tabular-nums">
+                                    <p className="text-xs text-secondary/80 tabular-nums">
                                         {item.category} · {item.price}
                                     </p>
                                 </div>
                             </TransitionLink>
                         ))
                     ) : (
-                        <p className="search-result-item py-1 text-[11px] text-secondary">
+                        <p className="search-result-item py-1 text-xs text-secondary">
                             No items found for &ldquo;{query}&rdquo;
                         </p>
                     )}

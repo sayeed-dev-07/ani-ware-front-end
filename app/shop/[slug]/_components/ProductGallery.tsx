@@ -25,7 +25,7 @@ const ProductGallery = ({ images, badge }: ProductGalleryProps) => {
             <div className="lg:hidden">
                 <div className="relative aspect-[3/4] w-full overflow-hidden bg-background/5">
                     {badge && (
-                        <span className="absolute top-3 left-3 z-10 border border-foreground/15 bg-background/90 px-2.5 py-1 text-[10px] font-semibold tracking-wide lowercase text-foreground backdrop-blur-xs">
+                        <span className="absolute top-3 left-3 z-10 border border-foreground/15 bg-background/90 px-3 py-1 text-xs font-semibold tracking-wide lowercase text-foreground backdrop-blur-xs">
                             {badge}
                         </span>
                     )}
@@ -74,7 +74,7 @@ const ProductGallery = ({ images, badge }: ProductGalleryProps) => {
                         className="pdp-gallery-item relative aspect-[3/4] w-full overflow-hidden bg-background/5"
                     >
                         {idx === 0 && badge && (
-                            <span className="absolute top-4 left-4 z-10 border border-foreground/15 bg-background/90 px-3 py-1 text-[10px] font-semibold tracking-wide lowercase text-foreground backdrop-blur-xs">
+                            <span className="absolute top-4 left-4 z-10 border border-foreground/15 bg-background/90 px-3 py-1 text-xs font-semibold tracking-wide lowercase text-foreground backdrop-blur-xs">
                                 {badge}
                             </span>
                         )}

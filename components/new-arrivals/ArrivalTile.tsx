@@ -174,11 +174,11 @@ const ArrivalTile = ({ item }: ArrivalTileProps) => {
             />
 
             {/* Bottom-left index & bottom-right name */}
-            <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 z-10 flex items-end justify-between gap-2 text-white">
-                <span className="text-[11px] font-semibold leading-none tracking-wider">
+            <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex items-end justify-between gap-2 text-white">
+                <span className="text-xs font-semibold leading-none tracking-wider">
                     {item.index}
                 </span>
-                <span className="text-right text-[10px] font-semibold leading-tight tracking-wider">
+                <span className="text-right text-xs font-semibold leading-tight tracking-wider">
                     {item.name}
                 </span>
             </div>

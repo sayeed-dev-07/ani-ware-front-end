@@ -115,7 +115,7 @@ const Footer = () => {
                         <BlockRevealText
                             as="p"
                             text="( Early Drop Access )"
-                            className="text-xs font-medium tracking-[0.2em] text-background/60"
+                            className="text-sm font-medium tracking-[0.18em] text-background/65"
                             blockColor="bg-secondary"
                         />
                         <h3 className="mt-3 max-w-xs font-syne text-2xl font-bold leading-tight tracking-tight">
@@ -135,21 +135,21 @@ const Footer = () => {
                                 placeholder="Enter your email"
                                 required
                                 aria-label="Email address"
-                                className="w-full bg-transparent text-sm text-background placeholder:text-background/45 focus:outline-none"
+                                className="w-full bg-transparent text-base text-background placeholder:text-background/45 focus:outline-none"
                             />
                             <button
                                 type="submit"
                                 onMouseEnter={handleBtnEnter}
                                 onMouseLeave={handleBtnLeave}
-                                className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-bold uppercase tracking-[0.14em]"
+                                className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-sm font-bold uppercase tracking-[0.12em]"
                             >
                                 <span>Join</span>
-                                <ArrowUpRight className="h-3.5 w-3.5" />
+                                <ArrowUpRight className="h-4 w-4" />
                             </button>
                         </div>
 
                         {submitted && (
-                            <p className="mt-2.5 text-xs text-background/70">
+                            <p className="mt-2.5 text-sm text-background/75">
                                 You&apos;re on the list for the next drop.
                             </p>
                         )}
@@ -160,7 +160,7 @@ const Footer = () => {
                 <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4 lg:col-span-8">
                     {FOOTER_COLUMNS.map((column) => (
                         <div key={column.title} className="footer-fade">
-                            <p className="mb-4 text-[11px] font-medium  tracking-[0.18em] text-background/50">
+                            <p className="mb-4 text-xs font-medium tracking-[0.16em] text-background/55">
                                 {column.title}
                             </p>
                             <ul className="flex flex-col gap-2.5">
@@ -169,7 +169,7 @@ const Footer = () => {
                                         <HoverLink
                                             href={link.href}
                                             external={link.external}
-                                            className="gap-1 text-sm text-background/85"
+                                            className="gap-1 text-base text-background/85"
                                         >
                                             <span>{link.label}</span>
                                             {link.external && (
@@ -185,7 +185,7 @@ const Footer = () => {
             </div>
 
             {/* Meta Bar */}
-            <div className="footer-fade mt-16 flex flex-col items-start justify-between gap-4 border-t border-background/15 pt-6 text-[11px] font-medium  tracking-[0.14em] text-background/55 sm:flex-row sm:items-center">
+            <div className="footer-fade mt-16 flex flex-col items-start justify-between gap-4 border-t border-background/15 pt-6 text-xs font-medium tracking-[0.12em] text-background/60 sm:flex-row sm:items-center">
                 <span>© 2026 Aniwear Studio. All rights reserved.</span>
 
                 <button

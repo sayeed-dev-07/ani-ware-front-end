@@ -5,6 +5,7 @@ import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { Loader2, RefreshCw } from 'lucide-react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
 import { useProducts } from '@/hooks/useProducts';
 import type { ApiProduct } from '@/types/product';
@@ -70,7 +71,7 @@ const NewArrivalsSection = () => {
     const sectionRef = useRef<HTMLElement>(null);
     const gridRef = useRef<HTMLDivElement>(null);
 
-    const { data, isLoading } = useProducts({
+    const { data, isLoading, isFetching, isError, refetch } = useProducts({
         isNewArrival: true,
         limit: 8,
     });
@@ -184,7 +185,7 @@ const NewArrivalsSection = () => {
                                 as="p"
                                 text={NEW_ARRIVALS_LEFT.eyebrow}
                                 containerClassName="mb-2"
-                                className="text-xs font-medium tracking-[0.22em] text-white/80"
+                                className="text-sm font-medium tracking-[0.2em] text-white/85"
                                 blockColor="bg-foreground"
                             />
                             <h2 className="arrival-editorial-reveal font-syne text-3xl font-bold leading-[1.02] tracking-tight sm:text-4xl xl:text-[2.75rem]">
@@ -192,10 +193,10 @@ const NewArrivalsSection = () => {
                             </h2>
 
                             <div className="mt-8 flex items-end justify-between gap-6">
-                                <p className="arrival-editorial-reveal whitespace-pre-line text-sm font-medium leading-relaxed text-white/90">
+                                <p className="arrival-editorial-reveal whitespace-pre-line text-base font-medium leading-relaxed text-white/90">
                                     {NEW_ARRIVALS_LEFT.tagline}
                                 </p>
-                                <p className="arrival-editorial-reveal max-w-[190px] text-right text-[11px] leading-relaxed text-white/75">
+                                <p className="arrival-editorial-reveal max-w-[220px] text-right text-sm leading-relaxed text-white/80">
                                     {NEW_ARRIVALS_LEFT.description}
                                 </p>
                             </div>
@@ -210,8 +211,12 @@ const NewArrivalsSection = () => {
                     ref={gridRef}
                     className="arrival-grid grid grid-cols-2 gap-[2px] bg-white/15 p-[2px] lg:py-0"
                 >
-                    {isLoading ? (
+                    {isLoading || (isFetching && tileCount === 0) ? (
                         <>
+                            <div className="col-span-2 flex items-center justify-center gap-2 py-4 text-sm text-white/70">
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                <span>Loading new arrivals...</span>
+                            </div>
                             <div className="flex h-full flex-col gap-[2px]">
                                 {LEFT_ASPECTS.map((aspect, i) => (
                                     <div
@@ -229,6 +234,29 @@ const NewArrivalsSection = () => {
                                 ))}
                             </div>
                         </>
+                    ) : isError && tileCount === 0 ? (
+                        <div className="col-span-2 flex min-h-[50dvh] flex-col items-center justify-center bg-neutral-900 px-6 text-center">
+                            <p className="font-syne text-lg font-bold">
+                                Couldn&apos;t load new arrivals.
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => refetch()}
+                                className="mt-4 inline-flex cursor-pointer items-center gap-2 border border-white/50 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-neutral-950"
+                            >
+                                <RefreshCw className="h-4 w-4" />
+                                <span>Try again</span>
+                            </button>
+                        </div>
+                    ) : tileCount === 0 ? (
+                        <div className="col-span-2 flex min-h-[50dvh] flex-col items-center justify-center bg-neutral-900 px-6 text-center">
+                            <p className="font-syne text-lg font-bold">
+                                No new arrivals available right now.
+                            </p>
+                            <p className="mt-2 text-sm text-white/65">
+                                Check back soon for the next drop.
+                            </p>
+                        </div>
                     ) : (
                         <>
                             <div className="flex h-full flex-col gap-[2px]">
@@ -261,7 +289,7 @@ const NewArrivalsSection = () => {
                         <h3 className="arrival-editorial-reveal font-syne text-2xl font-semibold uppercase tracking-[0.14em] sm:text-3xl">
                             {NEW_ARRIVALS_RIGHT.title}
                         </h3>
-                        <p className="arrival-editorial-reveal mt-1.5 text-[11px] font-medium tracking-widest text-white/75">
+                        <p className="arrival-editorial-reveal mt-1.5 text-sm font-medium tracking-widest text-white/80">
                             {NEW_ARRIVALS_RIGHT.subtitle}
                         </p>
 
@@ -273,7 +301,7 @@ const NewArrivalsSection = () => {
                                 onPointerDown={handlePressDown}
                                 onPointerUp={handlePressUp}
                                 onPointerLeave={handlePressUp}
-                                className="rounded-full border border-white/75 px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white"
+                                className="rounded-full border border-white/75 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white"
                             >
                                 {NEW_ARRIVALS_RIGHT.primaryCta.label}
                             </TransitionLink>
@@ -285,7 +313,7 @@ const NewArrivalsSection = () => {
                                 onPointerDown={handlePressDown}
                                 onPointerUp={handlePressUp}
                                 onPointerLeave={handlePressUp}
-                                className="rounded-full border border-white/75 px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white"
+                                className="rounded-full border border-white/75 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white"
                             >
                                 {NEW_ARRIVALS_RIGHT.secondaryCta.label}
                             </TransitionLink>

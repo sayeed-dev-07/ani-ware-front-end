@@ -61,7 +61,7 @@ const HeroScrollCta = () => {
             onClick={handleScrollDown}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
-            className="hero-intro inline-flex cursor-pointer items-center gap-3 text-xs font-bold capitalize tracking-normal text-foreground"
+            className="hero-intro inline-flex cursor-pointer items-center gap-3 text-sm font-bold capitalize tracking-normal text-foreground"
         >
             <span className="relative block h-9 w-[1.5px] overflow-hidden bg-foreground/30">
                 <span

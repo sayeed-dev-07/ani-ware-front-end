@@ -86,7 +86,7 @@ const CategoryDirectory = () => {
                         as="p"
                         text="( Index )"
                         containerClassName="mb-2"
-                        className="text-xs font-medium tracking-[0.2em] text-background/60"
+                        className="text-sm font-medium tracking-[0.18em] text-background/65"
                         blockColor="bg-secondary"
                     />
                     <h2 className="category-head font-syne text-3xl font-bold leading-none tracking-tight sm:text-5xl">
@@ -96,10 +96,10 @@ const CategoryDirectory = () => {
 
                 <HoverLink
                     href="/shop"
-                    className="category-head gap-1.5 text-xs font-bold tracking-[0.14em]"
+                    className="category-head gap-1.5 text-sm font-bold tracking-[0.1em]"
                 >
                     <span>Explore all</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
+                    <ArrowUpRight className="h-4 w-4" />
                 </HoverLink>
             </div>
 

@@ -27,7 +27,7 @@ export const GoogleAuthButton = () => {
         <div ref={wrapperRef}>
             <div className="auth-reveal my-6 flex items-center gap-3">
                 <span className="h-px flex-1 bg-background/15" />
-                <span className="text-[10px] font-semibold uppercase tracking-widest text-background/50">
+                <span className="text-xs font-semibold uppercase tracking-widest text-background/55">
                     Or
                 </span>
                 <span className="h-px flex-1 bg-background/15" />
@@ -39,7 +39,7 @@ export const GoogleAuthButton = () => {
                 onPointerDown={handlePressDown}
                 onPointerUp={handlePressUp}
                 onPointerLeave={handlePressUp}
-                className="auth-reveal flex w-full cursor-pointer items-center justify-center gap-3 border border-background/25 bg-transparent px-4 py-3 text-xs font-semibold uppercase tracking-widest text-background transition-colors duration-200 hover:border-secondary hover:bg-secondary/5 hover:text-secondary"
+                className="auth-reveal flex w-full cursor-pointer items-center justify-center gap-3 border border-background/25 bg-transparent px-4 py-3 text-sm font-semibold uppercase tracking-widest text-background transition-colors duration-200 hover:border-secondary hover:bg-secondary/5 hover:text-secondary"
             >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
                     <path

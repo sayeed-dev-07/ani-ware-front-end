@@ -79,7 +79,7 @@ const HeroText = ({ slide, textWrapRef }: HeroTextProps) => {
     return (
         <div ref={textWrapRef} className="max-w-lg text-foreground">
             <div key={slide.id} className="flex flex-col items-start">
-                <p className="hero-line relative mb-2 block w-fit text-xs font-medium capitalize tracking-normal [clip-path:inset(0px_100%_0px_0px)]">
+                <p className="hero-line relative mb-2 block w-fit text-sm font-medium capitalize tracking-normal [clip-path:inset(0px_100%_0px_0px)]">
                     {slide.collection}
                     <span className="high-line-reveal pointer-events-none absolute inset-0 z-[5] block h-full w-full origin-right scale-x-100 bg-background" />
                 </p>

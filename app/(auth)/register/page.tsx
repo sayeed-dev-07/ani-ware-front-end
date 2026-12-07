@@ -61,7 +61,7 @@ const RegisterPage = () => {
                 {generalError && (
                     <div
                         role="alert"
-                        className="auth-reveal border border-red-700/30 bg-red-700/5 px-3.5 py-2.5 text-xs text-red-800"
+                        className="auth-reveal border border-red-700/30 bg-red-700/5 px-3.5 py-2.5 text-sm text-red-800"
                     >
                         {generalError}
                     </div>
@@ -108,7 +108,7 @@ const RegisterPage = () => {
 
             <GoogleAuthButton />
 
-            <p className="auth-reveal mt-8 text-center text-xs text-background/70">
+            <p className="auth-reveal mt-8 text-center text-sm text-background/70">
                 Already have an account?{' '}
                 <TransitionLink
                     href="/login"

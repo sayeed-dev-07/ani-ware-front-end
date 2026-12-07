@@ -53,13 +53,13 @@ const ServicesStrip = () => {
             <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-12">
                 {/* Left Column: Sticky Editorial Intro */}
                 <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
-                    <p className="services-lead text-xs font-medium  tracking-[0.2em] text-background/55">
+                    <p className="services-lead text-sm font-medium tracking-[0.18em] text-background/60">
                         Standards & Service
                     </p>
                     <h2 className="services-lead mt-4 font-syne text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
                         Built to arrive right, and stay in rotation.
                     </h2>
-                    <p className="services-lead mt-5 max-w-xs text-sm leading-relaxed text-background/60">
+                    <p className="services-lead mt-5 max-w-xs text-base leading-relaxed text-background/65">
                         Quiet attention from fabric weight to final dispatch—no friction, no
                         shortcuts.
                     </p>

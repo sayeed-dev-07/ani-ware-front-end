@@ -65,7 +65,7 @@ const FaqRow = ({ item, defaultOpen = false }: FaqRowProps) => {
             >
                 <div className="flex items-baseline gap-5 md:gap-8">
                     <span
-                        className={`shrink-0 text-xs font-medium tabular-nums text-background transition-opacity duration-300 ${
+                        className={`shrink-0 text-sm font-medium tabular-nums text-background transition-opacity duration-300 ${
                             isOpen ? 'opacity-100' : 'opacity-40 md:group-hover:opacity-100'
                         }`}
                     >
@@ -89,7 +89,7 @@ const FaqRow = ({ item, defaultOpen = false }: FaqRowProps) => {
                 ref={contentWrapperRef}
                 className="h-0 overflow-hidden opacity-0 [clip-path:inset(0%_0%_100%_0%)] will-change-[height,clip-path,opacity]"
             >
-                <p className="max-w-2xl pb-7 pl-9 text-sm leading-relaxed text-background/65 md:pb-8 md:pl-12">
+                <p className="max-w-2xl pb-7 pl-9 text-base leading-relaxed text-background/70 md:pb-8 md:pl-12">
                     {item.answer}
                 </p>
             </div>

@@ -9,32 +9,10 @@ import { TransitionLink } from '@/components/shared/TransitionLink';
 import BlockRevealText from '@/components/shared/BlockRevealText';
 import { useCartStore } from '@/stores/useCartStore';
 import { useWishlist } from '@/hooks/useWishlist';
+import { resolveColorHex } from '@/lib/product-card';
 import { getVariantPricing, type ApiProductDetail } from '@/types/product';
 
 gsap.registerPlugin(useGSAP);
-
-const COLOR_HEX_MAP: Record<string, string> = {
-    black: '#161514',
-    obsidian: '#161514',
-    white: '#f4f3ef',
-    chalk: '#f4f3ef',
-    bone: '#e7e5e4',
-    cream: '#efeadd',
-    charcoal: '#262626',
-    grey: '#8c8881',
-    gray: '#8c8881',
-    espresso: '#3e322b',
-    brown: '#4a3728',
-    navy: '#1e293b',
-    olive: '#3a4338',
-    sage: '#8f9e8b',
-    green: '#2f4f4f',
-    beige: '#d6cfc2',
-    sand: '#c8bfb2',
-    khaki: '#b5a68a',
-    burgundy: '#631d28',
-    red: '#7f1d1d',
-};
 
 interface SpecRowItem {
     label: string;
@@ -101,18 +79,18 @@ const SpecRow = ({ spec }: { spec: SpecRowItem }) => {
                 aria-expanded={isOpen}
                 className="flex w-full cursor-pointer items-center justify-between py-3.5 text-left"
             >
-                <span className="text-xs font-semibold tracking-[0.14em] lowercase text-background">
+                <span className="text-sm font-semibold tracking-[0.1em] lowercase text-background">
                     {spec.label}
                 </span>
                 <div ref={iconRef} className="text-background/70 will-change-transform">
-                    <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
+                    <Plus className="h-4 w-4" strokeWidth={1.6} />
                 </div>
             </button>
             <div
                 ref={contentRef}
                 className="h-0 overflow-hidden opacity-0 [clip-path:inset(0%_0%_100%_0%)]"
             >
-                <p className="pb-4 text-xs leading-relaxed lowercase text-background/65">
+                <p className="pb-4 text-sm leading-relaxed lowercase text-background/70">
                     {spec.content}
                 </p>
             </div>
@@ -130,9 +108,9 @@ export const ProductDetailsLeft = ({ product }: ProductInfoProps) => {
         <div className="flex flex-1 flex-col font-cabin lowercase">
             <TransitionLink
                 href="/shop"
-                className="pdp-intro mb-6 inline-flex self-start items-center gap-1.5 text-[11px] font-medium tracking-[0.14em] text-background/55 transition-colors hover:text-background lg:mb-0"
+                className="pdp-intro mb-6 inline-flex self-start items-center gap-1.5 text-sm font-medium tracking-[0.1em] text-background/65 transition-colors hover:text-background lg:mb-0"
             >
-                <ArrowLeft className="h-3.5 w-3.5" />
+                <ArrowLeft className="h-4 w-4" />
                 <span>back</span>
             </TransitionLink>
 
@@ -141,7 +119,7 @@ export const ProductDetailsLeft = ({ product }: ProductInfoProps) => {
                     as="p"
                     text={`( ${product.brand ? `${product.brand.toLowerCase()} / ` : ''}${product.category.toLowerCase()} )`}
                     useScrollTrigger={false}
-                    className="text-[11px] font-medium tracking-[0.18em] text-background/50"
+                    className="text-xs font-medium tracking-[0.16em] text-background/55"
                     blockColor="bg-secondary"
                 />
 
@@ -150,7 +128,7 @@ export const ProductDetailsLeft = ({ product }: ProductInfoProps) => {
                 </h1>
 
                 {product.description && (
-                    <p className="pdp-intro mt-5 text-xs leading-relaxed text-background/70 sm:text-sm">
+                    <p className="pdp-intro mt-5 text-sm leading-relaxed text-background/75 sm:text-base">
                         {product.description}
                     </p>
                 )}
@@ -281,12 +259,12 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                         ${pricing.finalPrice}
                     </span>
                     {pricing.compareAtPrice && (
-                        <span className="text-sm text-background/45 line-through tabular-nums">
+                        <span className="text-base text-background/45 line-through tabular-nums">
                             ${pricing.compareAtPrice}
                         </span>
                     )}
                     {pricing.discountLabel && (
-                        <span className="bg-secondary px-2 py-0.5 text-[10px] font-bold tracking-wider text-foreground">
+                        <span className="bg-secondary px-2.5 py-0.5 text-xs font-bold tracking-wider text-foreground">
                             {pricing.discountLabel.toLowerCase()}
                         </span>
                     )}
@@ -294,9 +272,9 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
 
                 <a
                     href="#reviews"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-background/70 hover:text-background"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-background/75 hover:text-background"
                 >
-                    <Star className="h-3.5 w-3.5 fill-background text-background" />
+                    <Star className="h-4 w-4 fill-background text-background" />
                     <span className="font-semibold text-background tabular-nums">
                         {ratingAvg.toFixed(1)}
                     </span>
@@ -307,8 +285,8 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
             {/* Color Selector */}
             {colors.length > 0 && (
                 <div className="pdp-intro mt-6">
-                    <div className="mb-3 flex items-center justify-between text-xs">
-                        <span className="font-medium tracking-[0.14em] text-background/55">
+                    <div className="mb-3 flex items-center justify-between text-sm">
+                        <span className="font-medium tracking-[0.1em] text-background/60">
                             color
                         </span>
                         <span className="font-semibold text-background">
@@ -319,8 +297,7 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                     <div className="flex flex-wrap items-center gap-2">
                         {colors.map((color) => {
                             const isSelected = color === selectedColor;
-                            const swatchColor =
-                                COLOR_HEX_MAP[color.toLowerCase()] ?? color.toLowerCase();
+                            const swatchColor = resolveColorHex(color);
 
                             return (
                                 <button
@@ -328,14 +305,14 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                                     type="button"
                                     onClick={() => handleColorSelect(color)}
                                     aria-pressed={isSelected}
-                                    className={`inline-flex cursor-pointer items-center gap-2 border px-3 py-1.5 text-xs font-semibold transition-colors ${isSelected
+                                    className={`inline-flex cursor-pointer items-center gap-2 border px-3.5 py-2 text-sm font-semibold transition-colors ${isSelected
                                         ? 'border-background bg-background text-foreground'
                                         : 'border-background/20 text-background hover:border-background'
                                         }`}
                                 >
                                     <span
                                         aria-hidden="true"
-                                        className={`h-3 w-3 shrink-0 rounded-full border ${isSelected
+                                        className={`h-3.5 w-3.5 shrink-0 rounded-full border ${isSelected
                                             ? 'border-foreground/30'
                                             : 'border-background/30'
                                             }`}
@@ -352,11 +329,11 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
             {/* Size Selector */}
             {variantsForColor.length > 0 && (
                 <div className="pdp-intro mt-6">
-                    <div className="mb-3 flex items-center justify-between text-xs">
-                        <span className="font-medium tracking-[0.14em] text-background/55">
+                    <div className="mb-3 flex items-center justify-between text-sm">
+                        <span className="font-medium tracking-[0.1em] text-background/60">
                             size
                         </span>
-                        <span className="text-[11px] font-medium text-background/60 tabular-nums">
+                        <span className="text-xs font-medium text-background/65 tabular-nums">
                             {isOutOfStock
                                 ? 'sold out'
                                 : isMaxInCart
@@ -380,7 +357,7 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                                         setSelectedSize(variant.size);
                                         setQuantity(1);
                                     }}
-                                    className={`cursor-pointer border py-2.5 text-xs font-semibold tabular-nums transition-colors ${soldOut
+                                    className={`cursor-pointer border py-2.5 text-sm font-semibold tabular-nums transition-colors ${soldOut
                                         ? 'cursor-not-allowed border-background/10 text-background/25 line-through'
                                         : isSelected
                                             ? 'border-background bg-background text-foreground'
@@ -404,11 +381,11 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                             disabled={safeQuantity <= 1 || isOutOfStock || isMaxInCart}
                             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                             aria-label="Decrease quantity"
-                            className="cursor-pointer px-2.5 py-3 text-background/70 hover:text-background disabled:cursor-not-allowed disabled:opacity-30"
+                            className="cursor-pointer px-3 py-3 text-background/70 hover:text-background disabled:cursor-not-allowed disabled:opacity-30"
                         >
-                            <Minus className="h-3.5 w-3.5" />
+                            <Minus className="h-4 w-4" />
                         </button>
-                        <span className="w-7 text-center text-xs font-bold tabular-nums">
+                        <span className="w-8 text-center text-sm font-bold tabular-nums">
                             {safeQuantity}
                         </span>
                         <button
@@ -422,9 +399,9 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                                 setQuantity((q) => Math.min(remainingStock, q + 1))
                             }
                             aria-label="Increase quantity"
-                            className="cursor-pointer px-2.5 py-3 text-background/70 hover:text-background disabled:cursor-not-allowed disabled:opacity-30"
+                            className="cursor-pointer px-3 py-3 text-background/70 hover:text-background disabled:cursor-not-allowed disabled:opacity-30"
                         >
-                            <Plus className="h-3.5 w-3.5" />
+                            <Plus className="h-4 w-4" />
                         </button>
                     </div>
 
@@ -432,7 +409,7 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                         type="button"
                         disabled={isOutOfStock || isMaxInCart}
                         onClick={handleAddToBag}
-                        className="flex flex-1 cursor-pointer items-center justify-center gap-2 bg-background px-4 py-3.5 text-xs font-semibold tracking-[0.14em] text-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex flex-1 cursor-pointer items-center justify-center gap-2 bg-background px-4 py-3.5 text-sm font-semibold tracking-[0.1em] text-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         {justAdded ? (
                             <>
@@ -458,7 +435,7 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                         onClick={() => toggleWishlist(product.id)}
                         aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
                         aria-pressed={isWishlisted}
-                        className={`flex w-11 shrink-0 cursor-pointer items-center justify-center border transition-colors ${isWishlisted
+                        className={`flex w-12 shrink-0 cursor-pointer items-center justify-center border transition-colors ${isWishlisted
                             ? 'border-background bg-background text-foreground'
                             : 'border-background/25 text-background hover:border-background'
                             }`}
@@ -471,7 +448,7 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                 </div>
 
                 {activeVariant && (
-                    <p className="text-[11px] tracking-[0.14em] text-background/45 tabular-nums">
+                    <p className="text-xs tracking-[0.12em] text-background/50 tabular-nums">
                         sku: {activeVariant.sku.toLowerCase()}
                     </p>
                 )}

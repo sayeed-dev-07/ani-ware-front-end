@@ -6,13 +6,14 @@ import { useSearchParams } from 'next/navigation';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { Loader2, X } from 'lucide-react';
+import { Loader2, RefreshCw, X } from 'lucide-react';
 
 import { useProducts } from '@/hooks/useProducts';
+import { mapApiProductToCard } from '@/lib/product-card';
 import type { ApiProduct, ProductCategory, ProductFilters } from '@/types/product';
 import ShopFilters from './ShopFilters';
 import { SHOP_CATEGORIES, SortOption } from './shopData';
-import ProductCard, { ProductCardItem } from '@/components/product/ProductCard';
+import ProductCard from '@/components/product/ProductCard';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -45,25 +46,6 @@ function mapSortToApi(sort: SortOption): Pick<ProductFilters, 'sortBy' | 'sortOr
     }
 }
 
-function mapApiProductToCard(item: ApiProduct): ProductCardItem {
-    const badge = item.isHotSale
-        ? 'hot sale'
-        : item.isNewArrival
-            ? 'new in'
-            : undefined;
-
-    return {
-        id: item.id,
-        slug: item.slug,
-        name: item.name,
-        price: `$${Number(item.basePrice)}`,
-        badge,
-        image: item.images[0] ?? '/images/placeholder.jpg',
-        hoverImage: item.images[1],
-        alt: `${item.name} editorial view`,
-    };
-}
-
 const ShopClient = () => {
     const searchParams = useSearchParams();
     const initialCat = searchParams.get('category')?.toUpperCase() as
@@ -84,8 +66,11 @@ const ShopClient = () => {
     const [page, setPage] = useState(1);
     const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-    // Accumulated products for "load more"
-    const [loadedProducts, setLoadedProducts] = useState<ApiProduct[]>([]);
+    // Accumulated products across pages for the active filter set
+    const [loadedState, setLoadedState] = useState<{
+        filterKey: string;
+        items: ApiProduct[];
+    }>({ filterKey: '', items: [] });
 
     const pageRef = useRef<HTMLElement>(null);
     const gridRef = useRef<HTMLDivElement>(null);
@@ -99,6 +84,19 @@ const ShopClient = () => {
 
         return () => window.clearTimeout(timer);
     }, [searchQuery]);
+
+    const filterKey = useMemo(
+        () =>
+            JSON.stringify({
+                activeCategory,
+                debouncedSearch,
+                selectedSizes,
+                onlyNew,
+                onlySale,
+                sortBy,
+            }),
+        [activeCategory, debouncedSearch, selectedSizes, onlyNew, onlySale, sortBy]
+    );
 
     const filters: ProductFilters = useMemo(
         () => ({
@@ -116,30 +114,38 @@ const ShopClient = () => {
 
     const { data, isLoading, isError, isFetching, refetch } = useProducts(filters);
 
-    // Sync fetched page into accumulated list
+    // Sync fetched page into accumulated list, clearing stale items whenever filters change
     useEffect(() => {
         if (!data?.data) return;
 
         if (page === 1) {
-            setLoadedProducts(data.data);
+            setLoadedState({ filterKey, items: data.data });
         } else {
-            setLoadedProducts((prev) => {
-                const seen = new Set(prev.map((p) => p.id));
+            setLoadedState((prev) => {
+                const base = prev.filterKey === filterKey ? prev.items : [];
+                const seen = new Set(base.map((p) => p.id));
                 const next = data.data.filter((p) => !seen.has(p.id));
-                return [...prev, ...next];
+                return { filterKey, items: [...base, ...next] };
             });
         }
-    }, [data, page]);
+    }, [data, page, filterKey]);
+
+    const activeItems = useMemo(() => {
+        if (page === 1) {
+            return data?.data ?? [];
+        }
+        return loadedState.filterKey === filterKey ? loadedState.items : [];
+    }, [page, data?.data, loadedState, filterKey]);
 
     const products = useMemo(
-        () => loadedProducts.map(mapApiProductToCard),
-        [loadedProducts]
+        () => activeItems.map(mapApiProductToCard),
+        [activeItems]
     );
 
     const meta = data?.meta;
     const totalCount = meta?.total ?? products.length;
     const hasMore = Boolean(meta?.hasNextPage) && products.length < totalCount;
-    const isInitialLoading = isLoading && page === 1 && products.length === 0;
+    const isInitialLoading = isLoading || (isFetching && page === 1 && products.length === 0);
     const isLoadingMore = isFetching && page > 1;
     const progressPct = totalCount > 0 ? Math.min(100, (products.length / totalCount) * 100) : 0;
 
@@ -153,7 +159,7 @@ const ShopClient = () => {
             );
             if (!unrevealed.length) return;
 
-            gsap.set(unrevealed, {  autoAlpha: 0 });
+            gsap.set(unrevealed, { autoAlpha: 0 });
 
             ScrollTrigger.batch(unrevealed, {
                 start: 'top 92%',
@@ -161,7 +167,6 @@ const ShopClient = () => {
                 onEnter: (batch) => {
                     batch.forEach((el) => el.setAttribute('data-revealed', 'true'));
                     gsap.to(batch, {
-                        
                         autoAlpha: 1,
                         duration: 0.6,
                         stagger: 0.05,
@@ -227,13 +232,20 @@ const ShopClient = () => {
             <header className="mb-6 flex items-baseline justify-between gap-4">
                 <h1 className="font-syne text-3xl font-bold tracking-tight sm:text-5xl">
                     {CATEGORY_TITLES[activeCategory] ?? 'all pieces'}
-                    <span className="ml-2.5 align-top font-cabin text-xs font-medium text-background/45 tabular-nums sm:text-sm">
+                    <span className="ml-2.5 align-top font-cabin text-sm font-medium text-background/50 tabular-nums sm:text-base">
                         ({String(totalCount).padStart(2, '0')})
                     </span>
                 </h1>
 
-                <span className="text-[11px] tracking-[0.1em] text-background/45 tabular-nums">
-                    {isInitialLoading ? 'loading...' : `${products.length} / ${totalCount}`}
+                <span className="inline-flex items-center gap-2 text-xs tracking-[0.08em] text-background/55 tabular-nums sm:text-sm">
+                    {(isInitialLoading || isFetching) ? (
+                        <>
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            <span>loading...</span>
+                        </>
+                    ) : (
+                        <span>{`${products.length} / ${totalCount}`}</span>
+                    )}
                 </span>
             </header>
 
@@ -260,15 +272,15 @@ const ShopClient = () => {
 
             {/* Active Filter Chips */}
             {hasAnyActiveTag && (
-                <div className="mb-6 flex flex-wrap items-center gap-2 text-[11px]">
+                <div className="mb-6 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
                     {activeCategory !== 'ALL' && (
                         <button
                             type="button"
                             onClick={() => handleCategoryChange('ALL')}
-                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-2.5 py-1 text-background/75 transition-colors hover:border-background hover:text-background"
+                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-3 py-1 text-background/80 transition-all hover:border-background hover:text-background active:scale-95"
                         >
                             <span>{activeCategory.toLowerCase()}</span>
-                            <X className="h-3 w-3" />
+                            <X className="h-3.5 w-3.5" />
                         </button>
                     )}
 
@@ -280,10 +292,10 @@ const ShopClient = () => {
                                 setDebouncedSearch('');
                                 setPage(1);
                             }}
-                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-2.5 py-1 text-background/75 transition-colors hover:border-background hover:text-background"
+                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-3 py-1 text-background/80 transition-colors hover:border-background hover:text-background"
                         >
                             <span>&ldquo;{debouncedSearch}&rdquo;</span>
-                            <X className="h-3 w-3" />
+                            <X className="h-3.5 w-3.5" />
                         </button>
                     )}
 
@@ -292,10 +304,10 @@ const ShopClient = () => {
                             key={size}
                             type="button"
                             onClick={() => handleToggleSize(size)}
-                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-2.5 py-1 text-background/75 transition-colors hover:border-background hover:text-background"
+                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-3 py-1 text-background/80 transition-colors hover:border-background hover:text-background"
                         >
                             <span>size {size.toLowerCase()}</span>
-                            <X className="h-3 w-3" />
+                            <X className="h-3.5 w-3.5" />
                         </button>
                     ))}
 
@@ -303,10 +315,10 @@ const ShopClient = () => {
                         <button
                             type="button"
                             onClick={handleToggleNew}
-                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-2.5 py-1 text-background/75 transition-colors hover:border-background hover:text-background"
+                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-3 py-1 text-background/80 transition-colors hover:border-background hover:text-background"
                         >
                             <span>new arrivals</span>
-                            <X className="h-3 w-3" />
+                            <X className="h-3.5 w-3.5" />
                         </button>
                     )}
 
@@ -314,17 +326,17 @@ const ShopClient = () => {
                         <button
                             type="button"
                             onClick={handleToggleSale}
-                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-2.5 py-1 text-background/75 transition-colors hover:border-background hover:text-background"
+                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-3 py-1 text-background/80 transition-colors hover:border-background hover:text-background"
                         >
                             <span>on sale</span>
-                            <X className="h-3 w-3" />
+                            <X className="h-3.5 w-3.5" />
                         </button>
                     )}
 
                     <button
                         type="button"
                         onClick={handleClearAll}
-                        className="ml-1 cursor-pointer text-background/50 underline underline-offset-4 transition-colors hover:text-background"
+                        className="ml-1 cursor-pointer text-background/60 underline underline-offset-4 transition-colors hover:text-background"
                     >
                         clear all
                     </button>
@@ -333,27 +345,37 @@ const ShopClient = () => {
 
             {/* Loading Skeleton */}
             {isInitialLoading ? (
-                <div className="grid grid-cols-2 gap-x-3 gap-y-10 lg:grid-cols-4">
-                    {Array.from({ length: 8 }).map((_, idx) => (
-                        <div key={idx} className="space-y-2.5">
-                            <div className="aspect-[3/4] w-full animate-pulse bg-background/10" />
-                            <div className="h-3 w-2/3 animate-pulse bg-background/10" />
-                            <div className="h-3 w-1/4 animate-pulse bg-background/10" />
-                        </div>
-                    ))}
+                <div className="space-y-6">
+                    <div className="flex items-center gap-2 text-sm text-background/60">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>loading products...</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-10 lg:grid-cols-4">
+                        {Array.from({ length: 8 }).map((_, idx) => (
+                            <div key={idx} className="space-y-3">
+                                <div className="aspect-[3/4] w-full animate-pulse bg-background/10" />
+                                <div className="h-4 w-2/3 animate-pulse bg-background/10" />
+                                <div className="h-4 w-1/4 animate-pulse bg-background/10" />
+                            </div>
+                        ))}
+                    </div>
                 </div>
             ) : isError && products.length === 0 ? (
                 /* Error State */
                 <div className="flex flex-col items-center justify-center border-y border-background/15 py-20 text-center">
-                    <p className="font-syne text-xl font-bold tracking-tight">
+                    <p className="font-syne text-xl font-bold tracking-tight sm:text-2xl">
                         couldn&apos;t load products.
+                    </p>
+                    <p className="mt-2 text-sm text-background/60">
+                        please check your connection and try again.
                     </p>
                     <button
                         type="button"
                         onClick={() => refetch()}
-                        className="mt-5 cursor-pointer bg-background px-5 py-2.5 text-xs font-semibold tracking-[0.1em] text-foreground transition-opacity hover:opacity-90"
+                        className="mt-5 inline-flex cursor-pointer items-center gap-2 bg-background px-6 py-3 text-sm font-semibold tracking-[0.08em] text-foreground transition-opacity hover:opacity-90"
                     >
-                        try again
+                        <RefreshCw className="h-4 w-4" />
+                        <span>try again</span>
                     </button>
                 </div>
             ) : products.length > 0 ? (
@@ -361,8 +383,9 @@ const ShopClient = () => {
                 <>
                     <div
                         ref={gridRef}
-                        className={`grid grid-cols-2 gap-x-3 gap-y-12 transition-opacity duration-200 lg:grid-cols-4 ${isFetching && page === 1 ? 'opacity-50' : 'opacity-100'
-                            }`}
+                        className={`grid grid-cols-2 gap-x-3 gap-y-12 transition-opacity duration-200 lg:grid-cols-4 ${
+                            isFetching && page === 1 ? 'opacity-50' : 'opacity-100'
+                        }`}
                     >
                         {products.map((product) => (
                             <ProductCard key={product.id} product={product} />
@@ -372,7 +395,7 @@ const ShopClient = () => {
                     {/* Load More Footer */}
                     <div className="mt-16 flex flex-col items-center gap-4">
                         <div className="flex flex-col items-center gap-2">
-                            <span className="text-[11px] tracking-[0.1em] text-background/50 tabular-nums">
+                            <span className="text-xs tracking-[0.08em] text-background/60 tabular-nums sm:text-sm">
                                 showing {products.length} of {totalCount}
                             </span>
                             <div className="h-[1px] w-40 bg-background/15">
@@ -388,11 +411,11 @@ const ShopClient = () => {
                                 type="button"
                                 disabled={isLoadingMore}
                                 onClick={() => setPage((p) => p + 1)}
-                                className="inline-flex min-w-44 cursor-pointer items-center justify-center gap-2 border border-background/30 px-6 py-3 text-xs font-semibold tracking-[0.12em] text-background transition-colors hover:border-background hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex min-w-44 cursor-pointer items-center justify-center gap-2 border border-background/30 px-6 py-3 text-sm font-semibold tracking-[0.1em] text-background transition-colors hover:border-background hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {isLoadingMore ? (
                                     <>
-                                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                        <Loader2 className="h-4 w-4 animate-spin" />
                                         <span>loading...</span>
                                     </>
                                 ) : (
@@ -402,18 +425,39 @@ const ShopClient = () => {
                         )}
                     </div>
                 </>
-            ) : (
-                /* Empty State */
+            ) : hasAnyActiveTag ? (
+                /* Empty State: Active Filters Returned 0 Results */
                 <div className="flex flex-col items-center justify-center border-y border-background/15 py-20 text-center">
-                    <p className="font-syne text-xl font-bold tracking-tight">
+                    <p className="font-syne text-xl font-bold tracking-tight sm:text-2xl">
                         no pieces match these filters.
+                    </p>
+                    <p className="mt-2 max-w-sm text-sm text-background/60">
+                        try loosening a size, search term, or category filter to see more pieces.
                     </p>
                     <button
                         type="button"
                         onClick={handleClearAll}
-                        className="mt-5 cursor-pointer bg-background px-5 py-2.5 text-xs font-semibold tracking-[0.1em] text-foreground transition-opacity hover:opacity-90"
+                        className="mt-5 cursor-pointer bg-background px-6 py-3 text-sm font-semibold tracking-[0.08em] text-foreground transition-opacity hover:opacity-90"
                     >
                         reset filters
+                    </button>
+                </div>
+            ) : (
+                /* Empty State: Backend Has No Products At All */
+                <div className="flex flex-col items-center justify-center border-y border-background/15 py-20 text-center">
+                    <p className="font-syne text-xl font-bold tracking-tight sm:text-2xl">
+                        no products available right now.
+                    </p>
+                    <p className="mt-2 max-w-sm text-sm text-background/60">
+                        our catalog is currently empty or being updated. check back soon.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => refetch()}
+                        className="mt-5 inline-flex cursor-pointer items-center gap-2 bg-background px-6 py-3 text-sm font-semibold tracking-[0.08em] text-foreground transition-opacity hover:opacity-90"
+                    >
+                        <RefreshCw className="h-4 w-4" />
+                        <span>refresh</span>
                     </button>
                 </div>
             )}

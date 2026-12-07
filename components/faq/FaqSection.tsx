@@ -64,13 +64,13 @@ const FaqSection = () => {
                     <BlockRevealText
                         as="p"
                         text="( Client Care )"
-                        className="text-xs font-medium tracking-[0.2em] text-background/55"
+                        className="text-sm font-medium tracking-[0.18em] text-background/60"
                         blockColor="bg-secondary"
                     />
                     <h2 className="faq-lead mt-4 font-syne text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
                         Frequently Asked Questions
                     </h2>
-                    <p className="faq-lead mt-5 max-w-xs text-sm leading-relaxed text-background/60">
+                    <p className="faq-lead mt-5 max-w-xs text-base leading-relaxed text-background/65">
                         Sizing, dispatch, garment care, and returns—everything you need before
                         placing an order.
                     </p>
@@ -78,10 +78,10 @@ const FaqSection = () => {
                     <div className="faq-lead mt-8">
                         <HoverLink
                             href="/contact"
-                            className="gap-1.5 text-xs font-bold tracking-[0.14em]"
+                            className="gap-1.5 text-sm font-bold tracking-[0.1em]"
                         >
                             <span>Still have a question?</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" />
+                            <ArrowUpRight className="h-4 w-4" />
                         </HoverLink>
                     </div>
                 </div>

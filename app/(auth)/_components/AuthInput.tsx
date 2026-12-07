@@ -58,7 +58,7 @@ export const AuthInput = ({
         <div ref={fieldRef} className="auth-reveal flex flex-col gap-2">
             <label
                 htmlFor={id}
-                className="text-[11px] font-semibold uppercase tracking-widest text-background/75"
+                className="text-xs font-semibold uppercase tracking-widest text-background/75"
             >
                 {label}
             </label>
@@ -75,7 +75,7 @@ export const AuthInput = ({
                     onBlur={handleBlur}
                     placeholder={placeholder}
                     aria-invalid={Boolean(error)}
-                    className={`w-full select-text border-b bg-transparent py-2.5 text-sm text-background placeholder:text-background/35 focus:outline-none ${isPassword ? 'pr-9' : ''
+                    className={`w-full select-text border-b bg-transparent py-2.5 text-base text-background placeholder:text-background/35 focus:outline-none ${isPassword ? 'pr-9' : ''
                         } ${error ? 'border-red-700' : 'border-background/25'}`}
                 />
 
@@ -98,7 +98,7 @@ export const AuthInput = ({
                 )}
             </div>
 
-            {error && <p className="text-xs text-red-700">{error}</p>}
+            {error && <p className="text-sm text-red-700">{error}</p>}
         </div>
     );
 };

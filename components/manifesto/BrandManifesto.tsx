@@ -119,7 +119,7 @@ const BrandManifesto = () => {
             {/* Top Bar */}
             <div className="mb-12 md:mb-20">
                 <div className="manifesto-rule mb-4 h-[1px] w-full bg-background/20" />
-                <div className="flex items-center justify-between text-[11px] font-medium tracking-[0.16em] text-background/50">
+                <div className="flex items-center justify-between text-xs font-medium tracking-[0.14em] text-background/55">
                     <span>( philosophy )</span>
                     <span className="tabular-nums">aniwear </span>
                 </div>
@@ -140,7 +140,7 @@ const BrandManifesto = () => {
                 <div className="manifesto-rule mb-8 h-[1px] w-full bg-background/20 md:mb-10" />
 
                 <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-end">
-                    <div className="manifesto-meta hidden flex-col gap-1 text-[11px] tracking-[0.14em] text-background/45 md:col-span-4 md:flex">
+                    <div className="manifesto-meta hidden flex-col gap-1 text-xs tracking-[0.14em] text-background/50 md:col-span-4 md:flex">
                         <span>01 / fabric density</span>
                         <span>02 / architectural drape</span>
                     </div>
@@ -148,7 +148,7 @@ const BrandManifesto = () => {
                     <div className="md:col-span-5">
                         <p
                             ref={smallTextRef}
-                            className="max-w-md text-sm leading-relaxed text-background/75 md:text-[15px]"
+                            className="max-w-md text-base leading-relaxed text-background/80 md:text-[17px]"
                         >
                             every garment starts with weight and proportion. no loud logos, no
                             disposable trends—just clean staples built to hold their line wear
@@ -159,10 +159,10 @@ const BrandManifesto = () => {
                     <div className="manifesto-meta flex md:col-span-3 md:justify-end">
                         <HoverLink
                             href="/about"
-                            className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-background"
+                            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold tracking-[0.1em] text-background"
                         >
                             <span>our story</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+                            <ArrowUpRight className="h-4 w-4" strokeWidth={1.6} />
                         </HoverLink>
                     </div>
                 </div>

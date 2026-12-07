@@ -7,37 +7,19 @@ import { useGSAP } from '@gsap/react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
 import BlockRevealText from '@/components/shared/BlockRevealText';
 import { useProductBySlug, useProducts } from '@/hooks/useProducts';
-import type { ApiProduct, ApiProductDetail } from '@/types/product';
+import { mapApiProductToCard } from '@/lib/product-card';
+import type { ApiProductDetail } from '@/types/product';
 
 import ProductGallery from './ProductGallery';
 import ProductInfo, { ProductDetailsLeft } from './ProductInfo';
 import ProductReviews from './ProductReviews';
-import ProductCard, { ProductCardItem } from '@/components/product/ProductCard';
+import ProductCard from '@/components/product/ProductCard';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface ProductDetailClientProps {
     slug: string;
     initialProduct?: ApiProductDetail | null;
-}
-
-function mapRelatedToCard(item: ApiProduct): ProductCardItem {
-    const badge = item.isHotSale
-        ? 'hot sale'
-        : item.isNewArrival
-            ? 'new in'
-            : undefined;
-
-    return {
-        id: item.id,
-        slug: item.slug,
-        name: item.name,
-        price: `$${Number(item.basePrice)}`,
-        badge,
-        image: item.images[0] ?? '/images/placeholder.jpg',
-        hoverImage: item.images[1],
-        alt: `${item.name} editorial view`,
-    };
 }
 
 const ProductDetailClient = ({ slug, initialProduct }: ProductDetailClientProps) => {
@@ -59,7 +41,7 @@ const ProductDetailClient = ({ slug, initialProduct }: ProductDetailClientProps)
         return list
             .filter((item) => item.slug !== slug)
             .slice(0, 4)
-            .map(mapRelatedToCard);
+            .map(mapApiProductToCard);
     }, [relatedRes?.data, slug]);
 
     const galleryImages = useMemo(() => {
@@ -133,21 +115,21 @@ const ProductDetailClient = ({ slug, initialProduct }: ProductDetailClientProps)
                 <p className="font-syne text-2xl font-bold tracking-tight">
                     couldn&apos;t load this piece right now.
                 </p>
-                <div className="mt-6 flex items-center gap-4">
-                    <button
-                        type="button"
-                        onClick={() => refetch()}
-                        className="cursor-pointer bg-background px-5 py-2.5 text-xs font-semibold tracking-[0.12em] text-foreground"
-                    >
-                        try again
-                    </button>
-                    <TransitionLink
-                        href="/shop"
-                        className="border border-background/25 px-5 py-2.5 text-xs font-medium tracking-[0.12em] text-background hover:border-background"
-                    >
-                        back to shop
-                    </TransitionLink>
-                </div>
+                    <div className="mt-6 flex items-center gap-4">
+                        <button
+                            type="button"
+                            onClick={() => refetch()}
+                            className="cursor-pointer bg-background px-6 py-3 text-sm font-semibold tracking-[0.1em] text-foreground"
+                        >
+                            try again
+                        </button>
+                        <TransitionLink
+                            href="/shop"
+                            className="border border-background/25 px-6 py-3 text-sm font-medium tracking-[0.1em] text-background hover:border-background"
+                        >
+                            back to shop
+                        </TransitionLink>
+                    </div>
             </section>
         );
     }
@@ -201,7 +183,7 @@ const ProductDetailClient = ({ slug, initialProduct }: ProductDetailClientProps)
                                 as="p"
                                 text="( complete the look )"
                                 containerClassName="mb-2"
-                                className="text-xs font-medium tracking-[0.2em] lowercase text-background/55"
+                                className="text-sm font-medium tracking-[0.18em] lowercase text-background/60"
                                 blockColor="bg-secondary"
                             />
                             <h2 className="font-syne text-2xl font-bold tracking-tight lowercase sm:text-4xl">
@@ -211,7 +193,7 @@ const ProductDetailClient = ({ slug, initialProduct }: ProductDetailClientProps)
 
                         <TransitionLink
                             href="/shop"
-                            className="text-xs font-semibold tracking-[0.14em] lowercase text-background/70 underline underline-offset-4 hover:text-background"
+                            className="text-sm font-semibold tracking-[0.12em] lowercase text-background/75 underline underline-offset-4 hover:text-background"
                         >
                             view all
                         </TransitionLink>

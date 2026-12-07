@@ -58,7 +58,7 @@ const ServiceRow = ({ service }: ServiceRowProps) => {
         >
             <span
                 ref={indexRef}
-                className="shrink-0 text-xs font-medium tabular-nums text-background opacity-40"
+                className="shrink-0 text-sm font-medium tabular-nums text-background opacity-40"
             >
                 {service.index}
             </span>
@@ -71,12 +71,12 @@ const ServiceRow = ({ service }: ServiceRowProps) => {
                     >
                         {service.title}
                     </h3>
-                    <span className="text-[11px] font-medium  tracking-[0.18em] text-background/45">
+                    <span className="text-xs font-medium tracking-[0.16em] text-background/55">
                         {service.meta}
                     </span>
                 </div>
 
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-background/65">
+                <p className="mt-3 max-w-xl text-base leading-relaxed text-background/70">
                     {service.description}
                 </p>
             </div>

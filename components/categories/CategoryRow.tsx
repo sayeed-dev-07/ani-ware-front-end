@@ -81,7 +81,7 @@ const CategoryRow = ({ category, isActive, onActivate }: CategoryRowProps) => {
         >
             <div className="flex items-baseline gap-4 md:gap-8">
                 <span
-                    className={`text-xs font-medium tabular-nums ${isActive ? 'text-background' : 'text-background/45'
+                    className={`text-sm font-medium tabular-nums ${isActive ? 'text-background' : 'text-background/50'
                         }`}
                 >
                     {category.index}
@@ -94,14 +94,14 @@ const CategoryRow = ({ category, isActive, onActivate }: CategoryRowProps) => {
                     >
                         {category.name}
                     </h3>
-                    <p className="mt-2 text-xs text-background/60 sm:text-sm">
+                    <p className="mt-2 text-sm text-background/65 sm:text-base">
                         {category.subtitle}
                     </p>
                 </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-3 md:gap-5">
-                <span className="hidden text-xs font-medium  tracking-[0.14em] text-background/60 sm:inline">
+                <span className="hidden text-sm font-medium tracking-[0.12em] text-background/65 sm:inline">
                     {category.count}
                 </span>
                 <ArrowUpRight ref={arrowRef} className="h-5 w-5 text-background/80" />

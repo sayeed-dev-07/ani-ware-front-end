@@ -5,11 +5,12 @@ import { useSearchParams } from 'next/navigation';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { ArrowLeft, ArrowRight, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader2, RefreshCw, X } from 'lucide-react';
 import BlockRevealText from '@/components/shared/BlockRevealText';
-import ProductCard, { ProductCardItem } from '@/components/product/ProductCard';
+import ProductCard from '@/components/product/ProductCard';
 import { useProducts } from '@/hooks/useProducts';
-import type { ApiProduct, ProductCategory, ProductFilters } from '@/types/product';
+import { mapApiProductToCard } from '@/lib/product-card';
+import type { ProductCategory, ProductFilters } from '@/types/product';
 import ShopFilters from '@/app/shop/_components/ShopFilters';
 import { SHOP_CATEGORIES, SortOption } from '@/app/shop/_components/shopData';
 
@@ -77,25 +78,6 @@ function mapSortToApi(sort: SortOption): Pick<ProductFilters, 'sortBy' | 'sortOr
         default:
             return {};
     }
-}
-
-function mapApiProductToCard(item: ApiProduct): ProductCardItem {
-    const badge = item.isHotSale
-        ? 'hot sale'
-        : item.isNewArrival
-            ? 'new in'
-            : undefined;
-
-    return {
-        id: item.id,
-        slug: item.slug,
-        name: item.name,
-        price: `$${Number(item.basePrice)}`,
-        badge,
-        image: item.images[0] ?? '/images/placeholder.jpg',
-        hoverImage: item.images[1],
-        alt: `${item.name} editorial view`,
-    };
 }
 
 const ShopClient = () => {
@@ -267,26 +249,31 @@ const ShopClient = () => {
                             text={copy.eyebrow}
                             useScrollTrigger={false}
                             containerClassName="mb-3"
-                            className="text-xs font-medium tracking-[0.18em] lowercase text-background/55"
+                            className="text-sm font-medium tracking-[0.16em] lowercase text-background/60"
                             blockColor="bg-secondary"
                         />
 
                         <h1 className="shop-head font-syne text-4xl font-bold leading-[0.98] tracking-tight lowercase sm:text-6xl xl:text-7xl">
                             {copy.title}
-                            <span className="ml-3 align-top font-cabin text-sm font-medium tracking-normal text-background/45 tabular-nums sm:text-base">
+                            <span className="ml-3 align-top font-cabin text-base font-medium tracking-normal text-background/50 tabular-nums sm:text-lg">
                                 ({String(totalCount).padStart(2, '0')})
                             </span>
                         </h1>
                     </div>
 
                     <div className="shop-head flex flex-col items-start gap-2 lg:col-span-4 lg:items-end lg:text-right">
-                        <p className="max-w-sm text-sm leading-relaxed lowercase text-background/65">
+                        <p className="max-w-sm text-base leading-relaxed lowercase text-background/70">
                             {copy.note}
                         </p>
-                        <p className="text-[11px] tracking-[0.14em] lowercase text-background/40 tabular-nums">
-                            {isLoading
-                                ? 'curating pieces...'
-                                : `showing ${products.length} of ${totalCount} pieces`}
+                        <p className="inline-flex items-center gap-2 text-xs tracking-[0.12em] lowercase text-background/50 tabular-nums sm:text-sm">
+                            {isLoading || isFetching ? (
+                                <>
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                    <span>loading pieces...</span>
+                                </>
+                            ) : (
+                                `showing ${products.length} of ${totalCount} pieces`
+                            )}
                         </p>
                     </div>
                 </div>
@@ -315,8 +302,8 @@ const ShopClient = () => {
 
             {/* Active Filter Pills Strip */}
             {hasAnyActiveTag && (
-                <div className="mb-8 flex flex-wrap items-center gap-2 text-xs lowercase">
-                    <span className="mr-1 text-[11px] tracking-[0.12em] text-background/45">
+                <div className="mb-8 flex flex-wrap items-center gap-2 text-sm lowercase">
+                    <span className="mr-1 text-xs tracking-[0.1em] text-background/50">
                         active:
                     </span>
 
@@ -383,7 +370,7 @@ const ShopClient = () => {
                     <button
                         type="button"
                         onClick={handleClearAll}
-                        className="ml-1 cursor-pointer text-[11px] underline underline-offset-4 text-background/55 transition-colors hover:text-background"
+                        className="ml-1 cursor-pointer text-xs underline underline-offset-4 text-background/60 transition-colors hover:text-background"
                     >
                         clear all
                     </button>
@@ -391,15 +378,21 @@ const ShopClient = () => {
             )}
 
             {/* Loading Skeleton */}
-            {isLoading ? (
-                <div className="grid grid-cols-1 gap-x-3 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-                    {Array.from({ length: 8 }).map((_, idx) => (
-                        <div key={idx} className="space-y-3">
-                            <div className="aspect-[3/4] w-full animate-pulse bg-background/10" />
-                            <div className="h-3.5 w-2/3 animate-pulse bg-background/10" />
-                            <div className="h-3 w-1/4 animate-pulse bg-background/10" />
-                        </div>
-                    ))}
+            {isLoading || (isFetching && products.length === 0) ? (
+                <div className="space-y-6">
+                    <div className="flex items-center gap-2 text-sm text-background/60">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>loading products...</span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-x-3 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+                        {Array.from({ length: 8 }).map((_, idx) => (
+                            <div key={idx} className="space-y-3">
+                                <div className="aspect-[3/4] w-full animate-pulse bg-background/10" />
+                                <div className="h-4 w-2/3 animate-pulse bg-background/10" />
+                                <div className="h-4 w-1/4 animate-pulse bg-background/10" />
+                            </div>
+                        ))}
+                    </div>
                 </div>
             ) : isError ? (
                 /* Error State */
@@ -407,15 +400,16 @@ const ShopClient = () => {
                     <p className="font-syne text-2xl font-bold tracking-tight">
                         we couldn&apos;t load the rack right now.
                     </p>
-                    <p className="mt-2 max-w-xs text-xs leading-relaxed text-background/60">
+                    <p className="mt-2 max-w-sm text-sm leading-relaxed text-background/65">
                         looks like a quick hiccup on the wire. give it another try.
                     </p>
                     <button
                         type="button"
                         onClick={() => refetch()}
-                        className="mt-6 cursor-pointer bg-background px-6 py-3 text-xs font-semibold tracking-[0.12em] lowercase text-foreground transition-opacity hover:opacity-90"
+                        className="mt-6 inline-flex cursor-pointer items-center gap-2 bg-background px-6 py-3 text-sm font-semibold tracking-[0.1em] lowercase text-foreground transition-opacity hover:opacity-90"
                     >
-                        try again
+                        <RefreshCw className="h-4 w-4" />
+                        <span>try again</span>
                     </button>
                 </div>
             ) : products.length > 0 ? (
@@ -440,13 +434,13 @@ const ShopClient = () => {
                                 type="button"
                                 disabled={!meta.hasPrevPage || isFetching}
                                 onClick={() => handlePageChange(meta.currentPage - 1)}
-                                className="inline-flex cursor-pointer items-center gap-2 border border-background/25 px-4 py-2.5 text-xs font-medium tracking-[0.1em] text-background transition-colors hover:border-background disabled:cursor-not-allowed disabled:opacity-30"
+                                className="inline-flex cursor-pointer items-center gap-2 border border-background/25 px-4 py-2.5 text-sm font-medium tracking-[0.08em] text-background transition-colors hover:border-background disabled:cursor-not-allowed disabled:opacity-30"
                             >
-                                <ArrowLeft className="h-3.5 w-3.5" />
+                                <ArrowLeft className="h-4 w-4" />
                                 <span>previous</span>
                             </button>
 
-                            <span className="text-xs tracking-[0.14em] text-background/55 tabular-nums">
+                            <span className="text-sm tracking-[0.12em] text-background/60 tabular-nums">
                                 page {String(meta.currentPage).padStart(2, '0')} /{' '}
                                 {String(meta.totalPages).padStart(2, '0')}
                             </span>
@@ -455,29 +449,47 @@ const ShopClient = () => {
                                 type="button"
                                 disabled={!meta.hasNextPage || isFetching}
                                 onClick={() => handlePageChange(meta.currentPage + 1)}
-                                className="inline-flex cursor-pointer items-center gap-2 border border-background/25 px-4 py-2.5 text-xs font-medium tracking-[0.1em] text-background transition-colors hover:border-background disabled:cursor-not-allowed disabled:opacity-30"
+                                className="inline-flex cursor-pointer items-center gap-2 border border-background/25 px-4 py-2.5 text-sm font-medium tracking-[0.08em] text-background transition-colors hover:border-background disabled:cursor-not-allowed disabled:opacity-30"
                             >
                                 <span>next</span>
-                                <ArrowRight className="h-3.5 w-3.5" />
+                                <ArrowRight className="h-4 w-4" />
                             </button>
                         </nav>
                     )}
                 </>
-            ) : (
-                /* Empty State */
+            ) : hasAnyActiveTag ? (
+                /* Empty State: Active Filters */
                 <div className="flex flex-col items-center justify-center border-t border-b border-background/15 py-24 text-center lowercase">
                     <p className="font-syne text-2xl font-bold tracking-tight">
                         nothing fits that exact combo yet.
                     </p>
-                    <p className="mt-2 max-w-xs text-xs leading-relaxed text-background/60">
+                    <p className="mt-2 max-w-sm text-sm leading-relaxed text-background/65">
                         try loosening a size or category filter to see the rest of the drop.
                     </p>
                     <button
                         type="button"
                         onClick={handleClearAll}
-                        className="mt-6 cursor-pointer bg-background px-6 py-3 text-xs font-semibold tracking-[0.12em] lowercase text-foreground transition-opacity hover:opacity-90"
+                        className="mt-6 cursor-pointer bg-background px-6 py-3 text-sm font-semibold tracking-[0.1em] lowercase text-foreground transition-opacity hover:opacity-90"
                     >
                         see all pieces
+                    </button>
+                </div>
+            ) : (
+                /* Empty State: No Products Available */
+                <div className="flex flex-col items-center justify-center border-t border-b border-background/15 py-24 text-center lowercase">
+                    <p className="font-syne text-2xl font-bold tracking-tight">
+                        no products available right now.
+                    </p>
+                    <p className="mt-2 max-w-sm text-sm leading-relaxed text-background/65">
+                        our catalog is currently empty or being updated. check back soon.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => refetch()}
+                        className="mt-6 inline-flex cursor-pointer items-center gap-2 bg-background px-6 py-3 text-sm font-semibold tracking-[0.1em] lowercase text-foreground transition-opacity hover:opacity-90"
+                    >
+                        <RefreshCw className="h-4 w-4" />
+                        <span>refresh</span>
                     </button>
                 </div>
             )}

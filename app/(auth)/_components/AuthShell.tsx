@@ -83,18 +83,18 @@ export const AuthShell = ({ eyebrow = 'Account', title, children }: AuthShellPro
                     onPointerDown={handlePressDown}
                     onPointerUp={handlePressUp}
                     onPointerLeave={handlePressUp}
-                    className="inline-flex items-center gap-2 text-xs font-semibold text-background transition-colors duration-200 hover:text-secondary"
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-background transition-colors duration-200 hover:text-secondary"
                 >
-                    <ArrowLeft className="back-arrow h-3.5 w-3.5" />
+                    <ArrowLeft className="back-arrow h-4 w-4" />
                     <span>Back to Home</span>
                 </TransitionLink>
 
-                <span className="text-xs font-semibold text-background/50">ANIWÉAR</span>
+                <span className="text-sm font-semibold text-background/50">ANIWÉAR</span>
             </div>
 
             <div className="mx-auto w-full max-w-sm">
                 <div className="auth-reveal mb-6">
-                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-secondary">
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-secondary">
                         {eyebrow}
                     </p>
                     <h1 className="font-syne text-3xl font-semibold text-background">

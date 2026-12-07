@@ -57,6 +57,7 @@ export interface ApiProduct {
     basePrice: string;
     averageRating: string;
     reviewCount: number;
+    colors?: string[];
 }
 
 export interface ApiProductDetail extends ApiProduct {
