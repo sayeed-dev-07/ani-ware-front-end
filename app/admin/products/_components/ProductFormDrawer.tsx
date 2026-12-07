@@ -274,7 +274,7 @@ function ProductFormBody({
             ...(v.id && { id: v.id }),
             sizeType: activeSizeType,
             size: v.size.trim().toUpperCase(),
-            color: v.color.trim() || undefined,
+            color: v.color.trim().toLowerCase() || undefined,
             price: Number(v.price),
             stock: Math.max(0, Number(v.stock) || 0),
         }));
@@ -540,104 +540,100 @@ function ProductFormBody({
                     </div>
 
                     <div className="space-y-2">
-                        {variants.map((variant, idx) => {
-                            const hasCustomColor =
-                                Boolean(variant.color) && !COLOR_HEX_MAP[variant.color];
-
-                            return (
-                                <div
-                                    key={variant.id ?? `new-${idx}`}
-                                    className="grid grid-cols-12 items-center gap-2 border border-background/15 p-2.5"
+                        {variants.map((variant, idx) => (
+                            <div
+                                key={variant.id ?? `new-${idx}`}
+                                className="grid grid-cols-12 items-center gap-2 border border-background/15 p-2.5"
+                            >
+                                <select
+                                    value={variant.size}
+                                    onChange={(e) =>
+                                        handleVariantChange(idx, 'size', e.target.value)
+                                    }
+                                    aria-label="Variant size"
+                                    className="col-span-3 cursor-pointer border border-background/20 bg-foreground px-2 py-1.5 text-background focus:border-background focus:outline-none"
                                 >
-                                    <select
-                                        value={variant.size}
-                                        onChange={(e) =>
-                                            handleVariantChange(idx, 'size', e.target.value)
-                                        }
-                                        aria-label="Variant size"
-                                        className="col-span-3 cursor-pointer border border-background/20 bg-foreground px-2 py-1.5 text-background focus:border-background focus:outline-none"
-                                    >
-                                        {activeSizeOptions.map((sz) => (
-                                            <option key={sz} value={sz}>
-                                                {sz.toLowerCase()}
-                                            </option>
-                                        ))}
-                                    </select>
+                                    {activeSizeOptions.map((sz) => (
+                                        <option key={sz} value={sz}>
+                                            {sz.toLowerCase()}
+                                        </option>
+                                    ))}
+                                </select>
 
-                                    <div className="col-span-3 flex items-center gap-1.5 border border-background/20 px-2 py-1.5">
-                                        <span
-                                            className="h-2.5 w-2.5 shrink-0 rounded-full border border-background/30"
-                                            style={{
-                                                backgroundColor:
-                                                    COLOR_HEX_MAP[variant.color] ??
-                                                    variant.color ??
-                                                    '#111111',
-                                            }}
-                                        />
-                                        <select
-                                            value={variant.color}
-                                            onChange={(e) =>
-                                                handleVariantChange(idx, 'color', e.target.value)
-                                            }
-                                            aria-label="Variant color"
-                                            className="w-full cursor-pointer bg-foreground text-background focus:outline-none"
-                                        >
-                                            {hasCustomColor && (
-                                                <option value={variant.color}>
-                                                    {variant.color}
-                                                </option>
-                                            )}
-                                            {COLOR_OPTIONS.map((c) => (
-                                                <option key={c.label} value={c.label}>
-                                                    {c.label}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    <input
-                                        type="number"
-                                        min="0.01"
-                                        step="0.01"
-                                        required
-                                        value={variant.price}
-                                        onChange={(e) =>
-                                            handleVariantChange(idx, 'price', e.target.value)
-                                        }
-                                        placeholder="price $"
-                                        className="col-span-3 border border-background/20 bg-transparent px-2 py-1.5 tabular-nums text-background focus:border-background focus:outline-none"
+                                <div className="col-span-3 flex items-center gap-1.5 border border-background/20 px-2 py-1.5">
+                                    <span
+                                        className="h-2.5 w-2.5 shrink-0 rounded-full border border-background/30"
+                                        style={{
+                                            backgroundColor:
+                                                COLOR_HEX_MAP[variant.color.toLowerCase()] ??
+                                                (variant.color || '#111111'),
+                                        }}
                                     />
-
                                     <input
-                                        type="number"
-                                        min="0"
-                                        required
-                                        value={variant.stock}
+                                        type="text"
+                                        list="aniwear-color-presets"
+                                        value={variant.color}
                                         onChange={(e) =>
-                                            handleVariantChange(idx, 'stock', e.target.value)
+                                            handleVariantChange(
+                                                idx,
+                                                'color',
+                                                e.target.value.toLowerCase()
+                                            )
                                         }
-                                        placeholder="qty"
-                                        className="col-span-2 border border-background/20 bg-transparent px-2 py-1.5 tabular-nums text-background focus:border-background focus:outline-none"
+                                        placeholder="color"
+                                        aria-label="Variant color"
+                                        className="w-full bg-transparent text-background placeholder:text-background/35 focus:outline-none"
                                     />
-
-                                    <button
-                                        type="button"
-                                        disabled={variants.length === 1 || Boolean(variant.id)}
-                                        title={
-                                            variant.id
-                                                ? 'existing variants cannot be removed'
-                                                : 'remove variant'
-                                        }
-                                        onClick={() => handleRemoveVariant(idx)}
-                                        aria-label="Remove variant"
-                                        className="col-span-1 flex cursor-pointer justify-center text-background/50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-25"
-                                    >
-                                        <Trash2 className="h-3.5 w-3.5" />
-                                    </button>
                                 </div>
-                            );
-                        })}
+
+                                <input
+                                    type="number"
+                                    min="0.01"
+                                    step="0.01"
+                                    required
+                                    value={variant.price}
+                                    onChange={(e) =>
+                                        handleVariantChange(idx, 'price', e.target.value)
+                                    }
+                                    placeholder="price $"
+                                    className="col-span-3 border border-background/20 bg-transparent px-2 py-1.5 tabular-nums text-background focus:border-background focus:outline-none"
+                                />
+
+                                <input
+                                    type="number"
+                                    min="0"
+                                    required
+                                    value={variant.stock}
+                                    onChange={(e) =>
+                                        handleVariantChange(idx, 'stock', e.target.value)
+                                    }
+                                    placeholder="qty"
+                                    className="col-span-2 border border-background/20 bg-transparent px-2 py-1.5 tabular-nums text-background focus:border-background focus:outline-none"
+                                />
+
+                                <button
+                                    type="button"
+                                    disabled={variants.length === 1 || Boolean(variant.id)}
+                                    title={
+                                        variant.id
+                                            ? 'existing variants cannot be removed'
+                                            : 'remove variant'
+                                    }
+                                    onClick={() => handleRemoveVariant(idx)}
+                                    aria-label="Remove variant"
+                                    className="col-span-1 flex cursor-pointer justify-center text-background/50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-25"
+                                >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                            </div>
+                        ))}
                     </div>
+
+                    <datalist id="aniwear-color-presets">
+                        {COLOR_OPTIONS.map((c) => (
+                            <option key={c.label} value={c.label} />
+                        ))}
+                    </datalist>
                 </div>
             </form>
 

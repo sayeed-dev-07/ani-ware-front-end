@@ -19,6 +19,7 @@ const COLOR_HEX_MAP: Record<string, string> = {
     white: '#f4f3ef',
     chalk: '#f4f3ef',
     bone: '#e7e5e4',
+    cream: '#efeadd',
     charcoal: '#262626',
     grey: '#8c8881',
     gray: '#8c8881',
@@ -26,9 +27,12 @@ const COLOR_HEX_MAP: Record<string, string> = {
     brown: '#4a3728',
     navy: '#1e293b',
     olive: '#3a4338',
+    sage: '#8f9e8b',
     green: '#2f4f4f',
     beige: '#d6cfc2',
     sand: '#c8bfb2',
+    khaki: '#b5a68a',
+    burgundy: '#631d28',
     red: '#7f1d1d',
 };
 
@@ -311,41 +315,33 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                             {selectedColor?.toLowerCase()}
                         </span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2.5">
+
+                    <div className="flex flex-wrap items-center gap-2">
                         {colors.map((color) => {
                             const isSelected = color === selectedColor;
-                            const hex = COLOR_HEX_MAP[color.toLowerCase()];
+                            const swatchColor =
+                                COLOR_HEX_MAP[color.toLowerCase()] ?? color.toLowerCase();
 
-                            return hex ? (
-                                <button
-                                    key={color}
-                                    type="button"
-                                    onClick={() => handleColorSelect(color)}
-                                    aria-label={`Select color ${color}`}
-                                    aria-pressed={isSelected}
-                                    title={color.toLowerCase()}
-                                    className={`flex h-8 w-8 cursor-pointer items-center justify-center border transition-colors ${isSelected
-                                        ? 'border-background p-0.5'
-                                        : 'border-background/20 p-1 hover:border-background/60'
-                                        }`}
-                                >
-                                    <span
-                                        className="block h-full w-full"
-                                        style={{ backgroundColor: hex }}
-                                    />
-                                </button>
-                            ) : (
+                            return (
                                 <button
                                     key={color}
                                     type="button"
                                     onClick={() => handleColorSelect(color)}
                                     aria-pressed={isSelected}
-                                    className={`cursor-pointer border px-3 py-1.5 text-xs font-semibold transition-colors ${isSelected
+                                    className={`inline-flex cursor-pointer items-center gap-2 border px-3 py-1.5 text-xs font-semibold transition-colors ${isSelected
                                         ? 'border-background bg-background text-foreground'
                                         : 'border-background/20 text-background hover:border-background'
                                         }`}
                                 >
-                                    {color.toLowerCase()}
+                                    <span
+                                        aria-hidden="true"
+                                        className={`h-3 w-3 shrink-0 rounded-full border ${isSelected
+                                            ? 'border-foreground/30'
+                                            : 'border-background/30'
+                                            }`}
+                                        style={{ backgroundColor: swatchColor }}
+                                    />
+                                    <span>{color.toLowerCase()}</span>
                                 </button>
                             );
                         })}
