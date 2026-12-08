@@ -403,7 +403,7 @@ const ProductCard = ({
     return (
         <div
             ref={cardRef}
-            className={`product-card flex flex-col select-none font-cabin ${className}`}
+            className={`@container product-card flex flex-col select-none font-cabin ${className}`}
         >
             {/* Portrait Image Container */}
             <div
@@ -441,17 +441,17 @@ const ProductCard = ({
                     type="button"
                     onClick={handleWishlistClick}
                     aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-                    className="absolute top-2.5 right-2.5 z-10 flex h-8 w-8 cursor-pointer items-center justify-center border border-foreground/15 bg-background/90 text-foreground shadow-sm backdrop-blur-xs transition-colors hover:bg-background"
+                    className="absolute top-2 right-2 z-10 flex h-7 w-7 cursor-pointer items-center justify-center border border-foreground/15 bg-background/90 text-foreground shadow-sm backdrop-blur-xs transition-colors hover:bg-background @[215px]:top-2.5 @[215px]:right-2.5 @[215px]:h-8 @[215px]:w-8"
                 >
                     <Heart
                         strokeWidth={1.6}
-                        className={`h-4 w-4 ${isWishlisted ? 'fill-current' : ''}`}
+                        className={`h-3.5 w-3.5 @[215px]:h-4 @[215px]:w-4 ${isWishlisted ? 'fill-current' : ''}`}
                     />
                 </button>
 
                 {/* Bottom-Left Promo / Status Badge */}
                 {product.badge && (
-                    <span className="pointer-events-none absolute bottom-2.5 left-2.5 z-10 border border-foreground/15 bg-background/90 px-2.5 py-1 text-xs font-semibold tracking-wide lowercase text-foreground shadow-sm backdrop-blur-xs">
+                    <span className="pointer-events-none absolute bottom-2 left-2 z-10 border border-foreground/15 bg-background/90 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide lowercase text-foreground shadow-sm backdrop-blur-xs @[215px]:bottom-2.5 @[215px]:left-2.5 @[215px]:px-2.5 @[215px]:py-1 @[215px]:text-xs">
                         {product.badge}
                     </span>
                 )}
@@ -466,33 +466,33 @@ const ProductCard = ({
                         }}
                         role="dialog"
                         aria-label={`Select variant for ${product.name}`}
-                        className="absolute inset-x-0 bottom-0 z-20 flex max-h-full flex-col gap-3 overflow-y-auto border-t border-background/20 bg-foreground/95 p-3.5 text-background shadow-xl backdrop-blur-md lowercase"
+                        className="absolute inset-x-0 bottom-0 z-20 flex max-h-full flex-col gap-1.5 overflow-y-auto border-t border-background/20 bg-foreground/95 p-2 text-background shadow-xl backdrop-blur-md lowercase @[215px]:gap-2.5 @[215px]:p-3 @[260px]:gap-3 @[260px]:p-3.5"
                     >
                         {/* Header */}
-                        <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold tracking-wider text-background/70">
+                        <div className="flex items-center justify-between gap-1.5">
+                            <span className="text-[11px] font-semibold tracking-wider text-background/70 @[215px]:text-xs">
                                 select options
                             </span>
                             <button
                                 type="button"
                                 onClick={() => setIsSelectorOpen(false)}
                                 aria-label="Close variant selector"
-                                className="cursor-pointer p-1 text-background/60 transition-colors hover:text-background"
+                                className="cursor-pointer p-0.5 text-background/60 transition-colors hover:text-background @[215px]:p-1"
                             >
-                                <X className="h-4 w-4" />
+                                <X className="h-3.5 w-3.5 @[215px]:h-4 @[215px]:w-4" />
                             </button>
                         </div>
 
                         {/* Color Picker */}
                         {variantColors.length > 0 && (
-                            <div className="space-y-1.5">
-                                <div className="flex items-center justify-between text-xs">
-                                    <span className="text-background/60">color</span>
-                                    <span className="font-semibold text-background">
+                            <div className="space-y-1 @[215px]:space-y-1.5">
+                                <div className="flex items-center justify-between gap-2 text-[11px] @[215px]:text-xs">
+                                    <span className="shrink-0 text-background/60">color</span>
+                                    <span className="truncate font-semibold text-background">
                                         {selectedColor?.toLowerCase()}
                                     </span>
                                 </div>
-                                <div className="flex flex-wrap gap-1.5">
+                                <div className="flex flex-wrap gap-1 @[215px]:gap-1.5">
                                     {variantColors.map((color) => {
                                         const isSelected =
                                             color.toLowerCase() === selectedColor?.toLowerCase();
@@ -509,7 +509,7 @@ const ProductCard = ({
                                                 onClick={() =>
                                                     syncColorSelection(color, productDetail)
                                                 }
-                                                className={`inline-flex cursor-pointer items-center gap-1.5 border px-2 py-1 text-xs font-medium transition-colors ${
+                                                className={`inline-flex max-w-full cursor-pointer items-center gap-1 border px-1.5 py-0.5 text-[10px] font-medium transition-colors @[215px]:gap-1.5 @[215px]:px-2 @[215px]:py-1 @[215px]:text-xs ${
                                                     isSelected
                                                         ? 'border-background bg-background text-foreground'
                                                         : hasStock
@@ -519,7 +519,7 @@ const ProductCard = ({
                                             >
                                                 <span
                                                     aria-hidden="true"
-                                                    className={`h-2.5 w-2.5 shrink-0 rounded-full border ${
+                                                    className={`h-2 w-2 shrink-0 rounded-full border @[215px]:h-2.5 @[215px]:w-2.5 ${
                                                         isSelected
                                                             ? 'border-foreground/30'
                                                             : 'border-background/30'
@@ -528,7 +528,7 @@ const ProductCard = ({
                                                         backgroundColor: resolveColorHex(color),
                                                     }}
                                                 />
-                                                <span>{color.toLowerCase()}</span>
+                                                <span className="truncate">{color.toLowerCase()}</span>
                                             </button>
                                         );
                                     })}
@@ -538,10 +538,10 @@ const ProductCard = ({
 
                         {/* Size Picker */}
                         {variantsForSelectedColor.length > 0 && (
-                            <div className="space-y-1.5">
-                                <div className="flex items-center justify-between text-xs">
-                                    <span className="text-background/60">size</span>
-                                    <span className="text-xs text-background/65 tabular-nums">
+                            <div className="space-y-1 @[215px]:space-y-1.5">
+                                <div className="flex items-center justify-between gap-2 text-[11px] @[215px]:text-xs">
+                                    <span className="shrink-0 text-background/60">size</span>
+                                    <span className="truncate text-[10px] text-background/65 tabular-nums @[215px]:text-xs">
                                         {isVariantOutOfStock
                                             ? 'sold out'
                                             : isMaxInCart
@@ -552,7 +552,7 @@ const ProductCard = ({
                                     </span>
                                 </div>
 
-                                <div className="flex flex-wrap gap-1.5">
+                                <div className="flex flex-wrap gap-1 @[215px]:gap-1.5">
                                     {variantsForSelectedColor.map((variant) => {
                                         const isSelected = variant.size === activeVariant?.size;
                                         const soldOut = variant.stock <= 0;
@@ -562,7 +562,7 @@ const ProductCard = ({
                                                 type="button"
                                                 disabled={soldOut}
                                                 onClick={() => setSelectedSize(variant.size)}
-                                                className={`min-w-9 cursor-pointer border px-2 py-1 text-xs font-semibold tabular-nums transition-colors ${
+                                                className={`min-w-6 cursor-pointer border px-1.5 py-0.5 text-[10px] font-semibold tabular-nums transition-colors @[215px]:min-w-8 @[215px]:px-2 @[215px]:py-1 @[215px]:text-xs @[260px]:min-w-9 ${
                                                     soldOut
                                                         ? 'cursor-not-allowed border-background/10 text-background/30 line-through'
                                                         : isSelected
@@ -579,13 +579,13 @@ const ProductCard = ({
                         )}
 
                         {/* Price + Add to Bag Confirm */}
-                        <div className="flex items-center justify-between gap-2 border-t border-background/15 pt-2.5">
+                        <div className="flex flex-col gap-1.5 border-t border-background/15 pt-1.5 @[215px]:flex-row @[215px]:items-center @[215px]:justify-between @[215px]:gap-2 @[215px]:pt-2.5">
                             <div className="flex items-baseline gap-1.5 tabular-nums">
-                                <span className="text-sm font-bold text-background">
+                                <span className="text-xs font-bold text-background @[215px]:text-sm">
                                     ${activePricing?.finalPrice ?? product.price.replace('$', '')}
                                 </span>
                                 {activePricing?.compareAtPrice && (
-                                    <span className="text-xs text-background/45 line-through">
+                                    <span className="text-[10px] text-background/45 line-through @[215px]:text-xs">
                                         ${activePricing.compareAtPrice}
                                     </span>
                                 )}
@@ -595,9 +595,9 @@ const ProductCard = ({
                                 type="button"
                                 disabled={isVariantOutOfStock || isMaxInCart}
                                 onClick={handleConfirmAddToCart}
-                                className="inline-flex cursor-pointer items-center gap-1.5 bg-background px-3 py-2 text-xs font-semibold tracking-wide text-foreground transition-all hover:opacity-90 active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40"
+                                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 bg-background px-2.5 py-1.5 text-[11px] font-semibold tracking-wide text-foreground transition-all hover:opacity-90 active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40 @[215px]:w-auto @[215px]:px-3 @[215px]:py-2 @[215px]:text-xs"
                             >
-                                <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.75} />
+                                <ShoppingBag className="h-3 w-3 @[215px]:h-3.5 @[215px]:w-3.5" strokeWidth={1.75} />
                                 <span>
                                     {isVariantOutOfStock
                                         ? 'sold out'
@@ -612,10 +612,10 @@ const ProductCard = ({
             </div>
 
             {/* Product Meta & Actions */}
-            <div className="flex flex-1 flex-col justify-between px-1 pt-3">
+            <div className="flex flex-1 flex-col justify-between px-0.5 pt-2 @[215px]:px-1 @[215px]:pt-3">
                 {/* Color Swatches */}
                 {product.swatches && product.swatches.length > 0 && (
-                    <div className="mb-2.5 flex min-h-5 flex-wrap items-center gap-1.5">
+                    <div className="mb-1.5 flex min-h-4 flex-wrap items-center gap-1 @[215px]:mb-2.5 @[215px]:min-h-5 @[215px]:gap-1.5">
                         {product.swatches.map((swatch, idx) => {
                             const isSelected = idx === selectedSwatchIdx;
                             return (
@@ -626,7 +626,7 @@ const ProductCard = ({
                                     aria-label={`Select color ${swatch.name}`}
                                     aria-pressed={isSelected}
                                     title={swatch.name}
-                                    className={`h-4.5 w-4.5 cursor-pointer border p-[1.5px] transition-all duration-150 active:scale-90 ${
+                                    className={`h-3.5 w-3.5 cursor-pointer border p-[1.5px] transition-all duration-150 active:scale-90 @[215px]:h-4.5 @[215px]:w-4.5 ${
                                         isSelected
                                             ? 'scale-110 border-background'
                                             : 'border-background/25 hover:border-background/60'
@@ -640,7 +640,7 @@ const ProductCard = ({
                             );
                         })}
                         {activeSwatch && (
-                            <span className="ml-1 text-xs text-background/65 lowercase">
+                            <span className="ml-0.5 truncate text-[11px] text-background/65 lowercase @[215px]:ml-1 @[215px]:text-xs">
                                 {activeSwatch.name}
                             </span>
                         )}
@@ -648,16 +648,16 @@ const ProductCard = ({
                 )}
 
                 {/* Title, Price & Quick Add Row */}
-                <div className="flex items-end justify-between gap-2.5">
+                <div className="flex flex-col items-stretch gap-2 @[215px]:flex-row @[215px]:items-end @[215px]:justify-between @[215px]:gap-2.5">
                     <div className="min-w-0">
                         <TransitionLink
                             href={`/shop/${product.slug}`}
-                            className="block truncate text-sm font-medium text-background sm:text-[15px]"
+                            className="block truncate text-[13px] font-medium text-background @[215px]:text-sm sm:text-[15px]"
                         >
                             {product.name}
                         </TransitionLink>
 
-                        <div className="mt-1 flex items-center gap-2 text-sm tabular-nums">
+                        <div className="mt-0.5 flex items-center gap-1.5 text-xs tabular-nums @[215px]:mt-1 @[215px]:gap-2 @[215px]:text-sm">
                             <span
                                 className={
                                     product.compareAtPrice
@@ -684,16 +684,16 @@ const ProductCard = ({
                         onPointerEnter={handleQuickAddEnter}
                         onPointerLeave={handleQuickAddLeave}
                         aria-expanded={isSelectorOpen}
-                        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 bg-background px-3 py-2 text-xs font-semibold tracking-wide lowercase text-foreground disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 bg-background px-2.5 py-1.5 text-[11px] font-semibold tracking-wide lowercase text-foreground disabled:cursor-not-allowed disabled:opacity-60 @[215px]:w-auto @[215px]:px-3 @[215px]:py-2 @[215px]:text-xs"
                     >
                         {quickAddState === 'loading' ? (
                             <>
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                <Loader2 className="h-3 w-3 animate-spin @[215px]:h-3.5 @[215px]:w-3.5" />
                                 <span>loading...</span>
                             </>
                         ) : quickAddState === 'added' ? (
                             <>
-                                <Check className="h-3.5 w-3.5" />
+                                <Check className="h-3 w-3 @[215px]:h-3.5 @[215px]:w-3.5" />
                                 <span>added</span>
                             </>
                         ) : quickAddState === 'soldout' ? (
@@ -702,7 +702,7 @@ const ProductCard = ({
                             <span>retry</span>
                         ) : (
                             <>
-                                <ShoppingBag strokeWidth={1.75} className="h-3.5 w-3.5" />
+                                <ShoppingBag strokeWidth={1.75} className="h-3 w-3 @[215px]:h-3.5 @[215px]:w-3.5" />
                                 <span>{isSelectorOpen ? 'close' : 'quick add'}</span>
                             </>
                         )}

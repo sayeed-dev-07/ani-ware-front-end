@@ -134,10 +134,9 @@ const ShopClient = () => {
 
             gsap.fromTo(
                 '.product-card',
-                { autoAlpha: 0, y: 12 },
+                { autoAlpha: 0 },
                 {
                     autoAlpha: 1,
-                    y: 0,
                     duration: 0.45,
                     stagger: 0.035,
                     ease: 'power3.out',
@@ -370,9 +369,8 @@ const ShopClient = () => {
                 <>
                     <div
                         ref={gridRef}
-                        className={`grid grid-cols-2 gap-x-3 gap-y-12 transition-opacity duration-200 lg:grid-cols-4 ${
-                            isPageSwitching || isFetching ? 'opacity-55' : 'opacity-100'
-                        }`}
+                        className={`grid grid-cols-2 gap-x-2.5 gap-y-8 transition-opacity duration-200 sm:gap-x-3 sm:gap-y-12 lg:grid-cols-4 ${isPageSwitching || isFetching ? 'opacity-55' : 'opacity-100'
+                            }`}
                     >
                         {products.map((product) => (
                             <ProductCard key={product.id} product={product} />

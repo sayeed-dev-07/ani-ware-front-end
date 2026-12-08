@@ -57,7 +57,6 @@ const ProductDetailClient = ({ slug, initialProduct }: ProductDetailClientProps)
             if (!product) return;
 
             gsap.from('.pdp-intro', {
-                y: 20,
                 autoAlpha: 0,
                 duration: 0.7,
                 stagger: 0.06,
@@ -68,13 +67,12 @@ const ProductDetailClient = ({ slug, initialProduct }: ProductDetailClientProps)
             if (relatedGridRef.current) {
                 const cards = relatedGridRef.current.querySelectorAll('.product-card');
                 if (cards.length) {
-                    gsap.set(cards, { y: 28, autoAlpha: 0 });
+                    gsap.set(cards, { autoAlpha: 0 });
                     ScrollTrigger.batch(cards, {
                         start: 'top 90%',
                         once: true,
                         onEnter: (batch) => {
                             gsap.to(batch, {
-                                y: 0,
                                 autoAlpha: 1,
                                 duration: 0.7,
                                 stagger: 0.1,
@@ -115,21 +113,21 @@ const ProductDetailClient = ({ slug, initialProduct }: ProductDetailClientProps)
                 <p className="font-syne text-2xl font-bold tracking-tight">
                     couldn&apos;t load this piece right now.
                 </p>
-                    <div className="mt-6 flex items-center gap-4">
-                        <button
-                            type="button"
-                            onClick={() => refetch()}
-                            className="cursor-pointer bg-background px-6 py-3 text-sm font-semibold tracking-[0.1em] text-foreground"
-                        >
-                            try again
-                        </button>
-                        <TransitionLink
-                            href="/shop"
-                            className="border border-background/25 px-6 py-3 text-sm font-medium tracking-[0.1em] text-background hover:border-background"
-                        >
-                            back to shop
-                        </TransitionLink>
-                    </div>
+                <div className="mt-6 flex items-center gap-4">
+                    <button
+                        type="button"
+                        onClick={() => refetch()}
+                        className="cursor-pointer bg-background px-6 py-3 text-sm font-semibold tracking-[0.1em] text-foreground"
+                    >
+                        try again
+                    </button>
+                    <TransitionLink
+                        href="/shop"
+                        className="border border-background/25 px-6 py-3 text-sm font-medium tracking-[0.1em] text-background hover:border-background"
+                    >
+                        back to shop
+                    </TransitionLink>
+                </div>
             </section>
         );
     }

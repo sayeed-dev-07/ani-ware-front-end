@@ -4,35 +4,38 @@ import React, { useMemo, useRef } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
 import { Loader2, RefreshCw } from 'lucide-react';
-import { TransitionLink } from '@/components/shared/TransitionLink';
 import { useProducts } from '@/hooks/useProducts';
 import type { ApiProduct } from '@/types/product';
 
 import ArrivalTile, { ArrivalItem } from './ArrivalTile';
 import BlockRevealText from '../shared/BlockRevealText';
+import EditorialCtaButton from './EditorialCtaButton';
 
 const NEW_ARRIVALS_LEFT = {
-    eyebrow: '( New Arrivals )',
-    title: 'The Archive Knit Series',
-    tagline: 'Built for\neveryday\nform.',
+    eyebrow: '( new arrivals )',
+    title: 'the archive knit series',
+    tagline: 'built for everyday form.',
     description:
-        'Luxury isn’t always about occasions. Sometimes it’s simply what you choose every day.',
+        'luxury isn’t always about occasions. sometimes it’s simply what you choose every day.',
     image: 'https://i.pinimg.com/1200x/ea/d4/ea/ead4ea3be25f1b6d51880acaad3e1360.jpg',
     alt: 'Aniwear New Arrivals left editorial feature',
 };
 
 const NEW_ARRIVALS_RIGHT = {
-    title: 'NEW ARRIVALS',
-    subtitle: 'Autumn / Winter 2026',
+    eyebrow: '( fresh off the rack )',
+    season: 'autumn / winter',
+    title: 'new arrivals',
+    note: 'heavyweight cottons, quiet structure, and silhouettes cut to live in.',
     image: 'https://i.pinimg.com/1200x/5c/19/4c/5c194c5ab5f9e6df463fb72ef9264f69.jpg',
     alt: 'Aniwear New Arrivals right editorial feature',
-    primaryCta: { label: 'About The Drop', href: '/about' },
-    secondaryCta: { label: 'View All Items', href: '/shop' },
+    primaryCta: { label: 'view all items', href: '/shop' },
+    secondaryCta: { label: 'about the drop', href: '/about' },
 };
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
 const LEFT_ASPECTS = ['aspect-[3/4]', 'aspect-[4/5]', 'aspect-[3/4]', 'aspect-[4/5]'];
 const RIGHT_ASPECTS = ['aspect-[4/5]', 'aspect-[3/4]', 'aspect-[4/5]', 'aspect-[3/4]'];
@@ -82,21 +85,81 @@ const NewArrivalsSection = () => {
     );
     const tileCount = leftCol.length + rightCol.length;
 
-    // Editorial text reveals (runs once)
-    const { contextSafe } = useGSAP(
+    // Editorial text, hairline rules & sticky backdrop reveals
+    useGSAP(
         () => {
-            gsap.from('.arrival-editorial-reveal', {
-                autoAlpha: 0,
-                duration: 0.8,
-                stagger: 0.08,
-                ease: 'power3.out',
-                clearProps: 'transform,opacity',
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: 'top 75%',
-                    once: true,
-                },
+            if (!sectionRef.current) return;
+
+            const splits: SplitText[] = [];
+
+            gsap.utils.toArray<HTMLElement>('.arrival-rule').forEach((rule) => {
+                gsap.from(rule, {
+                    scaleX: 0,
+                    transformOrigin: 'left center',
+                    duration: 1.05,
+                    ease: 'power4.inOut',
+                    scrollTrigger: {
+                        trigger: rule,
+                        start: 'top 88%',
+                        once: true,
+                    },
+                });
             });
+
+            gsap.utils.toArray<HTMLElement>('.arrival-panel-img').forEach((img) => {
+                gsap.from(img, {
+                    scale: 1.08,
+                    duration: 1.35,
+                    ease: 'power3.out',
+                    clearProps: 'transform',
+                    scrollTrigger: {
+                        trigger: img,
+                        start: 'top 88%',
+                        once: true,
+                    },
+                });
+            });
+
+            gsap.utils.toArray<HTMLElement>('.arrival-headline').forEach((heading) => {
+                const split = SplitText.create(heading, {
+                    type: 'lines',
+                    mask: 'lines',
+                    autoSplit: true,
+                    onSplit(self) {
+                        return gsap.from(self.lines, {
+                            yPercent: 115,
+                            duration: 0.95,
+                            stagger: 0.1,
+                            ease: 'power4.out',
+                            scrollTrigger: {
+                                trigger: heading,
+                                start: 'top 86%',
+                                once: true,
+                            },
+                        });
+                    },
+                });
+                splits.push(split);
+            });
+
+            gsap.utils.toArray<HTMLElement>('.arrival-editorial-reveal').forEach((el) => {
+                gsap.from(el, {
+                    y: 22,
+                    autoAlpha: 0,
+                    duration: 0.85,
+                    ease: 'power3.out',
+                    clearProps: 'transform,opacity',
+                    scrollTrigger: {
+                        trigger: el,
+                        start: 'top 88%',
+                        once: true,
+                    },
+                });
+            });
+
+            return () => {
+                splits.forEach((s) => s.revert());
+            };
         },
         { scope: sectionRef }
     );
@@ -134,34 +197,6 @@ const NewArrivalsSection = () => {
         }
     );
 
-    const handlePillEnter = contextSafe((e: React.MouseEvent<HTMLAnchorElement>) => {
-        gsap.to(e.currentTarget, {
-            backgroundColor: '#ffffff',
-            color: '#111111',
-            duration: 0.25,
-            ease: 'power2.out',
-            overwrite: 'auto',
-        });
-    });
-
-    const handlePillLeave = contextSafe((e: React.MouseEvent<HTMLAnchorElement>) => {
-        gsap.to(e.currentTarget, {
-            backgroundColor: 'rgba(255, 255, 255, 0)',
-            color: '#ffffff',
-            duration: 0.25,
-            ease: 'power2.inOut',
-            overwrite: 'auto',
-        });
-    });
-
-    const handlePressDown = contextSafe((e: React.PointerEvent<HTMLAnchorElement>) => {
-        gsap.to(e.currentTarget, { scale: 0.96, duration: 0.12, ease: 'power2.out', overwrite: 'auto' });
-    });
-
-    const handlePressUp = contextSafe((e: React.PointerEvent<HTMLAnchorElement>) => {
-        gsap.to(e.currentTarget, { scale: 1, duration: 0.25, ease: 'power3.out', overwrite: 'auto' });
-    });
-
     return (
         <section
             ref={sectionRef}
@@ -169,40 +204,50 @@ const NewArrivalsSection = () => {
         >
             <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.9fr_1.15fr]">
                 {/* LEFT COLUMN: Sticky Editorial Feature */}
-                <div className="relative h-[80dvh] w-full overflow-hidden lg:sticky lg:top-0 lg:h-dvh">
+                <div className="relative h-[82dvh] w-full overflow-hidden lg:sticky lg:top-0 lg:h-dvh">
                     <Image
                         src={NEW_ARRIVALS_LEFT.image}
                         alt={NEW_ARRIVALS_LEFT.alt}
                         fill
                         sizes="(max-width: 1024px) 100vw, 36vw"
-                        className="object-cover object-[50%_20%]"
+                        className="arrival-panel-img object-cover object-[50%_20%] will-change-transform"
                     />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/20" />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/45" />
 
-                    <div className="relative z-10 flex h-full flex-col justify-between p-6 md:p-10">
-                        <div className="my-auto pt-16">
-                            <BlockRevealText
-                                as="p"
-                                text={NEW_ARRIVALS_LEFT.eyebrow}
-                                containerClassName="mb-2"
-                                className="text-sm font-medium tracking-[0.2em] text-white/85"
-                                blockColor="bg-foreground"
-                            />
-                            <h2 className="arrival-editorial-reveal font-syne text-3xl font-bold leading-[1.02] tracking-tight sm:text-4xl xl:text-[2.75rem]">
+                    <div className="relative z-10 flex h-full flex-col justify-between p-6 pt-20 md:p-10 md:pt-24">
+                        {/* Top Editorial Header */}
+                        <div>
+                            <div className="flex items-center justify-between gap-4">
+                                <BlockRevealText
+                                    as="p"
+                                    text={NEW_ARRIVALS_LEFT.eyebrow}
+                                    className="text-xs font-medium tracking-[0.14em] text-white/85 md:text-sm"
+                                    blockColor="bg-secondary"
+                                />
+                                <span className="arrival-editorial-reveal text-xs tracking-wide text-white/60">
+                                    aniwear archive
+                                </span>
+                            </div>
+                            <div className="arrival-rule mt-3 h-[1px] w-full bg-white/25" />
+                        </div>
+
+                        {/* Bottom Sculptural Lockup */}
+                        <div className="max-w-md">
+                            <h2 className="arrival-headline font-syne text-4xl font-bold leading-[0.95] tracking-tight lowercase sm:text-5xl xl:text-[3.25rem]">
                                 {NEW_ARRIVALS_LEFT.title}
                             </h2>
 
-                            <div className="mt-8 flex items-end justify-between gap-6">
-                                <p className="arrival-editorial-reveal whitespace-pre-line text-base font-medium leading-relaxed text-white/90">
+                            <div className="arrival-rule mt-5 h-[1px] w-full bg-white/20" />
+
+                            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[auto_1fr] sm:items-start sm:gap-6">
+                                <p className="arrival-editorial-reveal font-syne text-base font-semibold leading-snug text-white lowercase">
                                     {NEW_ARRIVALS_LEFT.tagline}
                                 </p>
-                                <p className="arrival-editorial-reveal max-w-[220px] text-right text-sm leading-relaxed text-white/80">
+                                <p className="arrival-editorial-reveal text-sm leading-relaxed text-white/75 lowercase">
                                     {NEW_ARRIVALS_LEFT.description}
                                 </p>
                             </div>
                         </div>
-
-                        <div className="h-4" />
                     </div>
                 </div>
 
@@ -274,49 +319,58 @@ const NewArrivalsSection = () => {
                     )}
                 </div>
 
-                {/* RIGHT COLUMN: Sticky Feature + Pill CTAs */}
-                <div className="relative h-[80dvh] w-full overflow-hidden lg:sticky lg:top-0 lg:h-dvh">
+                {/* RIGHT COLUMN: Sticky Feature + Dramatic Editorial CTAs */}
+                <div className="relative h-[82dvh] w-full overflow-hidden lg:sticky lg:top-0 lg:h-dvh">
                     <Image
                         src={NEW_ARRIVALS_RIGHT.image}
                         alt={NEW_ARRIVALS_RIGHT.alt}
                         fill
                         sizes="(max-width: 1024px) 100vw, 36vw"
-                        className="object-cover object-[50%_20%]"
+                        className="arrival-panel-img object-cover object-[50%_20%] will-change-transform"
                     />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-black/20" />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/45" />
 
-                    <div className="relative z-10 flex h-full flex-col items-center justify-center p-6 text-center md:p-10">
-                        <h3 className="arrival-editorial-reveal font-syne text-2xl font-semibold uppercase tracking-[0.14em] sm:text-3xl">
-                            {NEW_ARRIVALS_RIGHT.title}
-                        </h3>
-                        <p className="arrival-editorial-reveal mt-1.5 text-sm font-medium tracking-widest text-white/80">
-                            {NEW_ARRIVALS_RIGHT.subtitle}
-                        </p>
+                    <div className="relative z-10 flex h-full flex-col justify-between p-6 pt-20 md:p-10 md:pt-24">
+                        {/* Top Season Whisper */}
+                        <div>
+                            <div className="flex items-center justify-between gap-4">
+                                <BlockRevealText
+                                    as="p"
+                                    text={NEW_ARRIVALS_RIGHT.eyebrow}
+                                    className="text-xs font-medium tracking-[0.14em] text-white/85 md:text-sm"
+                                    blockColor="bg-secondary"
+                                />
+                                <span className="arrival-editorial-reveal text-xs tracking-wide text-white/60">
+                                    {NEW_ARRIVALS_RIGHT.season}
+                                </span>
+                            </div>
+                            <div className="arrival-rule mt-3 h-[1px] w-full bg-white/25" />
+                        </div>
 
-                        <div className="arrival-editorial-reveal mt-6 flex flex-wrap items-center justify-center gap-3">
-                            <TransitionLink
-                                href={NEW_ARRIVALS_RIGHT.primaryCta.href}
-                                onMouseEnter={handlePillEnter}
-                                onMouseLeave={handlePillLeave}
-                                onPointerDown={handlePressDown}
-                                onPointerUp={handlePressUp}
-                                onPointerLeave={handlePressUp}
-                                className="rounded-full border border-white/75 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white"
-                            >
-                                {NEW_ARRIVALS_RIGHT.primaryCta.label}
-                            </TransitionLink>
+                        {/* Lower Editorial Anchor + Dramatic CTAs */}
+                        <div className="flex flex-col items-start">
+                            <h3 className="arrival-headline font-syne text-4xl font-bold leading-[0.92] tracking-tight lowercase sm:text-5xl xl:text-[3.5rem]">
+                                {NEW_ARRIVALS_RIGHT.title}
+                            </h3>
 
-                            <TransitionLink
-                                href={NEW_ARRIVALS_RIGHT.secondaryCta.href}
-                                onMouseEnter={handlePillEnter}
-                                onMouseLeave={handlePillLeave}
-                                onPointerDown={handlePressDown}
-                                onPointerUp={handlePressUp}
-                                onPointerLeave={handlePressUp}
-                                className="rounded-full border border-white/75 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white"
-                            >
-                                {NEW_ARRIVALS_RIGHT.secondaryCta.label}
-                            </TransitionLink>
+                            <p className="arrival-editorial-reveal mt-3 max-w-xs text-sm leading-relaxed text-white/80 lowercase sm:text-base">
+                                {NEW_ARRIVALS_RIGHT.note}
+                            </p>
+
+                            <div className="arrival-rule mt-5 h-[1px] w-full bg-white/20" />
+
+                            <div className="arrival-editorial-reveal mt-5 flex flex-wrap items-center gap-3">
+                                <EditorialCtaButton
+                                    href={NEW_ARRIVALS_RIGHT.primaryCta.href}
+                                    label={NEW_ARRIVALS_RIGHT.primaryCta.label}
+                                    variant="primary"
+                                />
+                                <EditorialCtaButton
+                                    href={NEW_ARRIVALS_RIGHT.secondaryCta.href}
+                                    label={NEW_ARRIVALS_RIGHT.secondaryCta.label}
+                                    variant="secondary"
+                                />
+                            </div>
                         </div>
                     </div>
                 </div>

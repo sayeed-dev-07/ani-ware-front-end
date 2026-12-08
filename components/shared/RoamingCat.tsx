@@ -17,12 +17,73 @@ const STOP_NOTES = [
     'drop approved.',
     'nice silhouette.',
     'just prowling by.',
+    'soft enough for a nap.',
+    '10/10 would knead this.',
+    'quality control passed.',
+    'big cozy energy.',
+    'good taste, human.',
+    'would definitely shed on this.',
+    'okay, i see the vision.',
+    'certified fresh fit.',
+    'might steal this later.',
+    'love the drape on this.',
 ];
 
-const PEEK_HELLO = ['hello?', 'psst... hello?', 'hi there...', 'knock knock...', 'anybody home?'];
-const PEEK_ASK = ['can i come in?', 'may i come in?', 'is it ok if i come in?', 'mind if i stroll through?'];
-const PET_NOTES = ['purr...', 'mrrp!', 'meow.', 'prrrr...', 'right there.'];
-const ANGRY_NOTES = ['hey! watch the fur!', 'no touching!!', 'too many pets!!'];
+const PEEK_HELLO = [
+    'hello?',
+    'psst... hello?',
+    'hi there...',
+    'knock knock...',
+    'anybody home?',
+    'peeking in...',
+    'mew? anyone shopping?',
+    'oh, hi! whatcha looking at?',
+    'is this the cool shop?',
+    'pspsps... wait, that’s my line.',
+    'just checking in...',
+];
+
+const PEEK_ASK = [
+    'can i come in?',
+    'may i come in?',
+    'is it ok if i come in?',
+    'mind if i stroll through?',
+    'room for one more?',
+    'can i browse with you?',
+    'mind if i hang out here?',
+    'promise i won’t scratch the clothes.',
+    'let me in? i’ll behave.',
+    'can i nap on the page?',
+];
+
+const PET_NOTES = [
+    'purr...',
+    'mrrp!',
+    'meow.',
+    'prrrr...',
+    'right there.',
+    'ooh, behind the ears.',
+    'making biscuits...',
+    'best shopper ever.',
+    'more please.',
+    'happy paws.',
+    'you’re my favorite.',
+    'motorboat mode: on.',
+    'soft hands, good taste.',
+];
+
+const ANGRY_NOTES = [
+    'hey! watch the fur!',
+    'no touching!!',
+    'too many pets!!',
+    'personal space, please!',
+    'hiss! go shop instead!',
+    'okay, that’s the limit!',
+    'hands off the merch!',
+    'i will bite (gently).',
+    'you’re messing up my vibe!',
+    'my lawyer will hear about this.',
+];
 
 /* ═════════════════════ GEOMETRY & GAIT CONSTANTS ═════════════════════ */
 
@@ -773,11 +834,11 @@ export default function RoamingCat({
                             : 'border-background/30 bg-foreground text-background'
                             }`}
                     >
-                        <span
+                        {/* <span
                             aria-hidden="true"
                             className={`h-1.5 w-1.5 rounded-full ${isAngry ? 'bg-red-500 animate-ping' : 'bg-secondary'
                                 }`}
-                        />
+                        /> */}
                         <span ref={bubbleTextRef} />
                         <span
                             ref={bubbleTailRef}
@@ -824,16 +885,16 @@ export default function RoamingCat({
                                 <Leg kind="front" legRef={part('nf')} />
 
                                 {/* Collar + swinging tag */}
-                                <path
+                                {/* <path
                                     d="M34.5 44.5 C39 49.5 45.5 49.5 49.5 45"
                                     className="stroke-secondary"
                                     strokeWidth="2.6"
                                     strokeLinecap="round"
-                                />
-                                <g ref={part('tag')}>
+                                /> */}
+                                {/* <g ref={part('tag')}>
                                     <line x1="42.5" y1="49.3" x2="42.5" y2="51.6" stroke="#d6b34a" strokeWidth="0.8" />
                                     <circle cx="42.5" cy="53.6" r="2.1" fill="#fcd34d" />
-                                </g>
+                                </g> */}
 
                                 {/* Head: round feline silhouette with pointed ears and almond eyes */}
                                 <g ref={part('head')}>
