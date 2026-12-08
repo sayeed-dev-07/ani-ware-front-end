@@ -139,65 +139,76 @@ const ProductCard = ({
             const box = imageBoxRef.current;
             if (!box) return;
 
-            const mm = gsap.matchMedia();
-
-            mm.add('(min-width: 768px)', () => {
-                const onEnter = (e: PointerEvent) => {
-                    if (e.pointerType !== 'mouse') return;
-
-                    gsap.to(imgRef.current, {
-                        scale: 1.05,
-                        duration: 0.65,
-                        ease: 'power3.out',
+            const showAlternate = () => {
+                if (hoverImgRef.current) {
+                    gsap.to(hoverImgRef.current, {
+                        opacity: 1,
+                        duration: 0.26,
+                        ease: 'power2.out',
                         overwrite: 'auto',
                     });
-
-                    if (hoverImgRef.current) {
-                        gsap.fromTo(
-                            hoverImgRef.current,
-                            { opacity: 0, scale: 1.07 },
-                            {
-                                opacity: 1,
-                                scale: 1.02,
-                                duration: 0.5,
-                                ease: 'power3.out',
-                                overwrite: 'auto',
-                            }
-                        );
-                    }
-                };
-
-                const onLeave = (e: PointerEvent) => {
-                    if (e.pointerType !== 'mouse') return;
-
+                } else if (imgRef.current) {
                     gsap.to(imgRef.current, {
-                        scale: 1,
-                        duration: 0.6,
+                        scale: 1.02,
+                        opacity: 0.92,
+                        duration: 0.28,
+                        ease: 'power2.out',
+                        overwrite: 'auto',
+                    });
+                }
+            };
+
+            const hideAlternate = () => {
+                if (hoverImgRef.current) {
+                    gsap.to(hoverImgRef.current, {
+                        opacity: 0,
+                        duration: 0.22,
                         ease: 'power2.inOut',
                         overwrite: 'auto',
                     });
+                } else if (imgRef.current) {
+                    gsap.to(imgRef.current, {
+                        scale: 1,
+                        opacity: 1,
+                        duration: 0.24,
+                        ease: 'power2.inOut',
+                        overwrite: 'auto',
+                    });
+                }
+            };
 
-                    if (hoverImgRef.current) {
-                        gsap.to(hoverImgRef.current, {
-                            opacity: 0,
-                            scale: 1.05,
-                            duration: 0.45,
-                            ease: 'power2.inOut',
-                            overwrite: 'auto',
-                        });
-                    }
-                };
+            const onEnter = (e: PointerEvent) => {
+                if (e.pointerType !== 'mouse') return;
+                showAlternate();
+            };
 
-                box.addEventListener('pointerenter', onEnter);
-                box.addEventListener('pointerleave', onLeave);
+            const onLeave = (e: PointerEvent) => {
+                if (e.pointerType !== 'mouse') return;
+                hideAlternate();
+            };
 
-                return () => {
-                    box.removeEventListener('pointerenter', onEnter);
-                    box.removeEventListener('pointerleave', onLeave);
-                };
-            });
+            const onFocusIn = (e: FocusEvent) => {
+                const target = e.target as HTMLElement | null;
+                if (target?.matches(':focus-visible')) {
+                    showAlternate();
+                }
+            };
 
-            return () => mm.revert();
+            const onFocusOut = () => {
+                hideAlternate();
+            };
+
+            box.addEventListener('pointerenter', onEnter);
+            box.addEventListener('pointerleave', onLeave);
+            box.addEventListener('focusin', onFocusIn);
+            box.addEventListener('focusout', onFocusOut);
+
+            return () => {
+                box.removeEventListener('pointerenter', onEnter);
+                box.removeEventListener('pointerleave', onLeave);
+                box.removeEventListener('focusin', onFocusIn);
+                box.removeEventListener('focusout', onFocusOut);
+            };
         },
         { scope: cardRef, dependencies: [product.hoverImage] }
     );
@@ -214,6 +225,26 @@ const ProductCard = ({
         },
         { scope: cardRef, dependencies: [isSelectorOpen] }
     );
+
+    const handleHeartEnter = contextSafe((e: React.PointerEvent<HTMLButtonElement>) => {
+        if (e.pointerType !== 'mouse') return;
+        gsap.to(heartBtnRef.current, {
+            scale: 1.08,
+            duration: 0.2,
+            ease: 'power2.out',
+            overwrite: 'auto',
+        });
+    });
+
+    const handleHeartLeave = contextSafe((e: React.PointerEvent<HTMLButtonElement>) => {
+        if (e.pointerType !== 'mouse') return;
+        gsap.to(heartBtnRef.current, {
+            scale: 1,
+            duration: 0.2,
+            ease: 'power2.inOut',
+            overwrite: 'auto',
+        });
+    });
 
     const handleWishlistClick = contextSafe((e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
@@ -412,15 +443,15 @@ const ProductCard = ({
             >
                 <TransitionLink
                     href={`/shop/${product.slug}`}
-                    className="block h-full w-full"
+                    className="block h-full w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                 >
                     <Image
                         ref={imgRef}
                         src={displayImage}
                         alt={product.alt}
                         fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                        className="object-cover object-[50%_20%] will-change-transform"
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
+                        className="object-cover object-[50%_20%]"
                     />
 
                     {product.hoverImage && (
@@ -429,8 +460,8 @@ const ProductCard = ({
                             src={product.hoverImage}
                             alt={`${product.alt} alternate view`}
                             fill
-                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                            className="pointer-events-none object-cover object-[50%_20%] opacity-0 will-change-[transform,opacity]"
+                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
+                            className="pointer-events-none object-cover object-[50%_20%] opacity-0"
                         />
                     )}
                 </TransitionLink>
@@ -440,8 +471,11 @@ const ProductCard = ({
                     ref={heartBtnRef}
                     type="button"
                     onClick={handleWishlistClick}
+                    onPointerEnter={handleHeartEnter}
+                    onPointerLeave={handleHeartLeave}
                     aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-                    className="absolute top-2 right-2 z-10 flex h-7 w-7 cursor-pointer items-center justify-center border border-foreground/15 bg-background/90 text-foreground shadow-sm backdrop-blur-xs transition-colors hover:bg-background @[215px]:top-2.5 @[215px]:right-2.5 @[215px]:h-8 @[215px]:w-8"
+                    aria-pressed={isWishlisted}
+                    className="absolute top-2 right-2 z-10 flex h-8 w-8 cursor-pointer items-center justify-center border border-foreground/15 bg-background/90 text-foreground shadow-sm backdrop-blur-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary @[215px]:top-2.5 @[215px]:right-2.5"
                 >
                     <Heart
                         strokeWidth={1.6}

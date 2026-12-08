@@ -1,18 +1,39 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import HoverLink from '@/components/shared/HoverLink';
 import { FOOTER_COLUMNS } from './footerData';
 import BlockRevealText from '../shared/BlockRevealText';
 
+gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
+
+const FOOTER_ANIMATED_SESSION_KEY = 'aniwear_footer_animated';
+let hasFooterAnimatedInMemory = false;
+
+function hasFooterAnimated(): boolean {
+    if (hasFooterAnimatedInMemory) return true;
+    try {
+        return Boolean(sessionStorage.getItem(FOOTER_ANIMATED_SESSION_KEY));
+    } catch {
+        return false;
+    }
+}
+
+function markFooterAnimated() {
+    hasFooterAnimatedInMemory = true;
+    try {
+        sessionStorage.setItem(FOOTER_ANIMATED_SESSION_KEY, 'true');
+    } catch {
+        // Ignore storage access errors
+    }
+}
 
 const Footer = () => {
-    const pathname = usePathname();
     const [email, setEmail] = useState('');
     const [submitted, setSubmitted] = useState(false);
 
@@ -22,16 +43,23 @@ const Footer = () => {
 
     const { contextSafe } = useGSAP(
         () => {
+            // Animate footer at most once per browser session (never replay on route changes)
+            if (hasFooterAnimated()) {
+                return;
+            }
+
             // 1. Draw top hairline
             gsap.from('.footer-rule', {
                 scaleX: 0,
                 transformOrigin: 'left center',
                 duration: 0.95,
                 ease: 'power3.inOut',
+                clearProps: 'transform',
                 scrollTrigger: {
                     trigger: footerRef.current,
                     start: 'top 88%',
                     once: true,
+                    onEnter: markFooterAnimated,
                 },
             });
 
@@ -47,28 +75,39 @@ const Footer = () => {
                     trigger: footerRef.current,
                     start: 'top 82%',
                     once: true,
+                    onEnter: markFooterAnimated,
                 },
             });
 
-            // 3. Giant ANIWEAR wordmark full-line masked reveal
+            // 3. Staggered masked character rise on giant ANIWEAR wordmark
+            let wordmarkSplit: SplitText | null = null;
             if (wordmarkRef.current && wordmarkWrapRef.current) {
-                gsap.fromTo(
-                    wordmarkRef.current,
-                    { yPercent: 105 },
-                    {
-                        yPercent: 0,
-                        duration: 1.0,
-                        ease: 'power3.out',
-                        scrollTrigger: {
-                            trigger: wordmarkWrapRef.current,
-                            start: 'top bottom',
-                            once: true,
-                        },
-                    }
-                );
+                wordmarkSplit = SplitText.create(wordmarkRef.current, {
+                    type: 'chars',
+                    mask: 'chars',
+                });
+
+                gsap.from(wordmarkSplit.chars, {
+                    yPercent: 110,
+                    opacity: 0,
+                    duration: 0.9,
+                    stagger: 0.045,
+                    ease: 'power4.out',
+                    clearProps: 'transform,opacity',
+                    scrollTrigger: {
+                        trigger: wordmarkWrapRef.current,
+                        start: 'top 92%',
+                        once: true,
+                        onEnter: markFooterAnimated,
+                    },
+                });
             }
+
+            return () => {
+                wordmarkSplit?.revert();
+            };
         },
-        { scope: footerRef, dependencies: [pathname], revertOnUpdate: true }
+        { scope: footerRef }
     );
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -82,7 +121,8 @@ const Footer = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    const handleBtnEnter = contextSafe((e: React.MouseEvent<HTMLButtonElement>) => {
+    const handleBtnEnter = contextSafe((e: React.PointerEvent<HTMLButtonElement>) => {
+        if (e.pointerType !== 'mouse') return;
         gsap.to(e.currentTarget, {
             opacity: 0.7,
             duration: 0.2,
@@ -91,7 +131,8 @@ const Footer = () => {
         });
     });
 
-    const handleBtnLeave = contextSafe((e: React.MouseEvent<HTMLButtonElement>) => {
+    const handleBtnLeave = contextSafe((e: React.PointerEvent<HTMLButtonElement>) => {
+        if (e.pointerType !== 'mouse') return;
         gsap.to(e.currentTarget, {
             opacity: 1,
             duration: 0.2,
@@ -115,6 +156,7 @@ const Footer = () => {
                         <BlockRevealText
                             as="p"
                             text="( Early Drop Access )"
+                            sessionKey={FOOTER_ANIMATED_SESSION_KEY}
                             className="text-sm font-medium tracking-[0.18em] text-background/65"
                             blockColor="bg-secondary"
                         />
@@ -139,8 +181,8 @@ const Footer = () => {
                             />
                             <button
                                 type="submit"
-                                onMouseEnter={handleBtnEnter}
-                                onMouseLeave={handleBtnLeave}
+                                onPointerEnter={handleBtnEnter}
+                                onPointerLeave={handleBtnLeave}
                                 className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-sm font-bold uppercase tracking-[0.12em]"
                             >
                                 <span>Join</span>

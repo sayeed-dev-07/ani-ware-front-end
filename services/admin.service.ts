@@ -1,5 +1,5 @@
 import { apiFetch } from '@/lib/api';
-import type { ApiProduct, ProductsListResponse } from '@/types/product';
+import type { ApiProduct, ProductCategory, ProductsListResponse } from '@/types/product';
 
 export type OrderStatus =
     | 'PENDING'
@@ -35,11 +35,17 @@ export interface ApiOrder {
 
 export const adminService = {
     // Products
-    getProducts: (page = 1, limit = 20, search = '') => {
+    getProducts: (
+        page = 1,
+        limit = 100,
+        search = '',
+        category?: ProductCategory | 'ALL'
+    ) => {
         const params = new URLSearchParams({
             page: String(page),
             limit: String(limit),
             ...(search && { search }),
+            ...(category && category !== 'ALL' && { category }),
         });
         return apiFetch<ProductsListResponse>(`/api/products?${params.toString()}`);
     },

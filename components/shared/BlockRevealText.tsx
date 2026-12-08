@@ -15,6 +15,7 @@ interface BlockRevealTextProps {
     start?: string;
     delay?: number;
     stagger?: number;
+    sessionKey?: string;
 }
 
 const BlockRevealText = ({
@@ -27,6 +28,7 @@ const BlockRevealText = ({
     start = 'top 85%',
     delay = 0,
     stagger = 0.15,
+    sessionKey,
 }: BlockRevealTextProps) => {
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -36,6 +38,21 @@ const BlockRevealText = ({
 
     useGSAP(
         () => {
+            let alreadyPlayed = false;
+            if (sessionKey) {
+                try {
+                    alreadyPlayed = Boolean(sessionStorage.getItem(sessionKey));
+                } catch {
+                    alreadyPlayed = false;
+                }
+            }
+
+            if (alreadyPlayed) {
+                gsap.set('.reveal-line', { clipPath: 'inset(0px 0% 0px 0px)' });
+                gsap.set('.reveal-block', { scaleX: 0 });
+                return;
+            }
+
             const tl = gsap.timeline({
                 delay,
                 defaults: { ease: 'power3.inOut' },
@@ -70,7 +87,7 @@ const BlockRevealText = ({
                     '-=0.55'
                 );
         },
-        { scope: containerRef, dependencies: [fullText, useScrollTrigger, start, delay, stagger] }
+        { scope: containerRef, dependencies: [fullText, useScrollTrigger, start, delay, stagger, sessionKey] }
     );
 
     return (

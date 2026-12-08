@@ -41,7 +41,7 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
             gsap.set(fill, { transformOrigin: '50% 100%' });
             gsap.to(fill, {
                 scaleY: 1,
-                duration: 0.4,
+                duration: 0.38,
                 ease: 'power3.out',
                 overwrite: 'auto',
             });
@@ -50,9 +50,9 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
         if (content) {
             gsap.to(content, {
                 color: isInverted
-                    ? 'var(--color-secondary, #3A4338)'
-                    : 'var(--color-foreground, #FFFFFF)',
-                duration: 0.3,
+                    ? 'var(--color-foreground, #F4F3EF)'
+                    : 'var(--color-secondary, #3A4338)',
+                duration: 0.28,
                 ease: 'power2.out',
                 overwrite: 'auto',
             });
@@ -62,7 +62,7 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
             gsap.to(icon, {
                 x: 2,
                 y: el.dataset.iconType === 'arrow' ? -2 : 0,
-                duration: 0.35,
+                duration: 0.32,
                 ease: 'power3.out',
                 overwrite: 'auto',
             });
@@ -81,7 +81,7 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
             gsap.set(fill, { transformOrigin: '50% 0%' });
             gsap.to(fill, {
                 scaleY: 0,
-                duration: 0.35,
+                duration: 0.32,
                 ease: 'power3.inOut',
                 overwrite: 'auto',
             });
@@ -90,7 +90,7 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
         if (content) {
             gsap.to(content, {
                 clearProps: 'color',
-                duration: 0.25,
+                duration: 0.24,
                 ease: 'power2.inOut',
                 overwrite: 'auto',
             });
@@ -100,7 +100,7 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
             gsap.to(icon, {
                 x: 0,
                 y: 0,
-                duration: 0.3,
+                duration: 0.28,
                 ease: 'power2.inOut',
                 overwrite: 'auto',
             });
@@ -118,63 +118,61 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
     return (
         <div
             ref={containerRef}
-            className="nav-meta mt-4 border-t border-secondary/20 pt-3.5"
+            className="nav-meta mt-4 border-t border-foreground/20 pt-4"
         >
             {!isInitialized ? (
                 <div className="flex items-center justify-between py-1">
                     <div className="flex items-center gap-2.5">
-                        <div className="h-8 w-8 animate-pulse rounded-full bg-secondary/15" />
-                        <div className="h-3.5 w-24 animate-pulse bg-secondary/15" />
+                        <div className="h-8 w-8 animate-pulse rounded-full bg-foreground/15" />
+                        <div className="h-3.5 w-24 animate-pulse bg-foreground/15" />
                     </div>
-                    <div className="h-7 w-16 animate-pulse bg-secondary/10" />
+                    <div className="h-8 w-16 animate-pulse bg-foreground/10" />
                 </div>
             ) : user ? (
-                <div className="flex flex-col gap-3">
-                    <div className="flex w-full items-center justify-between gap-3">
-                        <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden text-secondary">
-                            <UserAvatar
-                                src={user.avatarUrl}
-                                name={displayName}
-                                size="md"
-                            />
-                            <div className="min-w-0 flex-1 overflow-hidden">
-                                <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.18em] text-secondary/55">
-                                    <span
-                                        aria-hidden="true"
-                                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-secondary"
-                                    />
-                                    Account
-                                </p>
-                                <p
-                                    title={displayName ?? undefined}
-                                    className="mt-0.5 truncate font-syne text-sm font-bold lowercase tracking-wide text-secondary"
-                                >
-                                    {displayName}
-                                </p>
-                            </div>
+                <div className="flex w-full items-center justify-between gap-3">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden text-foreground">
+                        <UserAvatar
+                            src={user.avatarUrl}
+                            name={displayName}
+                            size="md"
+                        />
+                        <div className="min-w-0 flex-1 overflow-hidden">
+                            <p className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.14em] text-foreground/60 lowercase">
+                                <span
+                                    aria-hidden="true"
+                                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-foreground"
+                                />
+                                account
+                            </p>
+                            <p
+                                title={displayName ?? undefined}
+                                className="mt-0.5 truncate font-syne text-sm font-bold lowercase tracking-wide text-foreground"
+                            >
+                                {displayName}
+                            </p>
                         </div>
-
-                        <button
-                            type="button"
-                            onClick={handleLogout}
-                            disabled={isPending}
-                            onPointerEnter={handleEnter}
-                            onPointerLeave={handleLeave}
-                            className="relative shrink-0 cursor-pointer overflow-hidden border border-secondary px-3 py-1.5 text-xs font-semibold tracking-[0.14em] text-secondary disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            <span
-                                aria-hidden="true"
-                                className="btn-fill pointer-events-none absolute inset-0 origin-bottom scale-y-0 bg-secondary"
-                            />
-                            <span className="btn-content relative z-10 inline-flex items-center gap-1.5">
-                                <span>{isPending ? '...' : 'Logout'}</span>
-                                <LogOut className="btn-icon h-3 w-3" strokeWidth={1.8} />
-                            </span>
-                        </button>
                     </div>
+
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        disabled={isPending}
+                        onPointerEnter={handleEnter}
+                        onPointerLeave={handleLeave}
+                        className="relative shrink-0 cursor-pointer overflow-hidden border border-foreground/30 px-3.5 py-2 text-xs font-semibold tracking-[0.1em] lowercase text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        <span
+                            aria-hidden="true"
+                            className="btn-fill pointer-events-none absolute inset-0 origin-bottom scale-y-0 bg-foreground"
+                        />
+                        <span className="btn-content relative z-10 inline-flex items-center gap-1.5">
+                            <span>{isPending ? '...' : 'logout'}</span>
+                            <LogOut className="btn-icon h-3 w-3" strokeWidth={1.8} />
+                        </span>
+                    </button>
                 </div>
             ) : (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                     <TransitionLink
                         href="/login"
                         onClick={onSelect}
@@ -182,15 +180,15 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
                         data-icon-type="arrow"
                         onPointerEnter={handleEnter}
                         onPointerLeave={handleLeave}
-                        className="relative flex items-center justify-between overflow-hidden border border-secondary bg-secondary px-3.5 py-2.5 text-xs font-semibold tracking-[0.14em] text-foreground"
+                        className="relative flex min-h-10 items-center justify-between overflow-hidden border border-foreground bg-foreground px-4 py-2 text-xs font-semibold tracking-[0.1em] lowercase text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                     >
                         <span
                             aria-hidden="true"
-                            className="btn-fill pointer-events-none absolute inset-0 origin-bottom scale-y-0 bg-foreground"
+                            className="btn-fill pointer-events-none absolute inset-0 origin-bottom scale-y-0 bg-background"
                         />
                         <span className="btn-content relative z-10 flex w-full items-center justify-between">
-                            <span>Sign In</span>
-                            <ArrowUpRight className="btn-icon h-4 w-4" strokeWidth={1.8} />
+                            <span>sign in</span>
+                            <ArrowUpRight className="btn-icon h-3.5 w-3.5" strokeWidth={1.8} />
                         </span>
                     </TransitionLink>
 
@@ -200,15 +198,15 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
                         data-icon-type="arrow"
                         onPointerEnter={handleEnter}
                         onPointerLeave={handleLeave}
-                        className="relative flex items-center justify-between overflow-hidden border border-secondary/40 px-3.5 py-2.5 text-xs font-semibold tracking-[0.14em] text-secondary"
+                        className="relative flex min-h-10 items-center justify-between overflow-hidden border border-foreground/30 px-4 py-2 text-xs font-semibold tracking-[0.1em] lowercase text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                     >
                         <span
                             aria-hidden="true"
-                            className="btn-fill pointer-events-none absolute inset-0 origin-bottom scale-y-0 bg-secondary"
+                            className="btn-fill pointer-events-none absolute inset-0 origin-bottom scale-y-0 bg-foreground"
                         />
                         <span className="btn-content relative z-10 flex w-full items-center justify-between">
-                            <span>Register</span>
-                            <ArrowUpRight className="btn-icon h-4 w-4" strokeWidth={1.8} />
+                            <span>register</span>
+                            <ArrowUpRight className="btn-icon h-3.5 w-3.5" strokeWidth={1.8} />
                         </span>
                     </TransitionLink>
                 </div>

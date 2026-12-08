@@ -108,13 +108,13 @@ const NewArrivalsSection = () => {
 
             gsap.utils.toArray<HTMLElement>('.arrival-panel-img').forEach((img) => {
                 gsap.from(img, {
-                    scale: 1.08,
-                    duration: 1.35,
+                    scale: 1.04,
+                    duration: 0.9,
                     ease: 'power3.out',
                     clearProps: 'transform',
                     scrollTrigger: {
                         trigger: img,
-                        start: 'top 88%',
+                        start: 'top 90%',
                         once: true,
                     },
                 });
@@ -124,22 +124,21 @@ const NewArrivalsSection = () => {
                 const split = SplitText.create(heading, {
                     type: 'lines',
                     mask: 'lines',
-                    autoSplit: true,
-                    onSplit(self) {
-                        return gsap.from(self.lines, {
-                            yPercent: 115,
-                            duration: 0.95,
-                            stagger: 0.1,
-                            ease: 'power4.out',
-                            scrollTrigger: {
-                                trigger: heading,
-                                start: 'top 86%',
-                                once: true,
-                            },
-                        });
-                    },
                 });
                 splits.push(split);
+
+                gsap.from(split.lines, {
+                    yPercent: 110,
+                    duration: 0.85,
+                    stagger: 0.08,
+                    ease: 'power4.out',
+                    clearProps: 'transform',
+                    scrollTrigger: {
+                        trigger: heading,
+                        start: 'top 88%',
+                        once: true,
+                    },
+                });
             });
 
             gsap.utils.toArray<HTMLElement>('.arrival-editorial-reveal').forEach((el) => {
@@ -174,21 +173,19 @@ const NewArrivalsSection = () => {
             gsap.set(tiles, { autoAlpha: 0 });
 
             ScrollTrigger.batch(tiles, {
-                start: 'top 88%',
+                start: 'top 92%',
                 once: true,
                 onEnter: (batch) => {
                     gsap.to(batch, {
                         autoAlpha: 1,
-                        duration: 0.8,
-                        stagger: 0.12,
+                        duration: 0.55,
+                        stagger: 0.07,
                         ease: 'power3.out',
                         overwrite: 'auto',
-                        clearProps: 'transform,opacity',
+                        clearProps: 'opacity',
                     });
                 },
             });
-
-            ScrollTrigger.refresh();
         },
         {
             scope: gridRef,
@@ -204,13 +201,13 @@ const NewArrivalsSection = () => {
         >
             <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.9fr_1.15fr]">
                 {/* LEFT COLUMN: Sticky Editorial Feature */}
-                <div className="relative h-[82dvh] w-full overflow-hidden lg:sticky lg:top-0 lg:h-dvh">
+                <div className="relative h-[82dvh] w-full overflow-hidden [contain:layout_paint] lg:sticky lg:top-0 lg:h-dvh">
                     <Image
                         src={NEW_ARRIVALS_LEFT.image}
                         alt={NEW_ARRIVALS_LEFT.alt}
                         fill
                         sizes="(max-width: 1024px) 100vw, 36vw"
-                        className="arrival-panel-img object-cover object-[50%_20%] will-change-transform"
+                        className="arrival-panel-img object-cover object-[50%_20%]"
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/45" />
 
@@ -320,13 +317,13 @@ const NewArrivalsSection = () => {
                 </div>
 
                 {/* RIGHT COLUMN: Sticky Feature + Dramatic Editorial CTAs */}
-                <div className="relative h-[82dvh] w-full overflow-hidden lg:sticky lg:top-0 lg:h-dvh">
+                <div className="relative h-[82dvh] w-full overflow-hidden [contain:layout_paint] lg:sticky lg:top-0 lg:h-dvh">
                     <Image
                         src={NEW_ARRIVALS_RIGHT.image}
                         alt={NEW_ARRIVALS_RIGHT.alt}
                         fill
                         sizes="(max-width: 1024px) 100vw, 36vw"
-                        className="arrival-panel-img object-cover object-[50%_20%] will-change-transform"
+                        className="arrival-panel-img object-cover object-[50%_20%]"
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/45" />
 

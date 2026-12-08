@@ -111,6 +111,8 @@ export function useWishlist() {
         isWishlisted,
         toggleWishlist,
         isLoading: isAuthenticated ? query.isLoading : false,
+        isError: isAuthenticated ? query.isError : false,
+        refetch: query.refetch,
         isMutating: addMutation.isPending || removeMutation.isPending,
     };
 }

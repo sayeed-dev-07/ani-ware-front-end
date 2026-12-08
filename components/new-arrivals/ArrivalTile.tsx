@@ -42,38 +42,32 @@ const ArrivalTile = ({ item }: ArrivalTileProps) => {
                 const onEnter = (e: PointerEvent) => {
                     if (e.pointerType !== 'mouse') return;
 
-                    gsap.to(imgRef.current, {
-                        scale: 1.07,
-                        duration: 0.65,
-                        ease: 'power3.out',
-                        overwrite: 'auto',
-                    });
-
                     if (hoverImgRef.current) {
-                        gsap.fromTo(
-                            hoverImgRef.current,
-                            { opacity: 0, scale: 1.08 },
-                            {
-                                opacity: 1,
-                                scale: 1.03,
-                                duration: 0.55,
-                                ease: 'power3.out',
-                                overwrite: 'auto',
-                            }
-                        );
+                        gsap.to(hoverImgRef.current, {
+                            opacity: 1,
+                            duration: 0.28,
+                            ease: 'power2.out',
+                            overwrite: 'auto',
+                        });
+                    } else {
+                        gsap.to(imgRef.current, {
+                            scale: 1.025,
+                            duration: 0.32,
+                            ease: 'power2.out',
+                            overwrite: 'auto',
+                        });
                     }
 
                     gsap.to(plusRef.current, {
                         rotate: 90,
-                        scale: 1.15,
-                        duration: 0.35,
-                        ease: 'power3.out',
+                        duration: 0.25,
+                        ease: 'power2.out',
                         overwrite: 'auto',
                     });
 
                     gsap.to(scrimRef.current, {
-                        opacity: 0.25,
-                        duration: 0.35,
+                        opacity: 0.2,
+                        duration: 0.25,
                         ease: 'power2.out',
                         overwrite: 'auto',
                     });
@@ -82,18 +76,17 @@ const ArrivalTile = ({ item }: ArrivalTileProps) => {
                 const onLeave = (e: PointerEvent) => {
                     if (e.pointerType !== 'mouse') return;
 
-                    gsap.to(imgRef.current, {
-                        scale: 1,
-                        duration: 0.6,
-                        ease: 'power2.inOut',
-                        overwrite: 'auto',
-                    });
-
                     if (hoverImgRef.current) {
                         gsap.to(hoverImgRef.current, {
                             opacity: 0,
-                            scale: 1.06,
-                            duration: 0.45,
+                            duration: 0.24,
+                            ease: 'power2.inOut',
+                            overwrite: 'auto',
+                        });
+                    } else {
+                        gsap.to(imgRef.current, {
+                            scale: 1,
+                            duration: 0.28,
                             ease: 'power2.inOut',
                             overwrite: 'auto',
                         });
@@ -101,15 +94,14 @@ const ArrivalTile = ({ item }: ArrivalTileProps) => {
 
                     gsap.to(plusRef.current, {
                         rotate: 0,
-                        scale: 1,
-                        duration: 0.35,
+                        duration: 0.25,
                         ease: 'power2.inOut',
                         overwrite: 'auto',
                     });
 
                     gsap.to(scrimRef.current, {
                         opacity: 0,
-                        duration: 0.35,
+                        duration: 0.25,
                         ease: 'power2.inOut',
                         overwrite: 'auto',
                     });
@@ -142,7 +134,7 @@ const ArrivalTile = ({ item }: ArrivalTileProps) => {
                 alt={item.alt}
                 fill
                 sizes="(max-width: 1024px) 50vw, 15vw"
-                className="object-cover object-[50%_20%] will-change-transform"
+                className="object-cover object-[50%_20%]"
             />
 
             {/* Secondary Hover Image (only rendered if product has 2+ images) */}
@@ -153,7 +145,7 @@ const ArrivalTile = ({ item }: ArrivalTileProps) => {
                     alt={`${item.alt} alternate view`}
                     fill
                     sizes="(max-width: 1024px) 50vw, 15vw"
-                    className="pointer-events-none object-cover object-[50%_20%] opacity-0 will-change-[transform,opacity]"
+                    className="pointer-events-none object-cover object-[50%_20%] opacity-0"
                 />
             )}
 

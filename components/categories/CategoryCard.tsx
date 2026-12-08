@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { ArrowUpRight } from 'lucide-react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
 import { CategoryItem } from './categoryData';
 
@@ -25,7 +24,6 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
     const videoRef = useRef<HTMLVideoElement>(null);
     const titleWrapRef = useRef<HTMLDivElement>(null);
     const subtitleRef = useRef<HTMLParagraphElement>(null);
-    const arrowRef = useRef<SVGSVGElement>(null);
     const lineRef = useRef<HTMLSpanElement>(null);
     const videoAspectRef = useRef<number | null>(null);
 
@@ -104,45 +102,32 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
                 if (e.pointerType !== 'mouse') return;
 
                 gsap.to(imgRef.current, {
-                    scale: 1.05,
+                    scale: 1.03,
                     opacity: useInsetReel ? 0.35 : 1,
-                    duration: 0.9,
-                    ease: 'power3.out',
-                    force3D: true,
+                    duration: 0.6,
+                    ease: 'power2.out',
                     overwrite: 'auto',
                 });
 
                 gsap.to(titleWrapRef.current, {
                     y: 0,
-                    duration: 0.45,
+                    duration: 0.38,
                     ease: 'power3.out',
-                    force3D: true,
                     overwrite: 'auto',
                 });
 
                 gsap.to(subtitleRef.current, {
                     autoAlpha: 1,
                     y: 0,
-                    duration: 0.45,
-                    delay: 0.04,
+                    duration: 0.38,
+                    delay: 0.03,
                     ease: 'power3.out',
-                    force3D: true,
-                    overwrite: 'auto',
-                });
-
-                gsap.to(arrowRef.current, {
-                    x: 3,
-                    y: -3,
-                    opacity: 1,
-                    duration: 0.35,
-                    ease: 'power3.out',
-                    force3D: true,
                     overwrite: 'auto',
                 });
 
                 gsap.to(lineRef.current, {
                     scaleX: 1,
-                    duration: 0.5,
+                    duration: 0.42,
                     ease: 'power3.out',
                     overwrite: 'auto',
                 });
@@ -156,9 +141,8 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
                         autoAlpha: 1,
                         y: 0,
                         scale: 1,
-                        duration: 0.6,
+                        duration: 0.45,
                         ease: 'power3.out',
-                        force3D: true,
                         overwrite: 'auto',
                     });
                 }
@@ -170,42 +154,29 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
                 gsap.to(imgRef.current, {
                     scale: 1,
                     opacity: 1,
-                    duration: 0.8,
+                    duration: 0.5,
                     ease: 'power2.inOut',
-                    force3D: true,
                     overwrite: 'auto',
                 });
 
                 gsap.to(titleWrapRef.current, {
                     y: getSubOffset(),
-                    duration: 0.4,
+                    duration: 0.32,
                     ease: 'power2.inOut',
-                    force3D: true,
                     overwrite: 'auto',
                 });
 
                 gsap.to(subtitleRef.current, {
                     autoAlpha: 0,
                     y: 8,
-                    duration: 0.3,
+                    duration: 0.25,
                     ease: 'power2.inOut',
-                    force3D: true,
-                    overwrite: 'auto',
-                });
-
-                gsap.to(arrowRef.current, {
-                    x: 0,
-                    y: 0,
-                    opacity: 0.75,
-                    duration: 0.35,
-                    ease: 'power2.inOut',
-                    force3D: true,
                     overwrite: 'auto',
                 });
 
                 gsap.to(lineRef.current, {
                     scaleX: 0,
-                    duration: 0.35,
+                    duration: 0.3,
                     ease: 'power2.inOut',
                     overwrite: 'auto',
                 });
@@ -217,9 +188,8 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
                         autoAlpha: 0,
                         y: useInsetReel ? 14 : 0,
                         scale: useInsetReel ? 0.96 : 1.04,
-                        duration: 0.45,
+                        duration: 0.35,
                         ease: 'power2.inOut',
-                        force3D: true,
                         overwrite: 'auto',
                         onComplete: () => {
                             video.pause();
@@ -243,7 +213,7 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
         <TransitionLink
             ref={cardRef}
             href={`/shop?category=${category.slug}`}
-            className={`category-card relative block h-full w-full overflow-hidden bg-background/5 select-none ${className}`}
+            className={`category-card relative block h-full w-full overflow-hidden bg-background/5 [contain:layout_paint] select-none ${className}`}
         >
             {/* Base Poster Image */}
             <Image
@@ -252,18 +222,18 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
                 alt={category.alt}
                 fill
                 sizes="(max-width: 768px) 50vw, 33vw"
-                className={`object-cover ${objectPosClass} will-change-[transform,opacity]`}
+                className={`object-cover ${objectPosClass}`}
             />
 
-            {/* Hover Video (full-bleed when ratios match; clean 9:16 inset if vertical video meets a wide card) */}
+            {/* Hover Video (lazy loaded on hover; full-bleed when ratios match, 9:16 inset on wide cards) */}
             {isDesktop && category.video && (
                 <div
                     ref={videoWrapRef}
                     aria-hidden="true"
                     className={
                         useInsetReel
-                            ? 'pointer-events-none absolute top-3 right-3 bottom-3 z-10 aspect-[9/16] overflow-hidden bg-black/60 opacity-0 shadow-2xl will-change-[transform,opacity]'
-                            : 'pointer-events-none absolute inset-0 opacity-0 will-change-[transform,opacity]'
+                            ? 'pointer-events-none absolute top-3 right-3 bottom-3 z-10 aspect-[9/16] overflow-hidden bg-black/60 opacity-0 shadow-2xl'
+                            : 'pointer-events-none absolute inset-0 opacity-0'
                     }
                 >
                     <video
@@ -272,7 +242,7 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
                         muted
                         loop
                         playsInline
-                        preload="metadata"
+                        preload="none"
                         onLoadedMetadata={handleVideoMetadata}
                         className={`h-full w-full object-cover ${objectPosClass}`}
                     />
@@ -286,9 +256,7 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
             <div className="relative z-20 flex h-full items-end justify-between gap-3 p-3 text-white sm:p-4 md:p-5">
                 <div
                     ref={titleWrapRef}
-                    className={`min-w-0 will-change-transform ${
-                        useInsetReel ? 'max-w-[58%]' : ''
-                    }`}
+                    className={`min-w-0 ${useInsetReel ? 'max-w-[58%]' : ''}`}
                 >
                     <div className="relative inline-block pb-1">
                         <h3 className="font-syne text-base font-semibold leading-none tracking-tight lowercase sm:text-lg md:text-2xl">
@@ -303,7 +271,7 @@ const CategoryCard = ({ category, className = '' }: CategoryCardProps) => {
 
                     <p
                         ref={subtitleRef}
-                        className="mt-1.5 hidden line-clamp-2 text-xs leading-snug text-white/75 opacity-0 will-change-[transform,opacity] md:block"
+                        className="mt-1.5 hidden line-clamp-2 text-xs leading-snug text-white/75 opacity-0 md:block"
                     >
                         {category.subtitle}
                     </p>

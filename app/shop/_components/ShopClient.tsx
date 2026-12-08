@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useLenis } from 'lenis/react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
@@ -9,16 +9,26 @@ import { Loader2, RefreshCw, X } from 'lucide-react';
 
 import { useProducts } from '@/hooks/useProducts';
 import { mapApiProductToCard } from '@/lib/product-card';
+import {
+    buildShopQueryString,
+    useShopFilterStore,
+    type ShopFilterSnapshot,
+} from '@/stores/useShopFilterStore';
 import type { ProductCategory, ProductFilters } from '@/types/product';
 import ShopFilters from './ShopFilters';
 import ShopPagination from './ShopPagination';
-import { SHOP_CATEGORIES, SortOption } from './shopData';
+import { SHOP_CATEGORIES, SORT_OPTIONS, SortOption } from './shopData';
 import ProductCard from '@/components/product/ProductCard';
 
 gsap.registerPlugin(useGSAP);
 
 const VALID_CATEGORIES = new Set(SHOP_CATEGORIES.map((c) => c.value));
+const VALID_SORTS = new Set<SortOption>(SORT_OPTIONS.map((s) => s.value));
 const PAGE_LIMIT = 12;
+
+const emptySubscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 const CATEGORY_TITLES: Record<ProductCategory | 'ALL', string> = {
     ALL: 'all pieces',
@@ -46,44 +56,174 @@ function mapSortToApi(sort: SortOption): Pick<ProductFilters, 'sortBy' | 'sortOr
     }
 }
 
-const ShopClient = () => {
-    const searchParams = useSearchParams();
-    const lenis = useLenis();
-
-    const initialCat = searchParams.get('category')?.toUpperCase() as
+function parseSearchParams(sp: ReturnType<typeof useSearchParams>): ShopFilterSnapshot {
+    const rawCat = sp.get('category')?.toUpperCase() as
         | ProductCategory
         | 'ALL'
         | undefined;
-    const initialSearch = searchParams.get('search') ?? '';
-    const initialPage = Math.max(1, Number(searchParams.get('page')) || 1);
+    const category: ProductCategory | 'ALL' =
+        rawCat && VALID_CATEGORIES.has(rawCat) ? rawCat : 'ALL';
 
-    const [activeCategory, setActiveCategory] = useState<ProductCategory | 'ALL'>(
-        initialCat && VALID_CATEGORIES.has(initialCat) ? initialCat : 'ALL'
+    const search = (sp.get('search') ?? '').trim();
+
+    const sizes = Array.from(
+        new Set(
+            sp
+                .getAll('size')
+                .flatMap((entry) => entry.split(','))
+                .map((s) => s.trim().toUpperCase())
+                .filter(Boolean)
+        )
     );
-    const [searchQuery, setSearchQuery] = useState(initialSearch);
-    const [debouncedSearch, setDebouncedSearch] = useState(initialSearch.trim());
-    const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
-    const [onlyNew, setOnlyNew] = useState(false);
-    const [onlySale, setOnlySale] = useState(false);
-    const [sortBy, setSortBy] = useState<SortOption>('featured');
-    const [page, setPage] = useState(initialPage);
+
+    const onlyNew = sp.get('new') === 'true';
+    const onlySale = sp.get('sale') === 'true';
+
+    const rawSort = sp.get('sort') as SortOption | null;
+    const sort: SortOption = rawSort && VALID_SORTS.has(rawSort) ? rawSort : 'featured';
+
+    const page = Math.max(1, Number(sp.get('page')) || 1);
+
+    return { category, search, sizes, onlyNew, onlySale, sort, page };
+}
+
+const ShopClient = () => {
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const lenis = useLenis();
+
+    const mounted = useSyncExternalStore(
+        emptySubscribe,
+        getClientSnapshot,
+        getServerSnapshot
+    );
+
+    const storedCategory = useShopFilterStore((s) => s.category);
+    const storedSearch = useShopFilterStore((s) => s.search);
+    const storedSizes = useShopFilterStore((s) => s.sizes);
+    const storedOnlyNew = useShopFilterStore((s) => s.onlyNew);
+    const storedOnlySale = useShopFilterStore((s) => s.onlySale);
+    const storedSort = useShopFilterStore((s) => s.sort);
+    const storedPage = useShopFilterStore((s) => s.page);
+    const hasSavedFilters = useShopFilterStore((s) => s.hasSavedFilters);
+    const setStoredFilters = useShopFilterStore((s) => s.setFilters);
+    const clearStoredFilters = useShopFilterStore((s) => s.clearFilters);
+
+    const urlQueryString = searchParams.toString();
+    const urlHasParams = urlQueryString.length > 0;
+
+    const urlSnapshot = useMemo(() => parseSearchParams(searchParams), [searchParams]);
+
+    // If URL has explicit params, use them; otherwise restore persisted session filters after mount
+    const activeFilters: ShopFilterSnapshot = useMemo(() => {
+        if (urlHasParams) return urlSnapshot;
+        if (mounted && hasSavedFilters) {
+            return {
+                category: storedCategory,
+                search: storedSearch,
+                sizes: storedSizes,
+                onlyNew: storedOnlyNew,
+                onlySale: storedOnlySale,
+                sort: storedSort,
+                page: storedPage,
+            };
+        }
+        return urlSnapshot;
+    }, [
+        urlHasParams,
+        urlSnapshot,
+        mounted,
+        hasSavedFilters,
+        storedCategory,
+        storedSearch,
+        storedSizes,
+        storedOnlyNew,
+        storedOnlySale,
+        storedSort,
+        storedPage,
+    ]);
+
+    const {
+        category: activeCategory,
+        search: debouncedSearch,
+        sizes: selectedSizes,
+        onlyNew,
+        onlySale,
+        sort: sortBy,
+        page,
+    } = activeFilters;
+
+    // Keep Zustand store synced when arriving via explicit URL query params (e.g. /shop?category=JACKET)
+    useEffect(() => {
+        if (!urlHasParams) return;
+        setStoredFilters(urlSnapshot);
+    }, [urlHasParams, urlSnapshot, setStoredFilters]);
+
+    // Keep browser URL synced synchronously so mouse Back always returns to exact filter state
+    useEffect(() => {
+        if (!mounted) return;
+        const targetQs = buildShopQueryString(activeFilters);
+        const currentQs = window.location.search.replace(/^\?/, '');
+        if (targetQs !== currentQs) {
+            const nextUrl = targetQs ? `${pathname}?${targetQs}` : pathname;
+            window.history.replaceState(null, '', nextUrl);
+        }
+    }, [mounted, activeFilters, pathname]);
+
+    const [searchQuery, setSearchQuery] = useState(debouncedSearch);
+    const [prevSyncedSearch, setPrevSyncedSearch] = useState(debouncedSearch);
+    if (debouncedSearch !== prevSyncedSearch) {
+        setPrevSyncedSearch(debouncedSearch);
+        setSearchQuery(debouncedSearch);
+    }
+
     const [isFilterOpen, setIsFilterOpen] = useState(false);
 
     const pageRef = useRef<HTMLElement>(null);
     const gridRef = useRef<HTMLDivElement>(null);
 
-    // Debounce search input without resetting initial page on mount
+    const applyFilterUpdate = useCallback(
+        (updates: Partial<ShopFilterSnapshot>) => {
+            const next: ShopFilterSnapshot = {
+                category: updates.category ?? activeCategory,
+                search: (updates.search ?? debouncedSearch).trim(),
+                sizes: updates.sizes ?? selectedSizes,
+                onlyNew: updates.onlyNew ?? onlyNew,
+                onlySale: updates.onlySale ?? onlySale,
+                sort: updates.sort ?? sortBy,
+                page: updates.page ?? page,
+            };
+
+            setStoredFilters(next);
+
+            const nextQs = buildShopQueryString(next);
+            const nextUrl = nextQs ? `${pathname}?${nextQs}` : pathname;
+            window.history.replaceState(null, '', nextUrl);
+        },
+        [
+            activeCategory,
+            debouncedSearch,
+            selectedSizes,
+            onlyNew,
+            onlySale,
+            sortBy,
+            page,
+            pathname,
+            setStoredFilters,
+        ]
+    );
+
+    // Debounce search input into persisted filter state + URL
     useEffect(() => {
         const next = searchQuery.trim();
         if (next === debouncedSearch) return;
 
         const timer = window.setTimeout(() => {
-            setDebouncedSearch(next);
-            setPage(1);
+            applyFilterUpdate({ search: next, page: 1 });
         }, 300);
 
         return () => window.clearTimeout(timer);
-    }, [searchQuery, debouncedSearch]);
+    }, [searchQuery, debouncedSearch, applyFilterUpdate]);
 
     const filterKey = useMemo(
         () =>
@@ -162,40 +302,30 @@ const ShopClient = () => {
     const handlePageChange = (nextPage: number) => {
         const clamped = Math.max(1, Math.min(totalPages, nextPage));
         if (clamped === page) return;
-        setPage(clamped);
+        applyFilterUpdate({ page: clamped });
         scrollToTop();
     };
 
-    const resetAndUpdate = (updater: () => void) => {
-        setPage(1);
-        updater();
-    };
-
     const handleCategoryChange = (cat: ProductCategory | 'ALL') => {
-        resetAndUpdate(() => setActiveCategory(cat));
+        applyFilterUpdate({ category: cat, page: 1 });
     };
 
     const handleToggleSize = (size: string) => {
-        resetAndUpdate(() =>
-            setSelectedSizes((prev) =>
-                prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]
-            )
-        );
+        const nextSizes = selectedSizes.includes(size)
+            ? selectedSizes.filter((s) => s !== size)
+            : [...selectedSizes, size];
+        applyFilterUpdate({ sizes: nextSizes, page: 1 });
     };
 
-    const handleToggleNew = () => resetAndUpdate(() => setOnlyNew((prev) => !prev));
-    const handleToggleSale = () => resetAndUpdate(() => setOnlySale((prev) => !prev));
-    const handleSortChange = (sort: SortOption) => resetAndUpdate(() => setSortBy(sort));
+    const handleToggleNew = () => applyFilterUpdate({ onlyNew: !onlyNew, page: 1 });
+    const handleToggleSale = () => applyFilterUpdate({ onlySale: !onlySale, page: 1 });
+    const handleSortChange = (sort: SortOption) =>
+        applyFilterUpdate({ sort, page: 1 });
 
     const handleClearAll = () => {
-        setActiveCategory('ALL');
         setSearchQuery('');
-        setDebouncedSearch('');
-        setSelectedSizes([]);
-        setOnlyNew(false);
-        setOnlySale(false);
-        setSortBy('featured');
-        setPage(1);
+        clearStoredFilters();
+        window.history.replaceState(null, '', pathname);
     };
 
     const activeFilterCount =
@@ -207,7 +337,7 @@ const ShopClient = () => {
     return (
         <section
             ref={pageRef}
-            className="min-h-dvh w-full bg-foreground px-4 pt-24 pb-24 text-background font-cabin lowercase md:px-14 md:pt-32 md:pb-32"
+            className="min-h-dvh w-full bg-foreground px-4 pt-28 pb-24 text-background font-cabin lowercase md:px-14 md:pt-36 md:pb-32"
         >
             {/* Minimal Editorial Header */}
             <header className="mb-6 flex items-baseline justify-between gap-4">
@@ -275,8 +405,7 @@ const ShopClient = () => {
                             type="button"
                             onClick={() => {
                                 setSearchQuery('');
-                                setDebouncedSearch('');
-                                setPage(1);
+                                applyFilterUpdate({ search: '', page: 1 });
                             }}
                             className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-3 py-1 text-background/80 transition-colors hover:border-background hover:text-background"
                         >
@@ -369,8 +498,9 @@ const ShopClient = () => {
                 <>
                     <div
                         ref={gridRef}
-                        className={`grid grid-cols-2 gap-x-2.5 gap-y-8 transition-opacity duration-200 sm:gap-x-3 sm:gap-y-12 lg:grid-cols-4 ${isPageSwitching || isFetching ? 'opacity-55' : 'opacity-100'
-                            }`}
+                        className={`grid grid-cols-2 gap-x-2.5 gap-y-8 transition-opacity duration-200 sm:gap-x-3 sm:gap-y-12 lg:grid-cols-4 ${
+                            isPageSwitching || isFetching ? 'opacity-55' : 'opacity-100'
+                        }`}
                     >
                         {products.map((product) => (
                             <ProductCard key={product.id} product={product} />

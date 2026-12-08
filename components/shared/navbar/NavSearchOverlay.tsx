@@ -9,17 +9,23 @@ import { TransitionLink } from '@/components/shared/TransitionLink';
 import { usePageTransition } from '@/providers/TransitionProvider';
 import { useProducts } from '@/hooks/useProducts';
 import { resolveColorHex } from '@/lib/product-card';
+import { useShopFilterStore } from '@/stores/useShopFilterStore';
 
 gsap.registerPlugin(useGSAP);
 
 const QUICK_CATEGORIES = [
-    { label: 'all pieces', href: '/shop' },
-    { label: 'jackets', href: '/shop?category=JACKET' },
-    { label: 't-shirts', href: '/shop?category=TSHIRT' },
-    { label: 'shirts', href: '/shop?category=SHIRT' },
-    { label: 'pants', href: '/shop?category=PANTS' },
-    { label: 'jerseys', href: '/shop?category=JERSEY' },
-    { label: 'shoes', href: '/shop?category=SHOES' },
+    { index: '01', label: 'all pieces', href: '/shop', clearOnNav: true },
+    { index: '02', label: 'jackets', href: '/shop?category=JACKET' },
+    { index: '03', label: 't-shirts', href: '/shop?category=TSHIRT' },
+    { index: '04', label: 'shirts', href: '/shop?category=SHIRT' },
+    { index: '05', label: 'pants', href: '/shop?category=PANTS' },
+    { index: '06', label: 'jerseys', href: '/shop?category=JERSEY' },
+    { index: '07', label: 'shoes', href: '/shop?category=SHOES' },
+];
+
+const QUICK_HIGHLIGHTS = [
+    { label: 'new arrivals', href: '/shop?new=true' },
+    { label: 'on sale', href: '/shop?sale=true' },
 ];
 
 interface NavSearchOverlayProps {
@@ -47,6 +53,7 @@ const NavSearchOverlay = ({ isOpen, onClose }: NavSearchOverlayProps) => {
     const resultsRef = useRef<HTMLDivElement>(null);
 
     const { navigateTo } = usePageTransition();
+    const clearShopFilters = useShopFilterStore((s) => s.clearFilters);
 
     const trimmedQuery = query.trim();
 
@@ -66,7 +73,7 @@ const NavSearchOverlay = ({ isOpen, onClose }: NavSearchOverlayProps) => {
     const { data, isLoading, isFetching, isError } = useProducts(
         activeDebouncedQuery
             ? { search: activeDebouncedQuery, limit: 6 }
-            : { limit: 6 }
+            : { isFeatured: true, limit: 4 }
     );
 
     const isSearching =
@@ -74,6 +81,7 @@ const NavSearchOverlay = ({ isOpen, onClose }: NavSearchOverlayProps) => {
         (trimmedQuery !== activeDebouncedQuery || isLoading || isFetching);
 
     const suggestions = activeDebouncedQuery ? (data?.data ?? []) : [];
+    const featuredPreview = !activeDebouncedQuery ? (data?.data ?? []).slice(0, 4) : [];
     const totalMatches = data?.meta?.total ?? suggestions.length;
 
     // Lock scroll & close on Escape while open
@@ -112,15 +120,15 @@ const NavSearchOverlay = ({ isOpen, onClose }: NavSearchOverlayProps) => {
                 tl.fromTo(
                     backdropRef.current,
                     { opacity: 0 },
-                    { opacity: 1, duration: 0.22, ease: 'power2.out' },
+                    { opacity: 1, duration: 0.24, ease: 'power2.out' },
                     0
                 ).fromTo(
                     panelRef.current,
                     { yPercent: -100, force3D: true },
                     {
                         yPercent: 0,
-                        duration: 0.36,
-                        ease: 'power3.out',
+                        duration: 0.42,
+                        ease: 'power4.out',
                         force3D: true,
                     },
                     0
@@ -134,7 +142,7 @@ const NavSearchOverlay = ({ isOpen, onClose }: NavSearchOverlayProps) => {
                     panelRef.current,
                     {
                         yPercent: -100,
-                        duration: 0.26,
+                        duration: 0.28,
                         ease: 'power3.in',
                         force3D: true,
                     },
@@ -185,6 +193,8 @@ const NavSearchOverlay = ({ isOpen, onClose }: NavSearchOverlayProps) => {
         setQuery('');
     };
 
+    const previewItems = activeDebouncedQuery ? suggestions : featuredPreview;
+
     return (
         <div
             ref={overlayRef}
@@ -197,23 +207,41 @@ const NavSearchOverlay = ({ isOpen, onClose }: NavSearchOverlayProps) => {
             <div
                 ref={backdropRef}
                 onClick={onClose}
-                className="fixed inset-0 bg-black/60 will-change-[opacity]"
+                className="fixed inset-0 bg-black/65 will-change-[opacity]"
             />
 
-            {/* Top Search Panel */}
+            {/* Full-Width Modern Editorial Search Panel */}
             <div
                 ref={panelRef}
                 className="relative z-10 w-full border-b border-background/15 bg-foreground text-background shadow-2xl will-change-transform"
             >
-                <div className="mx-auto max-w-6xl px-4 py-5 md:px-14 md:py-6">
-                    {/* Search Input Bar */}
+                <div className="w-full px-5 py-6 md:px-10 md:py-8 xl:px-16">
+                    {/* Top Eyebrow + Close Row */}
+                    <div className="mb-5 flex items-center justify-between gap-4 text-xs tracking-[0.14em] text-background/55">
+                        <span>( search archive )</span>
+
+                        <div className="flex items-center gap-3">
+                            <span className="hidden sm:inline">esc to close</span>
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                aria-label="Close search"
+                                className="inline-flex h-9 cursor-pointer items-center gap-1.5 border border-background/20 px-3 text-xs font-semibold tracking-[0.1em] text-background transition-colors hover:border-background hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                            >
+                                <span>close</span>
+                                <X className="h-3.5 w-3.5" />
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Large Editorial Search Input */}
                     <form
                         onSubmit={handleSubmit}
-                        className="flex items-center gap-3 border-b border-background/25 pb-3.5 focus-within:border-background"
+                        className="flex flex-wrap items-center gap-3 border-b-2 border-background/20 pb-4 transition-colors focus-within:border-secondary sm:flex-nowrap"
                     >
                         <Search
-                            className="h-5 w-5 shrink-0 text-background/60"
-                            strokeWidth={1.7}
+                            className="h-5 w-5 shrink-0 text-background/55 sm:h-6 sm:w-6"
+                            strokeWidth={1.6}
                         />
 
                         <input
@@ -223,11 +251,11 @@ const NavSearchOverlay = ({ isOpen, onClose }: NavSearchOverlayProps) => {
                             onChange={(e) => setQuery(e.target.value)}
                             placeholder="search jackets, tees, jerseys, pants..."
                             aria-label="Search products"
-                            className="w-full bg-transparent text-base font-medium text-background placeholder:text-background/40 focus:outline-none sm:text-lg"
+                            className="min-w-0 flex-1 bg-transparent font-syne text-xl font-semibold tracking-tight text-background placeholder:text-background/35 focus:outline-none sm:text-3xl"
                         />
 
                         {isSearching && (
-                            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-background/65" />
+                            <Loader2 className="h-5 w-5 shrink-0 animate-spin text-background/60" />
                         )}
 
                         {query && (
@@ -239,141 +267,185 @@ const NavSearchOverlay = ({ isOpen, onClose }: NavSearchOverlayProps) => {
                                     inputRef.current?.focus({ preventScroll: true });
                                 }}
                                 aria-label="Clear search query"
-                                className="cursor-pointer border border-background/20 px-2.5 py-1 text-xs text-background/70 transition-colors hover:border-background hover:text-background"
+                                className="h-9 cursor-pointer border border-background/20 px-3 text-xs font-medium text-background/75 transition-colors hover:border-background hover:text-background"
                             >
                                 clear
                             </button>
                         )}
 
                         <button
-                            type="button"
-                            onClick={onClose}
-                            aria-label="Close search"
-                            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center border border-background/20 text-background/75 transition-colors hover:border-background hover:bg-background hover:text-foreground"
+                            type="submit"
+                            disabled={!trimmedQuery}
+                            className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 bg-background px-5 text-xs font-semibold tracking-[0.1em] text-foreground transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:opacity-40"
                         >
-                            <X className="h-4 w-4" />
+                            <span>search</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
                         </button>
                     </form>
 
-                    {/* Live Suggestions / Quick Browse Area */}
+                    {/* 2-Column Editorial Results & Directory Area */}
                     <div
                         ref={resultsRef}
                         data-lenis-prevent
-                        className="mt-5 max-h-[65dvh] overflow-y-auto overscroll-contain"
+                        className="mt-6 grid max-h-[65dvh] grid-cols-1 gap-8 overflow-y-auto overscroll-contain lg:grid-cols-12"
                     >
-                        {!trimmedQuery ? (
-                            <div className="space-y-3 pb-2">
-                                <p className="text-xs font-semibold tracking-[0.14em] text-background/55">
-                                    popular categories
+                        {/* Left Column: Indexed Categories + Highlights */}
+                        <div className="space-y-6 lg:col-span-4 lg:border-r lg:border-background/15 lg:pr-8">
+                            <div>
+                                <p className="mb-3 text-xs font-semibold tracking-[0.14em] text-background/50">
+                                    categories
                                 </p>
-                                <div className="flex flex-wrap gap-2">
+                                <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-1">
                                     {QUICK_CATEGORIES.map((cat) => (
                                         <TransitionLink
                                             key={cat.href}
                                             href={cat.href}
-                                            onClick={onClose}
-                                            className="inline-flex items-center gap-1.5 border border-background/20 px-4 py-2 text-sm font-medium text-background/85 transition-colors hover:border-background hover:bg-background hover:text-foreground"
-                                        >
-                                            <span>{cat.label}</span>
-                                            <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
-                                        </TransitionLink>
-                                    ))}
-                                </div>
-                            </div>
-                        ) : isSearching && suggestions.length === 0 ? (
-                            <div className="flex items-center gap-2.5 py-8 text-sm text-background/65">
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                                <span>searching for &ldquo;{trimmedQuery}&rdquo;...</span>
-                            </div>
-                        ) : isError ? (
-                            <p className="py-6 text-sm text-background/65">
-                                couldn&apos;t search right now. press enter to view shop results.
-                            </p>
-                        ) : suggestions.length > 0 ? (
-                            <div className="space-y-4 pb-2">
-                                <div className="flex items-center justify-between text-xs text-background/60">
-                                    <span>
-                                        suggestions ({suggestions.length}
-                                        {totalMatches > suggestions.length
-                                            ? ` of ${totalMatches}`
-                                            : ''}
-                                        )
-                                    </span>
-
-                                    <TransitionLink
-                                        href={`/shop?search=${encodeURIComponent(trimmedQuery)}`}
-                                        onClick={onClose}
-                                        className="inline-flex items-center gap-1 font-semibold text-background underline underline-offset-4 hover:opacity-80"
-                                    >
-                                        <span>view all results</span>
-                                        <ArrowUpRight className="h-3.5 w-3.5" />
-                                    </TransitionLink>
-                                </div>
-
-                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                                    {suggestions.map((product) => (
-                                        <TransitionLink
-                                            key={product.id}
-                                            href={`/shop/${product.slug}`}
                                             onClick={() => {
+                                                if (cat.clearOnNav) clearShopFilters();
                                                 onClose();
-                                                setQuery('');
                                             }}
-                                            className="search-suggestion-card group flex items-center gap-3.5 border border-background/15 p-2.5 transition-colors hover:border-background hover:bg-background/[0.04]"
+                                            className="group flex min-h-10 items-center justify-between border border-background/12 px-3 py-2 text-sm text-background/80 transition-colors hover:border-background hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                                         >
-                                            <div className="relative h-18 w-14 shrink-0 overflow-hidden bg-background/10">
-                                                <Image
-                                                    src={
-                                                        product.images[0] ??
-                                                        '/images/placeholder.jpg'
-                                                    }
-                                                    alt={product.name}
-                                                    fill
-                                                    sizes="56px"
-                                                    className="object-cover transition-transform duration-300 group-hover:scale-105"
-                                                />
-                                            </div>
-
-                                            <div className="min-w-0 flex-1">
-                                                <p className="truncate font-syne text-sm font-bold text-background group-hover:underline">
-                                                    {product.name}
-                                                </p>
-                                                <p className="mt-0.5 text-xs text-background/60">
-                                                    {product.category.toLowerCase()} · $
-                                                    {Number(product.basePrice)}
-                                                </p>
-                                                {product.colors && product.colors.length > 0 && (
-                                                    <div className="mt-1.5 flex items-center gap-1">
-                                                        {product.colors.slice(0, 5).map((color) => (
-                                                            <span
-                                                                key={color}
-                                                                title={color}
-                                                                className="h-2.5 w-2.5 rounded-full border border-background/30"
-                                                                style={{
-                                                                    backgroundColor:
-                                                                        resolveColorHex(color),
-                                                                }}
-                                                            />
-                                                        ))}
-                                                    </div>
-                                                )}
-                                            </div>
-
-                                            <ArrowUpRight className="h-4 w-4 shrink-0 text-background/45 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-background" />
+                                            <span className="inline-flex items-center gap-2.5">
+                                                <span className="text-[11px] opacity-45 tabular-nums">
+                                                    {cat.index}
+                                                </span>
+                                                <span className="font-medium">{cat.label}</span>
+                                            </span>
+                                            <ArrowUpRight className="h-3.5 w-3.5 opacity-50 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
                                         </TransitionLink>
                                     ))}
                                 </div>
                             </div>
-                        ) : (
-                            <div className="py-8 text-center">
-                                <p className="font-syne text-base font-bold text-background">
-                                    no products found for &ldquo;{activeDebouncedQuery}&rdquo;.
+
+                            <div>
+                                <p className="mb-2.5 text-xs font-semibold tracking-[0.14em] text-background/50">
+                                    curated edits
                                 </p>
-                                <p className="mt-1 text-sm text-background/60">
-                                    try another keyword or browse all pieces in the shop.
-                                </p>
+                                <div className="flex flex-wrap gap-2">
+                                    {QUICK_HIGHLIGHTS.map((item) => (
+                                        <TransitionLink
+                                            key={item.href}
+                                            href={item.href}
+                                            onClick={onClose}
+                                            className="inline-flex min-h-9 items-center gap-1.5 border border-background/20 px-3.5 py-1.5 text-xs font-semibold tracking-[0.08em] text-background/85 transition-colors hover:border-secondary hover:bg-secondary hover:text-foreground"
+                                        >
+                                            <span>{item.label}</span>
+                                            <ArrowUpRight className="h-3 w-3" />
+                                        </TransitionLink>
+                                    ))}
+                                </div>
                             </div>
-                        )}
+                        </div>
+
+                        {/* Right Column: Featured Preview or Live Search Suggestions */}
+                        <div className="lg:col-span-8">
+                            {isSearching && previewItems.length === 0 ? (
+                                <div className="flex items-center gap-2.5 py-10 text-sm text-background/65">
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                    <span>searching for &ldquo;{trimmedQuery}&rdquo;...</span>
+                                </div>
+                            ) : activeDebouncedQuery && isError ? (
+                                <p className="py-8 text-sm text-background/65">
+                                    couldn&apos;t search right now. press enter to view shop results.
+                                </p>
+                            ) : activeDebouncedQuery && suggestions.length === 0 ? (
+                                <div className="border border-background/15 py-12 text-center">
+                                    <p className="font-syne text-lg font-bold text-background">
+                                        no products found for &ldquo;{activeDebouncedQuery}&rdquo;.
+                                    </p>
+                                    <p className="mt-1.5 text-sm text-background/60">
+                                        try another keyword or browse all pieces in the shop.
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="space-y-4">
+                                    <div className="flex items-center justify-between text-xs tracking-[0.1em] text-background/55">
+                                        <span>
+                                            {activeDebouncedQuery
+                                                ? `results (${suggestions.length}${
+                                                      totalMatches > suggestions.length
+                                                          ? ` of ${totalMatches}`
+                                                          : ''
+                                                  })`
+                                                : 'selected pieces'}
+                                        </span>
+
+                                        <TransitionLink
+                                            href={
+                                                activeDebouncedQuery
+                                                    ? `/shop?search=${encodeURIComponent(trimmedQuery)}`
+                                                    : '/shop'
+                                            }
+                                            onClick={() => {
+                                                if (!activeDebouncedQuery) clearShopFilters();
+                                                onClose();
+                                            }}
+                                            className="inline-flex items-center gap-1 font-semibold text-background underline underline-offset-4 hover:text-secondary"
+                                        >
+                                            <span>
+                                                {activeDebouncedQuery ? 'view all results' : 'view full shop'}
+                                            </span>
+                                            <ArrowUpRight className="h-3.5 w-3.5" />
+                                        </TransitionLink>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                        {previewItems.map((product) => (
+                                            <TransitionLink
+                                                key={product.id}
+                                                href={`/shop/${product.slug}`}
+                                                onClick={() => {
+                                                    onClose();
+                                                    setQuery('');
+                                                }}
+                                                className="search-suggestion-card group flex items-center gap-4 border border-background/15 p-3 transition-colors hover:border-background hover:bg-background/[0.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                                            >
+                                                <div className="relative h-20 w-16 shrink-0 overflow-hidden bg-background/10">
+                                                    <Image
+                                                        src={
+                                                            product.images[0] ??
+                                                            '/images/placeholder.jpg'
+                                                        }
+                                                        alt={product.name}
+                                                        fill
+                                                        sizes="64px"
+                                                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                                                    />
+                                                </div>
+
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="truncate font-syne text-sm font-bold text-background group-hover:underline">
+                                                        {product.name}
+                                                    </p>
+                                                    <p className="mt-0.5 text-xs text-background/60">
+                                                        {product.category.toLowerCase()} · $
+                                                        {Number(product.basePrice)}
+                                                    </p>
+                                                    {product.colors && product.colors.length > 0 && (
+                                                        <div className="mt-2 flex items-center gap-1.5">
+                                                            {product.colors.slice(0, 5).map((color) => (
+                                                                <span
+                                                                    key={color}
+                                                                    title={color}
+                                                                    className="h-2.5 w-2.5 rounded-full border border-background/30"
+                                                                    style={{
+                                                                        backgroundColor:
+                                                                            resolveColorHex(color),
+                                                                    }}
+                                                                />
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                </div>
+
+                                                <ArrowUpRight className="h-4 w-4 shrink-0 text-background/45 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-background" />
+                                            </TransitionLink>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>

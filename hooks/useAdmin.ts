@@ -1,15 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { adminService, type OrderStatus } from '@/services/admin.service';
+import type { ProductCategory } from '@/types/product';
 
 export const adminKeys = {
-    products: (page: number, search: string) => ['admin', 'products', page, search] as const,
+    products: (page: number, search: string, category: ProductCategory | 'ALL' = 'ALL') =>
+        ['admin', 'products', page, search, category] as const,
     orders: (status: OrderStatus | 'ALL') => ['admin', 'orders', status] as const,
 };
 
-export function useAdminProducts(page = 1, search = '') {
+export function useAdminProducts(
+    page = 1,
+    search = '',
+    category: ProductCategory | 'ALL' = 'ALL',
+    limit = 100
+) {
     return useQuery({
-        queryKey: adminKeys.products(page, search),
-        queryFn: () => adminService.getProducts(page, 20, search),
+        queryKey: adminKeys.products(page, search, category),
+        queryFn: () => adminService.getProducts(page, limit, search, category),
     });
 }
 

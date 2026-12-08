@@ -56,20 +56,19 @@ const CategoryDirectory = () => {
                 },
             });
 
-            gsap.set('.category-card', { autoAlpha: 0, y: 16 });
+            gsap.set('.category-card', { autoAlpha: 0 });
 
             ScrollTrigger.batch('.category-card', {
-                start: 'top 88%',
+                start: 'top 92%',
                 once: true,
                 onEnter: (batch) => {
                     gsap.to(batch, {
                         autoAlpha: 1,
-                        y: 0,
-                        duration: 0.7,
-                        stagger: 0.08,
+                        duration: 0.55,
+                        stagger: 0.06,
                         ease: 'power3.out',
                         overwrite: 'auto',
-                        clearProps: 'transform,opacity',
+                        clearProps: 'opacity',
                     });
                 },
             });

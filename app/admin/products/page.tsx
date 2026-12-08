@@ -1,20 +1,58 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
-import { AlertTriangle, Loader2, Pencil, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
+import Link from 'next/link';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
+import {
+    AlertTriangle,
+    ArrowUpRight,
+    Loader2,
+    Pencil,
+    Plus,
+    RefreshCw,
+    Search,
+    Trash2,
+    X,
+} from 'lucide-react';
+import BlockRevealText from '@/components/shared/BlockRevealText';
 import {
     useAdminProducts,
     useCreateProduct,
     useDeleteProduct,
     useUpdateProduct,
 } from '@/hooks/useAdmin';
-import type { ApiProduct } from '@/types/product';
+import { resolveColorHex } from '@/lib/product-card';
+import type { ApiProduct, ProductCategory } from '@/types/product';
 import AdminErrorModal, { formatAdminError } from '../_components/AdminErrorModal';
 import ProductFormDrawer from './_components/ProductFormDrawer';
 
+gsap.registerPlugin(useGSAP);
+
+const CATEGORY_META: { value: ProductCategory; label: string }[] = [
+    { value: 'JACKET', label: 'jackets' },
+    { value: 'TSHIRT', label: 't-shirts' },
+    { value: 'SHIRT', label: 'shirts' },
+    { value: 'PANTS', label: 'pants' },
+    { value: 'DRESS', label: 'dresses' },
+    { value: 'JERSEY', label: 'jerseys' },
+    { value: 'SHOES', label: 'shoes' },
+];
+
+const CATEGORY_LABEL_MAP: Record<ProductCategory, string> = {
+    JACKET: 'jackets',
+    TSHIRT: 't-shirts',
+    SHIRT: 'shirts',
+    PANTS: 'pants',
+    DRESS: 'dresses',
+    JERSEY: 'jerseys',
+    SHOES: 'shoes',
+};
+
 export default function AdminProductsPage() {
     const [page, setPage] = useState(1);
+    const [selectedCategory, setSelectedCategory] = useState<ProductCategory | 'ALL'>('ALL');
     const [searchInput, setSearchInput] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
 
@@ -22,33 +60,65 @@ export default function AdminProductsPage() {
     const [editingProduct, setEditingProduct] = useState<ApiProduct | null>(null);
     const [deletingProduct, setDeletingProduct] = useState<ApiProduct | null>(null);
 
-    const { data, isLoading, isFetching, isError, error: fetchError, refetch } = useAdminProducts(
-        page,
-        debouncedSearch
-    );
+    const containerRef = useRef<HTMLDivElement>(null);
+
+    const { data, isLoading, isFetching, isError, error: fetchError, refetch } =
+        useAdminProducts(page, debouncedSearch, selectedCategory);
     const createMutation = useCreateProduct();
     const updateMutation = useUpdateProduct();
     const deleteMutation = useDeleteProduct();
 
     const [dismissedFetchError, setDismissedFetchError] = useState<string | null>(null);
 
-    const products = data?.data ?? [];
+    const products = useMemo(() => data?.data ?? [], [data?.data]);
     const meta = data?.meta;
+
+    const categoryCounts = useMemo(() => {
+        const counts = new Map<ProductCategory, number>();
+        products.forEach((p) => {
+            counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
+        });
+        return counts;
+    }, [products]);
+
+    const groupedCategories = useMemo(() => {
+        const byCat = new Map<ProductCategory, ApiProduct[]>();
+        products.forEach((p) => {
+            const list = byCat.get(p.category);
+            if (list) {
+                list.push(p);
+            } else {
+                byCat.set(p.category, [p]);
+            }
+        });
+
+        return CATEGORY_META.map((cat, idx) => ({
+            index: String(idx + 1).padStart(2, '0'),
+            value: cat.value,
+            label: cat.label,
+            items: byCat.get(cat.value) ?? [],
+        })).filter((group) => group.items.length > 0);
+    }, [products]);
 
     const formError = formatAdminError(
         editingProduct ? updateMutation.error : createMutation.error
     );
     const deleteError = formatAdminError(deleteMutation.error);
     const rawFetchError = isError ? formatAdminError(fetchError) : null;
-    const modalError = deleteError || (rawFetchError && rawFetchError !== dismissedFetchError ? rawFetchError : null);
+    const modalError =
+        deleteError ||
+        (rawFetchError && rawFetchError !== dismissedFetchError ? rawFetchError : null);
 
     useEffect(() => {
+        const trimmed = searchInput.trim();
+        if (trimmed === debouncedSearch) return;
+
         const timer = window.setTimeout(() => {
-            setDebouncedSearch(searchInput.trim());
+            setDebouncedSearch(trimmed);
             setPage(1);
         }, 300);
         return () => window.clearTimeout(timer);
-    }, [searchInput]);
+    }, [searchInput, debouncedSearch]);
 
     // Lock background scroll when delete modal is open + close on Escape
     useEffect(() => {
@@ -70,6 +140,37 @@ export default function AdminProductsPage() {
             window.removeEventListener('keydown', onKeyDown);
         };
     }, [deletingProduct, deleteMutation]);
+
+    // Subtle editorial reveal whenever grouped sections settle
+    useGSAP(
+        () => {
+            if (isLoading || groupedCategories.length === 0) return;
+
+            gsap.fromTo(
+                '.admin-cat-section',
+                { y: 12, autoAlpha: 0 },
+                {
+                    y: 0,
+                    autoAlpha: 1,
+                    duration: 0.42,
+                    stagger: 0.05,
+                    ease: 'power3.out',
+                    clearProps: 'transform,opacity',
+                    overwrite: 'auto',
+                }
+            );
+        },
+        {
+            scope: containerRef,
+            dependencies: [isLoading, selectedCategory, debouncedSearch, page, groupedCategories.length],
+        }
+    );
+
+    const handleCategorySelect = (cat: ProductCategory | 'ALL') => {
+        if (cat === selectedCategory) return;
+        setSelectedCategory(cat);
+        setPage(1);
+    };
 
     const handleOpenCreate = () => {
         createMutation.reset();
@@ -130,37 +231,55 @@ export default function AdminProductsPage() {
     };
 
     return (
-        <div>
-            {/* Header */}
-            <header className="mb-8 flex flex-col justify-between gap-4 border-b border-background/15 pb-6 lg:flex-row lg:items-end">
+        <div ref={containerRef}>
+            {/* Editorial Header */}
+            <header className="mb-6 flex flex-col justify-between gap-4 border-b border-background/15 pb-6 lg:flex-row lg:items-end">
                 <div>
-                    <p className="text-xs tracking-[0.16em] text-background/55">
-                        ( catalog )
-                    </p>
-                    <h2 className="mt-1 flex items-center gap-3 font-syne text-2xl font-bold tracking-tight sm:text-3xl">
-                        <span>products ({meta?.total ?? products.length})</span>
+                    <BlockRevealText
+                        as="p"
+                        text="( studio / catalog )"
+                        useScrollTrigger={false}
+                        className="text-xs font-medium tracking-[0.16em] text-background/60"
+                        blockColor="bg-secondary"
+                    />
+                    <h2 className="mt-1.5 flex items-baseline gap-2.5 font-syne text-3xl font-bold tracking-tight sm:text-4xl">
+                        <span>products</span>
+                        <span className="font-cabin text-sm font-medium text-background/50 tabular-nums sm:text-base">
+                            ({String(meta?.total ?? products.length).padStart(2, '0')})
+                        </span>
                         {isFetching && !isLoading && (
-                            <Loader2 className="h-5 w-5 animate-spin text-background/55" />
+                            <Loader2 className="ml-1 h-4 w-4 animate-spin text-background/55" />
                         )}
                     </h2>
                 </div>
 
                 <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
-                    <div className="relative w-full sm:w-60">
+                    <div className="relative w-full sm:w-64">
                         <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-background/45" />
                         <input
                             type="text"
                             value={searchInput}
                             onChange={(e) => setSearchInput(e.target.value)}
                             placeholder="search pieces..."
-                            className="w-full border border-background/20 bg-transparent py-2.5 pr-3 pl-9 text-sm text-background placeholder:text-background/40 focus:border-background focus:outline-none"
+                            aria-label="Search catalog"
+                            className="h-10 w-full border border-background/20 bg-transparent pr-8 pl-9 text-sm text-background placeholder:text-background/40 focus:border-background focus:outline-none"
                         />
+                        {searchInput && (
+                            <button
+                                type="button"
+                                onClick={() => setSearchInput('')}
+                                aria-label="Clear search"
+                                className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer text-background/45 hover:text-background"
+                            >
+                                <X className="h-3.5 w-3.5" />
+                            </button>
+                        )}
                     </div>
 
                     <button
                         type="button"
                         onClick={handleOpenCreate}
-                        className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 bg-background px-4 py-2.5 text-sm font-semibold tracking-[0.08em] text-foreground transition-opacity hover:opacity-90 sm:w-auto"
+                        className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 bg-background px-5 text-xs font-semibold tracking-[0.1em] text-foreground transition-colors hover:bg-secondary active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:w-auto"
                     >
                         <Plus className="h-4 w-4" />
                         <span>new piece</span>
@@ -168,239 +287,269 @@ export default function AdminProductsPage() {
                 </div>
             </header>
 
-            {/* Table */}
+            {/* Category Filter Strip */}
+            <div className="mb-8 flex flex-wrap items-center gap-1.5">
+                <button
+                    type="button"
+                    onClick={() => handleCategorySelect('ALL')}
+                    className={`inline-flex min-h-8 cursor-pointer items-center gap-1.5 border px-3 py-1 text-xs font-medium tracking-[0.06em] transition-colors active:scale-95 ${
+                        selectedCategory === 'ALL'
+                            ? 'border-background bg-background text-foreground'
+                            : 'border-background/20 text-background/70 hover:border-background/60 hover:text-background'
+                    }`}
+                >
+                    <span>all categories</span>
+                    {selectedCategory === 'ALL' && !isLoading && (
+                        <span className="tabular-nums opacity-70">
+                            ({String(meta?.total ?? products.length).padStart(2, '0')})
+                        </span>
+                    )}
+                </button>
+
+                {CATEGORY_META.map((cat) => {
+                    const active = selectedCategory === cat.value;
+                    const count = categoryCounts.get(cat.value) ?? 0;
+
+                    return (
+                        <button
+                            key={cat.value}
+                            type="button"
+                            onClick={() => handleCategorySelect(cat.value)}
+                            className={`inline-flex min-h-8 cursor-pointer items-center gap-1.5 border px-3 py-1 text-xs font-medium tracking-[0.06em] transition-colors active:scale-95 ${
+                                active
+                                    ? 'border-background bg-background text-foreground'
+                                    : 'border-background/20 text-background/70 hover:border-background/60 hover:text-background'
+                            }`}
+                        >
+                            <span>{cat.label}</span>
+                            {selectedCategory === 'ALL' && !isLoading && count > 0 && (
+                                <span className="tabular-nums opacity-55">
+                                    ({String(count).padStart(2, '0')})
+                                </span>
+                            )}
+                        </button>
+                    );
+                })}
+            </div>
+
+            {/* Catalog Content */}
             {isLoading ? (
-                <div className="space-y-3">
+                <div className="space-y-8">
                     <div className="flex items-center gap-2 text-sm text-background/60">
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>loading products...</span>
+                        <span>loading catalog...</span>
                     </div>
-                    {Array.from({ length: 6 }).map((_, i) => (
-                        <div key={i} className="h-16 w-full animate-pulse bg-background/10" />
-                    ))}
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                        {Array.from({ length: 8 }).map((_, i) => (
+                            <div key={i} className="h-32 w-full animate-pulse bg-background/10" />
+                        ))}
+                    </div>
                 </div>
             ) : isError ? (
                 <div className="flex flex-col items-center justify-center border border-background/15 py-16 text-center">
-                    <p className="text-base font-medium text-background/80">
+                    <p className="font-syne text-lg font-bold text-background/85">
                         couldn&apos;t load products.
                     </p>
                     <button
                         type="button"
                         onClick={() => refetch()}
-                        className="mt-4 inline-flex cursor-pointer items-center gap-2 bg-background px-4 py-2 text-sm font-semibold text-foreground"
+                        className="mt-4 inline-flex cursor-pointer items-center gap-2 bg-background px-5 py-2.5 text-xs font-semibold tracking-[0.08em] text-foreground hover:bg-secondary"
                     >
                         <RefreshCw className="h-4 w-4" />
                         <span>try again</span>
                     </button>
                 </div>
-            ) : products.length === 0 ? (
-                <div className="border border-background/15 py-16 text-center text-sm text-background/60">
-                    {debouncedSearch
-                        ? `no pieces found matching "${debouncedSearch}".`
-                        : 'no products yet. click "new piece" to add your first product.'}
+            ) : groupedCategories.length === 0 ? (
+                <div className="border border-background/15 py-16 text-center">
+                    <p className="font-syne text-lg font-bold text-background/85">
+                        {debouncedSearch
+                            ? `no pieces matching "${debouncedSearch}".`
+                            : selectedCategory !== 'ALL'
+                              ? `no ${CATEGORY_LABEL_MAP[selectedCategory]} in the catalog yet.`
+                              : 'no products yet.'}
+                    </p>
+                    <p className="mt-1.5 text-sm text-background/55">
+                        {debouncedSearch || selectedCategory !== 'ALL'
+                            ? 'try clearing your search or switching category.'
+                            : 'click "new piece" to add your first garment.'}
+                    </p>
                 </div>
             ) : (
                 <>
-                    {/* Mobile Card List */}
-                    <div className="space-y-3 md:hidden">
-                        {products.map((product) => (
-                            <div
-                                key={product.id}
-                                className="border border-background/15 bg-background/[0.02] p-4"
-                            >
-                                <div className="flex items-start gap-3">
-                                    <div className="relative h-16 w-12 shrink-0 overflow-hidden bg-background/10">
-                                        {product.images[0] && (
-                                            <Image
-                                                src={product.images[0]}
-                                                alt={product.name}
-                                                fill
-                                                sizes="48px"
-                                                className="object-cover"
-                                            />
-                                        )}
-                                    </div>
-                                    <div className="min-w-0 flex-1">
-                                        <p className="truncate text-base font-semibold">
-                                            {product.name}
-                                        </p>
-                                        <p className="truncate text-xs text-background/55">
-                                            /{product.slug}
-                                        </p>
-                                        <div className="mt-1.5 flex items-center gap-3 text-sm">
-                                            <span className="text-background/70">
-                                                {product.category.toLowerCase()}
-                                            </span>
-                                            <span className="font-semibold tabular-nums">
-                                                ${Number(product.basePrice).toFixed(2)}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
+                    {/* Category-Wise Compact Editorial Sections */}
+                    <div className="space-y-10">
+                        {groupedCategories.map((group) => (
+                            <section key={group.value} className="admin-cat-section">
+                                {/* Category Divider Header */}
+                                <div className="mb-4 flex items-center gap-3">
+                                    <span className="text-[11px] font-medium tracking-[0.16em] text-background/45 tabular-nums">
+                                        {group.index}
+                                    </span>
+                                    <h3 className="font-syne text-lg font-bold tracking-tight sm:text-xl">
+                                        {group.label}
+                                    </h3>
+                                    <span className="text-xs font-medium text-background/50 tabular-nums">
+                                        ({String(group.items.length).padStart(2, '0')})
+                                    </span>
 
-                                {(product.isActive === false ||
-                                    product.isFeatured ||
-                                    product.isNewArrival ||
-                                    product.isHotSale) && (
-                                        <div className="mt-3 flex flex-wrap gap-1.5">
-                                            {product.isActive === false && (
-                                                <span className="border border-background/30 bg-background/10 px-2 py-0.5 text-xs text-background/75">
-                                                    archived
-                                                </span>
-                                            )}
-                                            {product.isFeatured && (
-                                                <span className="border border-background/25 px-2 py-0.5 text-xs">
-                                                    featured
-                                                </span>
-                                            )}
-                                            {product.isNewArrival && (
-                                                <span className="border border-background/25 px-2 py-0.5 text-xs">
-                                                    new
-                                                </span>
-                                            )}
-                                            {product.isHotSale && (
-                                                <span className="border border-red-700/40 px-2 py-0.5 text-xs text-red-700">
-                                                    sale
-                                                </span>
-                                            )}
-                                        </div>
-                                    )}
+                                    <span
+                                        aria-hidden="true"
+                                        className="h-[1px] flex-1 bg-background/15"
+                                    />
 
-                                <div className="mt-3.5 flex items-center gap-2 border-t border-background/10 pt-3">
                                     <button
                                         type="button"
-                                        onClick={() => handleOpenEdit(product)}
-                                        className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 border border-background/20 py-2 text-xs font-medium text-background/80 hover:border-background hover:text-background"
+                                        onClick={() =>
+                                            handleCategorySelect(
+                                                selectedCategory === group.value ? 'ALL' : group.value
+                                            )
+                                        }
+                                        className="cursor-pointer text-[11px] font-semibold tracking-[0.1em] text-background/60 transition-colors hover:text-background"
                                     >
-                                        <Pencil className="h-3.5 w-3.5" />
-                                        <span>edit</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleOpenDelete(product)}
-                                        className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 border border-background/20 py-2 text-xs font-medium text-background/80 hover:border-red-700 hover:text-red-700"
-                                    >
-                                        <Trash2 className="h-3.5 w-3.5" />
-                                        <span>delete</span>
+                                        {selectedCategory === group.value ? 'show all' : 'focus'}
                                     </button>
                                 </div>
-                            </div>
+
+                                {/* Compact Editorial Cards Grid */}
+                                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                                    {group.items.map((product) => (
+                                        <article
+                                            key={product.id}
+                                            className="group flex gap-3 border border-background/15 bg-background/[0.02] p-2.5 transition-colors hover:border-background/45"
+                                        >
+                                            {/* Compact 3:4 Portrait Thumbnail */}
+                                            <div className="relative aspect-[3/4] w-[72px] shrink-0 overflow-hidden bg-background/10">
+                                                {product.images[0] && (
+                                                    <Image
+                                                        src={product.images[0]}
+                                                        alt={product.name}
+                                                        fill
+                                                        sizes="72px"
+                                                        className="object-cover object-[50%_20%]"
+                                                    />
+                                                )}
+                                            </div>
+
+                                            {/* Meta + Compact Controls */}
+                                            <div className="flex min-w-0 flex-1 flex-col justify-between">
+                                                <div>
+                                                    <div className="flex items-start justify-between gap-2">
+                                                        <h4
+                                                            title={product.name}
+                                                            className="truncate font-syne text-sm font-bold leading-snug text-background"
+                                                        >
+                                                            {product.name}
+                                                        </h4>
+                                                        <span className="shrink-0 text-xs font-semibold tabular-nums text-background">
+                                                            ${Number(product.basePrice).toFixed(2)}
+                                                        </span>
+                                                    </div>
+
+                                                    <p className="mt-0.5 truncate text-[11px] text-background/45">
+                                                        /{product.slug}
+                                                    </p>
+
+                                                    {/* Colors + Status Badges */}
+                                                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                                                        {product.colors && product.colors.length > 0 && (
+                                                            <div className="mr-1 flex items-center gap-1">
+                                                                {product.colors.slice(0, 4).map((color) => (
+                                                                    <span
+                                                                        key={color}
+                                                                        title={color}
+                                                                        className="h-2.5 w-2.5 rounded-full border border-background/25"
+                                                                        style={{
+                                                                            backgroundColor:
+                                                                                resolveColorHex(color),
+                                                                        }}
+                                                                    />
+                                                                ))}
+                                                            </div>
+                                                        )}
+
+                                                        {product.isActive === false && (
+                                                            <span className="border border-background/25 bg-background/10 px-1.5 py-0.5 text-[10px] leading-none text-background/70">
+                                                                archived
+                                                            </span>
+                                                        )}
+                                                        {product.isFeatured && (
+                                                            <span className="border border-secondary/40 bg-secondary/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-secondary">
+                                                                featured
+                                                            </span>
+                                                        )}
+                                                        {product.isNewArrival && (
+                                                            <span className="border border-background/20 px-1.5 py-0.5 text-[10px] leading-none text-background/75">
+                                                                new
+                                                            </span>
+                                                        )}
+                                                        {product.isHotSale && (
+                                                            <span className="border border-red-700/35 px-1.5 py-0.5 text-[10px] leading-none text-red-700">
+                                                                sale
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                {/* Bottom Action Row */}
+                                                <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-background/10 pt-2">
+                                                    <Link
+                                                        href={`/shop/${product.slug}`}
+                                                        target="_blank"
+                                                        className="inline-flex items-center gap-1 text-[11px] font-medium text-background/55 transition-colors hover:text-background"
+                                                    >
+                                                        <span>view</span>
+                                                        <ArrowUpRight className="h-3 w-3" />
+                                                    </Link>
+
+                                                    <div className="flex items-center gap-1.5">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleOpenEdit(product)}
+                                                            aria-label={`Edit ${product.name}`}
+                                                            className="inline-flex h-7 cursor-pointer items-center gap-1 border border-background/20 px-2 text-[11px] font-medium text-background/80 transition-colors hover:border-background hover:bg-background hover:text-foreground active:scale-95"
+                                                        >
+                                                            <Pencil className="h-3 w-3" />
+                                                            <span>edit</span>
+                                                        </button>
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleOpenDelete(product)}
+                                                            aria-label={`Delete ${product.name}`}
+                                                            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center border border-background/20 text-background/65 transition-colors hover:border-red-700 hover:text-red-700 active:scale-95"
+                                                        >
+                                                            <Trash2 className="h-3 w-3" />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </article>
+                                    ))}
+                                </div>
+                            </section>
                         ))}
                     </div>
 
-                    {/* Desktop Table */}
-                    <div className="hidden overflow-x-auto border border-background/15 md:block">
-                        <table className="w-full text-left text-sm">
-                            <thead className="border-b border-background/15 bg-background/5 text-xs tracking-[0.1em] text-background/65">
-                                <tr>
-                                    <th className="px-4 py-3.5">piece</th>
-                                    <th className="px-4 py-3.5">category</th>
-                                    <th className="px-4 py-3.5">base price</th>
-                                    <th className="px-4 py-3.5">status</th>
-                                    <th className="px-4 py-3.5 text-right">actions</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-background/10">
-                                {products.map((product) => (
-                                    <tr key={product.id} className="hover:bg-background/[0.02]">
-                                        <td className="px-4 py-3.5">
-                                            <div className="flex items-center gap-3">
-                                                <div className="relative h-14 w-10 shrink-0 overflow-hidden bg-background/10">
-                                                    {product.images[0] && (
-                                                        <Image
-                                                            src={product.images[0]}
-                                                            alt={product.name}
-                                                            fill
-                                                            sizes="40px"
-                                                            className="object-cover"
-                                                        />
-                                                    )}
-                                                </div>
-                                                <div className="min-w-0">
-                                                    <p className="truncate font-semibold">
-                                                        {product.name}
-                                                    </p>
-                                                    <p className="truncate text-xs text-background/50">
-                                                        /{product.slug}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-4 py-3.5 text-background/75">
-                                            {product.category.toLowerCase()}
-                                        </td>
-                                        <td className="px-4 py-3.5 font-semibold tabular-nums">
-                                            ${Number(product.basePrice).toFixed(2)}
-                                        </td>
-                                        <td className="px-4 py-3.5">
-                                            <div className="flex flex-wrap gap-1.5">
-                                                {product.isActive === false && (
-                                                    <span className="border border-background/30 bg-background/10 px-2 py-0.5 text-xs text-background/75">
-                                                        archived
-                                                    </span>
-                                                )}
-                                                {product.isFeatured && (
-                                                    <span className="border border-background/25 px-2 py-0.5 text-xs">
-                                                        featured
-                                                    </span>
-                                                )}
-                                                {product.isNewArrival && (
-                                                    <span className="border border-background/25 px-2 py-0.5 text-xs">
-                                                        new
-                                                    </span>
-                                                )}
-                                                {product.isHotSale && (
-                                                    <span className="border border-red-700/40 px-2 py-0.5 text-xs text-red-700">
-                                                        sale
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            <div className="flex items-center justify-end gap-2">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleOpenEdit(product)}
-                                                    aria-label={`Edit ${product.name}`}
-                                                    className="cursor-pointer border border-background/20 p-2 text-background/70 transition-colors hover:border-background hover:text-background"
-                                                >
-                                                    <Pencil className="h-3.5 w-3.5" />
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleOpenDelete(product)}
-                                                    aria-label={`Delete ${product.name}`}
-                                                    className="cursor-pointer border border-background/20 p-2 text-background/70 transition-colors hover:border-red-700 hover:text-red-700"
-                                                >
-                                                    <Trash2 className="h-3.5 w-3.5" />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    {/* Pagination */}
+                    {/* Pagination (shown if backend returns >100 matching pieces) */}
                     {meta && meta.totalPages > 1 && (
-                        <div className="mt-6 flex items-center justify-between text-sm">
+                        <div className="mt-10 flex items-center justify-between border-t border-background/15 pt-6 text-sm">
                             <button
                                 type="button"
                                 disabled={!meta.hasPrevPage}
                                 onClick={() => setPage((p) => p - 1)}
-                                className="cursor-pointer border border-background/25 px-4 py-2 hover:border-background disabled:cursor-not-allowed disabled:opacity-30"
+                                className="cursor-pointer border border-background/25 px-4 py-2 text-xs font-semibold tracking-[0.08em] hover:border-background disabled:cursor-not-allowed disabled:opacity-30"
                             >
                                 previous
                             </button>
-                            <span className="tabular-nums text-background/60">
-                                page {meta.currentPage} / {meta.totalPages}
+                            <span className="text-xs tracking-[0.1em] text-background/60 tabular-nums">
+                                page {String(meta.currentPage).padStart(2, '0')} /{' '}
+                                {String(meta.totalPages).padStart(2, '0')}
                             </span>
                             <button
                                 type="button"
                                 disabled={!meta.hasNextPage}
                                 onClick={() => setPage((p) => p + 1)}
-                                className="cursor-pointer border border-background/25 px-4 py-2 hover:border-background disabled:cursor-not-allowed disabled:opacity-30"
+                                className="cursor-pointer border border-background/25 px-4 py-2 text-xs font-semibold tracking-[0.08em] hover:border-background disabled:cursor-not-allowed disabled:opacity-30"
                             >
                                 next
                             </button>

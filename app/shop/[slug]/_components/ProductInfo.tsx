@@ -8,6 +8,7 @@ import { ArrowLeft, Check, Heart, Minus, Plus, ShoppingBag, Star } from 'lucide-
 import { TransitionLink } from '@/components/shared/TransitionLink';
 import BlockRevealText from '@/components/shared/BlockRevealText';
 import { useCartStore } from '@/stores/useCartStore';
+import { useShopFilterStore } from '@/stores/useShopFilterStore';
 import { useWishlist } from '@/hooks/useWishlist';
 import { resolveColorHex } from '@/lib/product-card';
 import { getVariantPricing, type ApiProductDetail } from '@/types/product';
@@ -104,10 +105,12 @@ interface ProductInfoProps {
 
 /** Left Column: Back link pinned top-left, details vertically centered */
 export const ProductDetailsLeft = ({ product }: ProductInfoProps) => {
+    const shopHref = useShopFilterStore((s) => s.getShopHref());
+
     return (
         <div className="flex flex-1 flex-col font-cabin lowercase">
             <TransitionLink
-                href="/shop"
+                href={shopHref}
                 className="pdp-intro mb-6 inline-flex self-start items-center gap-1.5 text-sm font-medium tracking-[0.1em] text-background/65 transition-colors hover:text-background lg:mb-0"
             >
                 <ArrowLeft className="h-4 w-4" />

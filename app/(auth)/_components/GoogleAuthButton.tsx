@@ -5,8 +5,6 @@ import React, { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
 export const GoogleAuthButton = () => {
     const wrapperRef = useRef<HTMLDivElement>(null);
     const { contextSafe } = useGSAP({ scope: wrapperRef });
@@ -20,7 +18,7 @@ export const GoogleAuthButton = () => {
     });
 
     const handleGoogleRedirect = () => {
-        window.location.href = `${API_URL}/auth/google`;
+        window.location.href = '/auth/google';
     };
 
     return (

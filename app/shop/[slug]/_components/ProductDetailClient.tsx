@@ -8,6 +8,7 @@ import { TransitionLink } from '@/components/shared/TransitionLink';
 import BlockRevealText from '@/components/shared/BlockRevealText';
 import { useProductBySlug, useProducts } from '@/hooks/useProducts';
 import { mapApiProductToCard } from '@/lib/product-card';
+import { useShopFilterStore } from '@/stores/useShopFilterStore';
 import type { ApiProductDetail } from '@/types/product';
 
 import ProductGallery from './ProductGallery';
@@ -25,6 +26,7 @@ interface ProductDetailClientProps {
 const ProductDetailClient = ({ slug, initialProduct }: ProductDetailClientProps) => {
     const pageRef = useRef<HTMLElement>(null);
     const relatedGridRef = useRef<HTMLDivElement>(null);
+    const shopHref = useShopFilterStore((s) => s.getShopHref());
 
     const { data, isLoading, isError, refetch } = useProductBySlug(
         slug,
@@ -122,7 +124,7 @@ const ProductDetailClient = ({ slug, initialProduct }: ProductDetailClientProps)
                         try again
                     </button>
                     <TransitionLink
-                        href="/shop"
+                        href={shopHref}
                         className="border border-background/25 px-6 py-3 text-sm font-medium tracking-[0.1em] text-background hover:border-background"
                     >
                         back to shop

@@ -1,6 +1,13 @@
 import { useAuthStore } from '@/stores/useAuthStore';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://ani-wear-back-end.vercel.app';
+const SERVER_API_URL = (
+    process.env.API_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    'https://ani-wear-back-end.vercel.app'
+).replace(/\/$/, '');
+
+// Use same-origin relative URLs in the browser so Next.js rewrites keep cookies first-party
+const getBaseUrl = () => (typeof window === 'undefined' ? SERVER_API_URL : '');
 
 export class ApiError extends Error {
     status: number;
@@ -28,7 +35,7 @@ async function refreshAccessToken(): Promise<string | null> {
     if (!refreshPromise) {
         refreshPromise = (async () => {
             try {
-                const res = await fetch(`${API_URL}/auth/refresh`, {
+                const res = await fetch(`${getBaseUrl()}/auth/refresh`, {
                     method: 'POST',
                     credentials: 'include', // Sends HTTP-only refreshToken cookie
                 });
@@ -68,7 +75,7 @@ export async function apiFetch<T>(
     const isFormData = body instanceof FormData;
 
     const makeRequest = (token: string | null) =>
-        fetch(`${API_URL}${endpoint}`, {
+        fetch(`${getBaseUrl()}${endpoint}`, {
             ...rest,
             body,
             credentials: 'include',

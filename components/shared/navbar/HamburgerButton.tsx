@@ -15,15 +15,15 @@ const HamburgerButton = ({
             onClick={onToggle}
             aria-label={isOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isOpen}
-            className="relative flex h-7 w-7 cursor-pointer items-center justify-end"
+            className="relative flex h-10 w-10 cursor-pointer items-center justify-center border border-foreground/25 transition-colors hover:border-foreground/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
         >
             <span
                 ref={lineTopRef}
-                className="absolute block h-[.5px] w-4 -translate-y-[3px] bg-foreground"
+                className="absolute block h-[1.5px] w-5 bg-foreground will-change-transform"
             />
             <span
                 ref={lineBottomRef}
-                className="absolute block h-[.5px] w-6 translate-y-[3px] bg-foreground"
+                className="absolute block h-[1.5px] w-5 bg-foreground will-change-transform"
             />
         </button>
     );
