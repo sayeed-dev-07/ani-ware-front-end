@@ -34,7 +34,15 @@ const Navbar = () => {
     const isHidden = HIDDEN_ROUTES.some((route) => pathname.startsWith(route));
 
     const [isOpen, setIsOpen] = useState(false);
+    const [prevPathname, setPrevPathname] = useState(pathname);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+    if (pathname !== prevPathname) {
+        setPrevPathname(pathname);
+        if (isOpen) {
+            setIsOpen(false);
+        }
+    }
     const mounted = useSyncExternalStore(
         emptySubscribe,
         getClientSnapshot,
@@ -82,18 +90,34 @@ const Navbar = () => {
         isSearchOpenRef.current = isSearchOpen;
     }, [isSearchOpen]);
 
-    // Ctrl+K / Cmd+K shortcut to open search overlay
+    // Ctrl+K / Cmd+K shortcut to open search overlay, Escape to close mobile menu,
+    // and close mobile menu when crossing into desktop (lg) breakpoint
     useEffect(() => {
         if (isHidden) return;
+
         const onKeyDown = (e: KeyboardEvent) => {
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
                 setIsOpen(false);
                 setIsSearchOpen((prev) => !prev);
+            } else if (e.key === 'Escape' && isOpenRef.current) {
+                setIsOpen(false);
             }
         };
+
+        const desktopQuery = window.matchMedia('(min-width: 1024px)');
+        const onViewportChange = (e: MediaQueryListEvent) => {
+            if (e.matches && isOpenRef.current) {
+                setIsOpen(false);
+            }
+        };
+
         window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
+        desktopQuery.addEventListener('change', onViewportChange);
+        return () => {
+            window.removeEventListener('keydown', onKeyDown);
+            desktopQuery.removeEventListener('change', onViewportChange);
+        };
     }, [isHidden]);
 
     // Navbar visibility & scroll behavior:
@@ -311,9 +335,25 @@ const Navbar = () => {
                 );
 
             tlRef.current = tl;
+
+            if (isOpenRef.current) {
+                tl.progress(1);
+            }
         },
-        { scope: navRef, dependencies: [isHidden] }
+        { scope: navRef, dependencies: [isHidden, isAdmin] }
     );
+
+    // Sync mobile menu GSAP timeline with React isOpen state
+    useEffect(() => {
+        const tl = tlRef.current;
+        if (!tl) return;
+
+        if (isOpen) {
+            tl.timeScale(1).play();
+        } else if (tl.progress() > 0) {
+            tl.timeScale(1.25).reverse();
+        }
+    }, [isOpen]);
 
     // Micro-pop feedback when bag or wishlist count changes
     useGSAP(
@@ -369,20 +409,10 @@ const Navbar = () => {
     });
 
     const toggleMenu = () => {
-        if (!tlRef.current) return;
-
-        if (isOpen) {
-            tlRef.current.timeScale(1.25).reverse();
-            setIsOpen(false);
-        } else {
-            tlRef.current.timeScale(1).play();
-            setIsOpen(true);
-        }
+        setIsOpen((prev) => !prev);
     };
 
     const closeMenu = () => {
-        if (!isOpen || !tlRef.current) return;
-        tlRef.current.timeScale(1.25).reverse();
         setIsOpen(false);
     };
 
@@ -419,28 +449,39 @@ const Navbar = () => {
                 ref={navRef}
                 className="pointer-events-none fixed top-0 left-0 z-300 w-full select-none font-cabin"
             >
+                {/* Mobile / Tablet Dropdown Scrim */}
+                <div
+                    aria-hidden="true"
+                    onClick={closeMenu}
+                    className={`fixed inset-0 -z-10 bg-black/45 transition-opacity duration-300 lg:hidden ${
+                        isOpen
+                            ? 'pointer-events-auto opacity-100'
+                            : 'pointer-events-none opacity-0'
+                    }`}
+                />
+
                 {/* Wide Architectural Editorial Bar (Brand Moss Green + Alabaster Ink) */}
                 <div
                     ref={barRef}
-                    className="pointer-events-auto relative w-full bg-secondary px-5 py-4 text-foreground md:px-10 md:py-5 xl:px-16"
+                    className="pointer-events-auto relative w-full bg-secondary px-3.5 py-3 text-foreground min-[375px]:px-4 sm:px-6 sm:py-4 lg:px-8 lg:py-5 xl:px-16"
                 >
-                    <div className="flex w-full items-center justify-between gap-6">
+                    <div className="flex w-full items-center justify-between gap-2 sm:gap-4 lg:gap-6">
                         {/* Left Zone: Brand + Clean Editorial Nav Rail (no numbering) */}
-                        <div className="flex items-center gap-8 xl:gap-12">
+                        <div className="flex min-w-0 items-center gap-5 lg:gap-5 xl:gap-10">
                             <TransitionLink
                                 href="/"
                                 onClick={handleLogoClick}
-                                className="nav-bar-reveal inline-flex shrink-0 items-center gap-2.5 font-syne text-xl font-bold uppercase tracking-[0.14em] text-foreground transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground md:text-2xl"
+                                className="nav-bar-reveal inline-flex shrink-0 items-center gap-2 font-syne text-base font-bold uppercase tracking-[0.08em] text-foreground transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground min-[375px]:text-lg min-[375px]:tracking-[0.11em] sm:text-xl sm:tracking-[0.14em] xl:text-2xl"
                             >
                                 <span>{NAV_CONFIG.brand}</span>
                             </TransitionLink>
 
                             <span
                                 aria-hidden="true"
-                                className="nav-bar-reveal hidden h-5 w-[1px] bg-foreground/20 md:block"
+                                className="nav-bar-reveal hidden h-5 w-[1px] bg-foreground/20 lg:block"
                             />
 
-                            <ul className="nav-bar-reveal hidden items-center gap-6 md:flex lg:gap-9">
+                            <ul className="nav-bar-reveal hidden items-center gap-4 lg:flex xl:gap-8">
                                 {NAV_LINKS.map((item) => {
                                     const active = isActiveLink(item.href);
                                     return (
@@ -485,31 +526,31 @@ const Navbar = () => {
                         </div>
 
                         {/* Right Zone: Wide Search Bar Trigger, Framed Wishlist/Bag, Auth, Mobile Trigger */}
-                        <div className="nav-bar-reveal flex items-center gap-2.5 md:gap-3.5">
-                            {/* Desktop Wide Inline Search Bar Trigger */}
+                        <div className="nav-bar-reveal flex shrink-0 items-center gap-1.5 min-[375px]:gap-2 sm:gap-2.5 xl:gap-3.5">
+                            {/* Tablet & Desktop Wide Inline Search Bar Trigger */}
                             <button
                                 type="button"
                                 onClick={handleOpenSearch}
                                 aria-label="Open search"
-                                className="hidden h-10 w-48 cursor-pointer items-center justify-between gap-3 border border-foreground/25 bg-foreground/[0.08] px-3.5 text-xs tracking-[0.06em] lowercase text-foreground/80 transition-colors hover:border-foreground/60 hover:bg-foreground/[0.14] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:inline-flex lg:w-64 xl:w-72"
+                                className="hidden h-10 w-44 cursor-pointer items-center justify-between gap-3 border border-foreground/25 bg-foreground/[0.08] px-3.5 text-xs tracking-[0.06em] lowercase text-foreground/80 transition-colors hover:border-foreground/60 hover:bg-foreground/[0.14] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:inline-flex lg:w-40 xl:w-64"
                             >
                                 <span className="inline-flex items-center gap-2 truncate">
                                     <Search className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
                                     <span className="truncate">search archive...</span>
                                 </span>
-                                <kbd className="hidden border border-foreground/20 px-1.5 py-0.5 font-mono text-[10px] leading-none text-foreground/60 lg:inline-block">
+                                <kbd className="hidden border border-foreground/20 px-1.5 py-0.5 font-mono text-[10px] leading-none text-foreground/60 xl:inline-block">
                                     ⌘K
                                 </kbd>
                             </button>
 
-                            {/* Mobile Compact Search Trigger */}
+                            {/* Phone Compact Search Trigger */}
                             <button
                                 type="button"
                                 onClick={handleOpenSearch}
                                 onPointerEnter={handleIconEnter}
                                 onPointerLeave={handleIconLeave}
                                 aria-label="Open search"
-                                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-foreground/25 text-foreground transition-colors hover:border-foreground/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:hidden"
+                                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-foreground/25 text-foreground transition-colors hover:border-foreground/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:hidden"
                             >
                                 <Search className="nav-action-icon h-4 w-4" strokeWidth={1.7} />
                             </button>
@@ -521,7 +562,7 @@ const Navbar = () => {
                                 onPointerEnter={handleIconEnter}
                                 onPointerLeave={handleIconLeave}
                                 aria-label={`Wishlist${wishlistCount > 0 ? ` (${wishlistCount} items)` : ''}`}
-                                className={`relative inline-flex h-10 w-10 items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
+                                className={`relative inline-flex h-9 w-9 items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:h-10 sm:w-10 ${
                                     isActiveLink('/wishlist')
                                         ? 'border-foreground bg-foreground/15 text-foreground'
                                         : 'border-foreground/25 text-foreground hover:border-foreground/60'
@@ -550,7 +591,7 @@ const Navbar = () => {
                                 onPointerEnter={handleIconEnter}
                                 onPointerLeave={handleIconLeave}
                                 aria-label={`Shopping bag${cartCount > 0 ? ` (${cartCount} items)` : ''}`}
-                                className="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-foreground/25 text-foreground transition-colors hover:border-foreground/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                                className="relative inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-foreground/25 text-foreground transition-colors hover:border-foreground/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:h-10 sm:w-10"
                             >
                                 <ShoppingBag
                                     className="nav-action-icon h-4 w-4"
@@ -567,7 +608,7 @@ const Navbar = () => {
                             </button>
 
                             {/* Desktop Auth Controls */}
-                            <div className="hidden items-center gap-3 border-l border-foreground/20 pl-3.5 md:flex">
+                            <div className="hidden items-center gap-2.5 border-l border-foreground/20 pl-2.5 lg:flex xl:gap-3 xl:pl-3.5">
                                 {!isInitialized ? (
                                     <div className="h-9 w-24 animate-pulse bg-foreground/15" />
                                 ) : user ? (
@@ -588,25 +629,25 @@ const Navbar = () => {
                                             disabled={isLoggingOut}
                                             onClick={() => logout(undefined)}
                                             aria-label="Logout"
-                                            className="inline-flex h-10 cursor-pointer items-center gap-1.5 border border-foreground/30 px-3.5 text-xs font-semibold tracking-[0.08em] lowercase text-foreground transition-colors hover:bg-foreground hover:text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:opacity-50"
+                                            className="inline-flex h-10 cursor-pointer items-center gap-1.5 border border-foreground/30 px-3 text-xs font-semibold tracking-[0.08em] lowercase text-foreground transition-colors hover:bg-foreground hover:text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:opacity-50 xl:px-3.5"
                                         >
                                             <LogOut className="h-3.5 w-3.5" />
-                                            <span className="hidden lg:inline">
+                                            <span className="hidden xl:inline">
                                                 {isLoggingOut ? '...' : 'logout'}
                                             </span>
                                         </button>
                                     </div>
                                 ) : (
-                                    <div className="flex items-center gap-2.5">
+                                    <div className="flex items-center gap-2 xl:gap-2.5">
                                         <TransitionLink
                                             href="/login"
-                                            className="px-2.5 py-2 text-xs font-medium tracking-[0.08em] lowercase text-foreground/85 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                                            className="px-2 py-2 text-xs font-medium tracking-[0.08em] lowercase text-foreground/85 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground xl:px-2.5"
                                         >
                                             sign in
                                         </TransitionLink>
                                         <TransitionLink
                                             href="/register"
-                                            className="inline-flex h-10 items-center border border-foreground bg-foreground px-4 text-xs font-semibold tracking-[0.1em] lowercase text-secondary transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                                            className="inline-flex h-10 items-center border border-foreground bg-foreground px-3.5 text-xs font-semibold tracking-[0.1em] lowercase text-secondary transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground xl:px-4"
                                         >
                                             register
                                         </TransitionLink>
@@ -614,8 +655,8 @@ const Navbar = () => {
                                 )}
                             </div>
 
-                            {/* Mobile Hamburger Trigger */}
-                            <div className="md:hidden">
+                            {/* Mobile / Tablet Hamburger Trigger */}
+                            <div className="lg:hidden">
                                 <HamburgerButton
                                     isOpen={isOpen}
                                     onToggle={toggleMenu}
@@ -634,12 +675,13 @@ const Navbar = () => {
                     />
                 </div>
 
-                {/* Mobile-Only Dropdown Panel */}
-                <div className="pointer-events-none flex w-full justify-end md:hidden">
+                {/* Mobile & Tablet Dropdown Panel */}
+                <div className="pointer-events-none flex w-full justify-end lg:hidden">
                     <div className="w-full sm:w-[360px]">
                         <NavDropdown
                             dropdownRef={dropdownRef}
                             onLinkClick={closeMenu}
+                            isAdmin={isAdmin}
                         />
                     </div>
                 </div>

@@ -107,9 +107,25 @@ const PreLoader = () => {
 
                 counter.value = 100;
                 updateCounter();
-                gsap.set([topBrandRef.current, percentRef.current, mobileLoaderRef.current], {
-                    autoAlpha: 1,
-                });
+                gsap.set(
+                    [
+                        topBrandRef.current,
+                        percentRef.current,
+                        mobileLoaderRef.current,
+                        leftWordRef.current,
+                        rightWordRef.current,
+                    ],
+                    { autoAlpha: 1 }
+                );
+                if (frameWrapRef.current) {
+                    gsap.set(frameWrapRef.current, {
+                        clipPath: 'inset(0% 0% 0% 0%)',
+                        autoAlpha: 1,
+                    });
+                }
+                if (slideRefs.current[0]) {
+                    gsap.set(slideRefs.current[0], { autoAlpha: 1, scale: 1 });
+                }
 
                 Promise.all([fontsReady, windowLoaded]).then(() => {
                     if (isCancelled) return;
@@ -123,7 +139,6 @@ const PreLoader = () => {
 
                 return () => {
                     isCancelled = true;
-                    document.body.style.overflow = '';
                 };
             });
 
@@ -196,11 +211,10 @@ const PreLoader = () => {
 
                 return () => {
                     isCancelled = true;
-                    document.body.style.overflow = '';
                 };
             });
 
-            // 3. Desktop: full editorial reel + SplitText + split curtains
+            // 3. Tablet & Desktop: fluid editorial reel + SplitText + split curtains
             mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
                 gsap.set(leftWordRef.current, { x: -32 });
                 gsap.set(rightWordRef.current, { x: 32 });
@@ -382,7 +396,6 @@ const PreLoader = () => {
 
                 return () => {
                     isCancelled = true;
-                    document.body.style.overflow = '';
                     split?.revert();
                 };
             });
@@ -415,7 +428,7 @@ const PreLoader = () => {
                 className="pointer-events-none absolute right-0 bottom-0 left-0 hidden h-1/2 bg-foreground will-change-transform md:block"
             />
 
-            <div className="relative z-10 flex h-full w-full flex-col justify-between px-6 py-8 md:px-14 md:py-10">
+            <div className="relative z-10 flex h-full w-full flex-col justify-between pt-[max(1.25rem,env(safe-area-inset-top))] pr-[max(1.25rem,env(safe-area-inset-right))] pb-[max(1.25rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] sm:px-8 sm:py-8 md:py-[clamp(1.25rem,3.5dvh,2.5rem)] md:pr-[max(2.5rem,env(safe-area-inset-right))] md:pl-[max(2.5rem,env(safe-area-inset-left))] lg:px-14">
                 <div className="flex items-center justify-start">
                     <span
                         ref={topBrandRef}
@@ -426,12 +439,12 @@ const PreLoader = () => {
                 </div>
 
                 {/* Mobile Classic SVG 0–100% Progress Ring */}
-                <div className="flex items-center justify-center py-4 md:hidden">
+                <div className="flex min-h-0 flex-1 items-center justify-center py-2 md:hidden">
                     <div
                         ref={mobileLoaderRef}
-                        className="invisible flex flex-col items-center gap-5 opacity-0 will-change-transform"
+                        className="invisible flex flex-col items-center gap-3.5 opacity-0 will-change-transform sm:gap-5"
                     >
-                        <div className="relative flex h-36 w-36 items-center justify-center">
+                        <div className="relative flex h-[min(38vw,34dvh,9rem)] w-[min(38vw,34dvh,9rem)] items-center justify-center">
                             <svg
                                 viewBox="0 0 120 120"
                                 className="h-full w-full -rotate-90"
@@ -463,34 +476,34 @@ const PreLoader = () => {
 
                             <span
                                 ref={mobilePercentRef}
-                                className="absolute font-syne text-2xl font-bold leading-none tabular-nums text-background"
+                                className="absolute font-syne text-[clamp(1.125rem,5vw,1.5rem)] font-bold leading-none tabular-nums text-background"
                             >
                                 00%
                             </span>
                         </div>
 
-                        <span className="text-[10px] tracking-[0.26em] uppercase text-background/50">
+                        <span className="text-[10px] tracking-[0.22em] uppercase text-background/50 sm:tracking-[0.26em]">
                             loading collection
                         </span>
                     </div>
                 </div>
 
-                {/* Desktop Editorial Reel */}
-                <div className="hidden items-center justify-center py-4 md:flex">
+                {/* Tablet & Desktop Editorial Reel */}
+                <div className="hidden min-h-0 flex-1 items-center justify-center py-2 md:flex">
                     <div
                         ref={wordRowRef}
-                        className="flex items-center justify-center will-change-transform"
+                        className="flex max-w-full items-center justify-center will-change-transform"
                     >
                         <span
                             ref={leftWordRef}
-                            className="invisible inline-block font-syne text-[clamp(3.25rem,8vw,6.5rem)] font-extrabold uppercase leading-none tracking-tighter opacity-0 will-change-transform"
+                            className="invisible inline-block font-syne text-[clamp(2rem,6.5vw,6.25rem)] font-extrabold uppercase leading-none tracking-tighter opacity-0 will-change-transform"
                         >
                             ANI
                         </span>
 
                         <div
                             ref={frameWrapRef}
-                            className="relative mx-8 h-[320px] w-[240px] shrink-0 overflow-hidden bg-background/10 [clip-path:inset(100%_0%_0%_0%)]"
+                            className="relative mx-4 aspect-[3/4] h-[min(38dvh,30vw,340px)] shrink-0 overflow-hidden bg-background/10 [clip-path:inset(100%_0%_0%_0%)] lg:mx-8"
                         >
                             {REEL_IMAGES.map((src, idx) => (
                                 <div
@@ -507,7 +520,7 @@ const PreLoader = () => {
                                         aria-hidden="true"
                                         fill
                                         priority
-                                        sizes="240px"
+                                        sizes="(max-width: 1024px) 220px, 260px"
                                         className="object-cover object-[50%_20%]"
                                     />
                                 </div>
@@ -516,19 +529,19 @@ const PreLoader = () => {
 
                         <span
                             ref={rightWordRef}
-                            className="invisible inline-block font-syne text-[clamp(3.25rem,8vw,6.5rem)] font-extrabold uppercase leading-none tracking-tighter opacity-0 will-change-transform"
+                            className="invisible inline-block font-syne text-[clamp(2rem,6.5vw,6.25rem)] font-extrabold uppercase leading-none tracking-tighter opacity-0 will-change-transform"
                         >
                             WEAR
                         </span>
                     </div>
                 </div>
 
-                {/* Bottom Counter (Desktop only; mobile counter lives inside the SVG ring) */}
-                <div className="flex items-end justify-end">
+                {/* Bottom Counter (Desktop only; mobile spacer keeps the SVG ring centered) */}
+                <div className="flex min-h-4 items-end justify-end md:min-h-0">
                     <div className="hidden overflow-hidden md:block">
                         <span
                             ref={percentRef}
-                            className="invisible inline-block font-syne text-2xl font-bold leading-none tabular-nums text-background opacity-0 sm:text-3xl"
+                            className="invisible inline-block font-syne text-xl font-bold leading-none tabular-nums text-background opacity-0 lg:text-3xl"
                         >
                             00%
                         </span>

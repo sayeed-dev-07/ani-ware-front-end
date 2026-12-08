@@ -213,11 +213,11 @@ const NavSearchOverlay = ({ isOpen, onClose }: NavSearchOverlayProps) => {
             {/* Full-Width Modern Editorial Search Panel */}
             <div
                 ref={panelRef}
-                className="relative z-10 w-full border-b border-background/15 bg-foreground text-background shadow-2xl will-change-transform"
+                className="relative z-10 flex max-h-[92dvh] w-full flex-col border-b border-background/15 bg-foreground text-background shadow-2xl will-change-transform"
             >
-                <div className="w-full px-5 py-6 md:px-10 md:py-8 xl:px-16">
+                <div className="flex min-h-0 w-full flex-1 flex-col px-4 py-4 sm:px-6 sm:py-6 md:px-10 md:py-8 xl:px-16">
                     {/* Top Eyebrow + Close Row */}
-                    <div className="mb-5 flex items-center justify-between gap-4 text-xs tracking-[0.14em] text-background/55">
+                    <div className="mb-4 flex shrink-0 items-center justify-between gap-4 text-xs tracking-[0.14em] text-background/55 sm:mb-5">
                         <span>( search archive )</span>
 
                         <div className="flex items-center gap-3">
@@ -237,46 +237,48 @@ const NavSearchOverlay = ({ isOpen, onClose }: NavSearchOverlayProps) => {
                     {/* Large Editorial Search Input */}
                     <form
                         onSubmit={handleSubmit}
-                        className="flex flex-wrap items-center gap-3 border-b-2 border-background/20 pb-4 transition-colors focus-within:border-secondary sm:flex-nowrap"
+                        className="flex shrink-0 flex-col gap-3 border-b-2 border-background/20 pb-3.5 transition-colors focus-within:border-secondary sm:flex-row sm:items-center sm:pb-4"
                     >
-                        <Search
-                            className="h-5 w-5 shrink-0 text-background/55 sm:h-6 sm:w-6"
-                            strokeWidth={1.6}
-                        />
+                        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+                            <Search
+                                className="h-5 w-5 shrink-0 text-background/55 sm:h-6 sm:w-6"
+                                strokeWidth={1.6}
+                            />
 
-                        <input
-                            ref={inputRef}
-                            type="text"
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            placeholder="search jackets, tees, jerseys, pants..."
-                            aria-label="Search products"
-                            className="min-w-0 flex-1 bg-transparent font-syne text-xl font-semibold tracking-tight text-background placeholder:text-background/35 focus:outline-none sm:text-3xl"
-                        />
+                            <input
+                                ref={inputRef}
+                                type="text"
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                placeholder="search jackets, tees, jerseys, pants..."
+                                aria-label="Search products"
+                                className="min-w-0 flex-1 bg-transparent font-syne text-lg font-semibold tracking-tight text-background placeholder:text-background/35 focus:outline-none sm:text-3xl"
+                            />
 
-                        {isSearching && (
-                            <Loader2 className="h-5 w-5 shrink-0 animate-spin text-background/60" />
-                        )}
+                            {isSearching && (
+                                <Loader2 className="h-5 w-5 shrink-0 animate-spin text-background/60" />
+                            )}
 
-                        {query && (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setQuery('');
-                                    setDebouncedQuery('');
-                                    inputRef.current?.focus({ preventScroll: true });
-                                }}
-                                aria-label="Clear search query"
-                                className="h-9 cursor-pointer border border-background/20 px-3 text-xs font-medium text-background/75 transition-colors hover:border-background hover:text-background"
-                            >
-                                clear
-                            </button>
-                        )}
+                            {query && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setQuery('');
+                                        setDebouncedQuery('');
+                                        inputRef.current?.focus({ preventScroll: true });
+                                    }}
+                                    aria-label="Clear search query"
+                                    className="h-8 shrink-0 cursor-pointer border border-background/20 px-2.5 text-xs font-medium text-background/75 transition-colors hover:border-background hover:text-background sm:h-9 sm:px-3"
+                                >
+                                    clear
+                                </button>
+                            )}
+                        </div>
 
                         <button
                             type="submit"
                             disabled={!trimmedQuery}
-                            className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 bg-background px-5 text-xs font-semibold tracking-[0.1em] text-foreground transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:opacity-40"
+                            className="inline-flex h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 bg-background px-5 text-xs font-semibold tracking-[0.1em] text-foreground transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
                         >
                             <span>search</span>
                             <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
@@ -287,7 +289,7 @@ const NavSearchOverlay = ({ isOpen, onClose }: NavSearchOverlayProps) => {
                     <div
                         ref={resultsRef}
                         data-lenis-prevent
-                        className="mt-6 grid max-h-[65dvh] grid-cols-1 gap-8 overflow-y-auto overscroll-contain lg:grid-cols-12"
+                        className="mt-5 grid min-h-0 flex-1 grid-cols-1 gap-6 overflow-y-auto overscroll-contain sm:mt-6 sm:gap-8 lg:grid-cols-12"
                     >
                         {/* Left Column: Indexed Categories + Highlights */}
                         <div className="space-y-6 lg:col-span-4 lg:border-r lg:border-background/15 lg:pr-8">

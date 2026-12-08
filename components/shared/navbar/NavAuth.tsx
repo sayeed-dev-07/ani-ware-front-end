@@ -159,7 +159,7 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
                         disabled={isPending}
                         onPointerEnter={handleEnter}
                         onPointerLeave={handleLeave}
-                        className="relative shrink-0 cursor-pointer overflow-hidden border border-foreground/30 px-3.5 py-2 text-xs font-semibold tracking-[0.1em] lowercase text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                        className="relative min-h-11 shrink-0 cursor-pointer overflow-hidden border border-foreground/30 px-3.5 py-2 text-xs font-semibold tracking-[0.1em] lowercase text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <span
                             aria-hidden="true"
@@ -180,7 +180,7 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
                         data-icon-type="arrow"
                         onPointerEnter={handleEnter}
                         onPointerLeave={handleLeave}
-                        className="relative flex min-h-10 items-center justify-between overflow-hidden border border-foreground bg-foreground px-4 py-2 text-xs font-semibold tracking-[0.1em] lowercase text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                        className="relative flex min-h-11 items-center justify-between overflow-hidden border border-foreground bg-foreground px-3 py-2 text-xs font-semibold tracking-[0.1em] lowercase text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:px-4"
                     >
                         <span
                             aria-hidden="true"
@@ -198,7 +198,7 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
                         data-icon-type="arrow"
                         onPointerEnter={handleEnter}
                         onPointerLeave={handleLeave}
-                        className="relative flex min-h-10 items-center justify-between overflow-hidden border border-foreground/30 px-4 py-2 text-xs font-semibold tracking-[0.1em] lowercase text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                        className="relative flex min-h-11 items-center justify-between overflow-hidden border border-foreground/30 px-3 py-2 text-xs font-semibold tracking-[0.1em] lowercase text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:px-4"
                     >
                         <span
                             aria-hidden="true"
