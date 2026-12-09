@@ -30,128 +30,17 @@ const EditorialCtaButton = ({
     const arrowInRef = useRef<SVGSVGElement>(null);
 
     const isPrimary = variant === 'primary';
+    const textColorClass = isPrimary ? 'text-neutral-950' : 'text-white';
 
     useGSAP(
         () => {
             const wrap = wrapRef.current;
             const link = linkRef.current;
-            if (
-                !wrap ||
-                !link ||
-                !curtainRef.current ||
-                !labelTopRef.current ||
-                !labelBottomRef.current ||
-                !arrowOutRef.current ||
-                !arrowInRef.current
-            ) {
-                return;
-            }
-
-            gsap.set(curtainRef.current, { yPercent: 105, borderRadius: '40%' });
-            gsap.set(labelBottomRef.current, { yPercent: 120, skewY: 5 });
-            gsap.set(arrowInRef.current, { x: -16, y: 16, opacity: 0 });
-
-            const hoverTl = gsap.timeline({ paused: true });
-
-            hoverTl
-                .to(
-                    curtainRef.current,
-                    {
-                        yPercent: 0,
-                        borderRadius: '0%',
-                        duration: 0.5,
-                        ease: 'power4.inOut',
-                    },
-                    0
-                )
-                .to(
-                    labelTopRef.current,
-                    {
-                        yPercent: -120,
-                        skewY: -5,
-                        duration: 0.44,
-                        ease: 'power4.inOut',
-                    },
-                    0
-                )
-                .to(
-                    labelBottomRef.current,
-                    {
-                        yPercent: 0,
-                        skewY: 0,
-                        duration: 0.44,
-                        ease: 'power4.inOut',
-                    },
-                    0.04
-                )
-                .to(
-                    arrowOutRef.current,
-                    {
-                        x: 16,
-                        y: -16,
-                        opacity: 0,
-                        duration: 0.32,
-                        ease: 'power3.in',
-                    },
-                    0
-                )
-                .to(
-                    arrowInRef.current,
-                    {
-                        x: 0,
-                        y: 0,
-                        opacity: 1,
-                        duration: 0.38,
-                        ease: 'power3.out',
-                    },
-                    0.12
-                )
-                .to(
-                    link,
-                    {
-                        scale: 1.035,
-                        duration: 0.45,
-                        ease: 'power3.out',
-                    },
-                    0
-                );
-
-            const onEnter = (e: PointerEvent) => {
-                if (e.pointerType !== 'mouse') return;
-                hoverTl.timeScale(1).play();
-            };
-
-            const onMove = (e: PointerEvent) => {
-                if (e.pointerType !== 'mouse') return;
-                const rect = wrap.getBoundingClientRect();
-                const relX = ((e.clientX - rect.left) / rect.width - 0.5) * 14;
-                const relY = ((e.clientY - rect.top) / rect.height - 0.5) * 10;
-
-                gsap.to(wrap, {
-                    x: relX,
-                    y: relY,
-                    duration: 0.35,
-                    ease: 'power3.out',
-                    overwrite: 'auto',
-                });
-            };
-
-            const onLeave = (e: PointerEvent) => {
-                if (e.pointerType !== 'mouse') return;
-                hoverTl.timeScale(1.25).reverse();
-                gsap.to(wrap, {
-                    x: 0,
-                    y: 0,
-                    scale: 1,
-                    duration: 0.65,
-                    ease: 'elastic.out(1, 0.45)',
-                    overwrite: 'auto',
-                });
-            };
+            if (!wrap || !link) return;
 
             const onDown = () => {
                 gsap.to(wrap, {
-                    scale: 0.94,
+                    scale: 0.97,
                     duration: 0.12,
                     ease: 'power2.out',
                     overwrite: 'auto',
@@ -161,26 +50,118 @@ const EditorialCtaButton = ({
             const onUp = () => {
                 gsap.to(wrap, {
                     scale: 1,
-                    duration: 0.35,
-                    ease: 'power3.out',
+                    duration: 0.24,
+                    ease: 'power2.out',
                     overwrite: 'auto',
                 });
             };
 
-            link.addEventListener('pointerenter', onEnter);
-            link.addEventListener('pointermove', onMove);
-            link.addEventListener('pointerleave', onLeave);
             link.addEventListener('pointerdown', onDown);
             link.addEventListener('pointerup', onUp);
             link.addEventListener('pointercancel', onUp);
 
+            const mm = gsap.matchMedia();
+
+            mm.add('(min-width: 768px) and (hover: hover) and (pointer: fine)', () => {
+                if (
+                    !curtainRef.current ||
+                    !labelTopRef.current ||
+                    !labelBottomRef.current ||
+                    !arrowOutRef.current ||
+                    !arrowInRef.current
+                ) {
+                    return;
+                }
+
+                gsap.set(curtainRef.current, { yPercent: 102, force3D: true });
+                gsap.set(labelTopRef.current, { yPercent: 0, force3D: true });
+                gsap.set(labelBottomRef.current, { yPercent: 125, force3D: true });
+                gsap.set(arrowOutRef.current, { x: 0, y: 0, opacity: 1, force3D: true });
+                gsap.set(arrowInRef.current, { x: -16, y: 16, opacity: 0, force3D: true });
+
+                const hoverTl = gsap.timeline({ paused: true });
+
+                hoverTl
+                    .to(
+                        curtainRef.current,
+                        {
+                            yPercent: 0,
+                            duration: 0.36,
+                            ease: 'power3.inOut',
+                            force3D: true,
+                        },
+                        0
+                    )
+                    .to(
+                        labelTopRef.current,
+                        {
+                            yPercent: -125,
+                            duration: 0.34,
+                            ease: 'power3.inOut',
+                            force3D: true,
+                        },
+                        0
+                    )
+                    .to(
+                        labelBottomRef.current,
+                        {
+                            yPercent: 0,
+                            duration: 0.34,
+                            ease: 'power3.inOut',
+                            force3D: true,
+                        },
+                        0
+                    )
+                    .to(
+                        arrowOutRef.current,
+                        {
+                            x: 16,
+                            y: -16,
+                            opacity: 0,
+                            duration: 0.24,
+                            ease: 'power2.in',
+                            force3D: true,
+                        },
+                        0
+                    )
+                    .to(
+                        arrowInRef.current,
+                        {
+                            x: 0,
+                            y: 0,
+                            opacity: 1,
+                            duration: 0.28,
+                            ease: 'power3.out',
+                            force3D: true,
+                        },
+                        0.08
+                    );
+
+                const onEnter = (e: PointerEvent) => {
+                    if (e.pointerType !== 'mouse') return;
+                    hoverTl.timeScale(1).play();
+                };
+
+                const onLeave = (e: PointerEvent) => {
+                    if (e.pointerType !== 'mouse') return;
+                    hoverTl.timeScale(1.2).reverse();
+                };
+
+                link.addEventListener('pointerenter', onEnter);
+                link.addEventListener('pointerleave', onLeave);
+
+                return () => {
+                    link.removeEventListener('pointerenter', onEnter);
+                    link.removeEventListener('pointerleave', onLeave);
+                    hoverTl.kill();
+                };
+            });
+
             return () => {
-                link.removeEventListener('pointerenter', onEnter);
-                link.removeEventListener('pointermove', onMove);
-                link.removeEventListener('pointerleave', onLeave);
                 link.removeEventListener('pointerdown', onDown);
                 link.removeEventListener('pointerup', onUp);
                 link.removeEventListener('pointercancel', onUp);
+                mm.revert();
             };
         },
         { scope: wrapRef }
@@ -191,51 +172,45 @@ const EditorialCtaButton = ({
             <TransitionLink
                 ref={linkRef}
                 href={href}
-                className={`relative isolate inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-full px-6 py-3 text-sm font-semibold tracking-wide lowercase transition-colors will-change-transform ${
-                    isPrimary
-                        ? 'border border-foreground bg-foreground text-background shadow-lg shadow-black/25'
-                        : 'border border-white/45 bg-black/30 text-white backdrop-blur-md'
-                }`}
+                className={`relative isolate inline-flex min-h-10 items-center justify-center gap-2 overflow-hidden rounded-full px-5 py-2.5 text-xs font-semibold tracking-[0.06em] lowercase transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:text-sm ${isPrimary
+                    ? 'border border-white bg-white text-neutral-950 shadow-lg shadow-black/25'
+                    : 'border border-white/60 bg-black/45 text-white backdrop-blur-xs'
+                    }`}
             >
-                {/* Curtain Sweep Fill */}
+                {/* Curtain Sweep Fill (md+ only) */}
                 <span
                     ref={curtainRef}
                     aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0 z-0 block will-change-transform ${
-                        isPrimary ? 'bg-secondary' : 'bg-foreground'
-                    }`}
+                    className={`pointer-events-none absolute inset-0 z-0 hidden translate-y-full will-change-transform md:block ${isPrimary ? 'bg-[#e5e2db]' : 'bg-secondary'
+                        }`}
                 />
 
-                {/* Dual-Track Skewed Label */}
-                <span className="relative z-10 inline-block overflow-hidden leading-none">
-                    <span ref={labelTopRef} className="block will-change-transform">
+                {/* Dual-Track Label (same text color before & after hover) */}
+                <span className="relative z-10 inline-block overflow-hidden py-0.5 leading-[1.15]">
+                    <span ref={labelTopRef} className={`block will-change-transform ${textColorClass}`}>
                         {label}
                     </span>
                     <span
                         ref={labelBottomRef}
                         aria-hidden="true"
-                        className={`absolute inset-0 block will-change-transform ${
-                            isPrimary ? 'text-white' : 'text-background'
-                        }`}
+                        className={`pointer-events-none absolute inset-x-0 top-0 hidden py-0.5 leading-[1.15] will-change-transform md:block ${textColorClass}`}
                     >
                         {label}
                     </span>
                 </span>
 
                 {/* Dual Diagonal Arrow Fly-Through */}
-                <span className="relative z-10 inline-flex h-4 w-4 shrink-0 items-center justify-center overflow-hidden">
+                <span className="relative z-10 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center overflow-hidden">
                     <ArrowUpRight
                         ref={arrowOutRef}
                         strokeWidth={1.9}
-                        className="h-4 w-4 will-change-transform"
+                        className={`h-3.5 w-3.5 will-change-transform ${textColorClass}`}
                     />
                     <ArrowUpRight
                         ref={arrowInRef}
                         strokeWidth={1.9}
                         aria-hidden="true"
-                        className={`absolute h-4 w-4 will-change-transform ${
-                            isPrimary ? 'text-white' : 'text-background'
-                        }`}
+                        className={`pointer-events-none absolute hidden h-3.5 w-3.5 will-change-transform md:block ${textColorClass}`}
                     />
                 </span>
             </TransitionLink>

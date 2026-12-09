@@ -23,7 +23,7 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const HIDDEN_ROUTES = ['/login', '/register', '/forgot-password', '/admin'];
 
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => { };
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
@@ -43,6 +43,7 @@ const Navbar = () => {
             setIsOpen(false);
         }
     }
+
     const mounted = useSyncExternalStore(
         emptySubscribe,
         getClientSnapshot,
@@ -90,8 +91,7 @@ const Navbar = () => {
         isSearchOpenRef.current = isSearchOpen;
     }, [isSearchOpen]);
 
-    // Ctrl+K / Cmd+K shortcut to open search overlay, Escape to close mobile menu,
-    // and close mobile menu when crossing into desktop (lg) breakpoint
+    // Ctrl+K / Cmd+K for search, Escape to close menu, auto-close menu on desktop resize
     useEffect(() => {
         if (isHidden) return;
 
@@ -120,9 +120,7 @@ const Navbar = () => {
         };
     }, [isHidden]);
 
-    // Navbar visibility & scroll behavior:
-    // - Visible at top on all routes (including Hero on '/'), with optional entrance animation on '/' only.
-    // - Auto-hides when scrolling down, and reappears when scrolling in reverse.
+    // Auto-hide on scroll down, reveal on scroll up
     useGSAP(
         () => {
             if (isHidden || !barRef.current) return;
@@ -150,29 +148,29 @@ const Navbar = () => {
                         {
                             yPercent: 0,
                             clipPath: 'inset(0% 0% 0% 0%)',
-                            duration: 0.72,
+                            duration: 0.65,
                             ease: 'power4.out',
                         },
                         0
                     ).fromTo(
                         staggerItems,
-                        { y: -10, autoAlpha: 0 },
+                        { y: -8, autoAlpha: 0 },
                         {
                             y: 0,
                             autoAlpha: 1,
-                            duration: 0.45,
-                            stagger: 0.035,
+                            duration: 0.4,
+                            stagger: 0.03,
                             ease: 'power3.out',
                             clearProps: 'transform,opacity',
                         },
-                        0.14
+                        0.12
                     );
 
                     if (rule) {
                         tl.fromTo(
                             rule,
                             { scaleX: 0, transformOrigin: 'left center' },
-                            { scaleX: 1, duration: 0.65, ease: 'power3.inOut' },
+                            { scaleX: 1, duration: 0.6, ease: 'power3.inOut' },
                             0.1
                         );
                     }
@@ -201,12 +199,11 @@ const Navbar = () => {
             const showBar = () => {
                 if (isBarVisibleRef.current) return;
                 isBarVisibleRef.current = true;
-
                 gsap.set(bar, { pointerEvents: 'auto', clipPath: 'inset(0% 0% 0% 0%)' });
                 gsap.to(bar, {
                     yPercent: 0,
                     autoAlpha: 1,
-                    duration: 0.38,
+                    duration: 0.34,
                     ease: 'power3.out',
                     overwrite: 'auto',
                 });
@@ -215,13 +212,12 @@ const Navbar = () => {
             const hideBar = () => {
                 if (!isBarVisibleRef.current) return;
                 if (isOpenRef.current || isSearchOpenRef.current) return;
-
                 isBarVisibleRef.current = false;
                 gsap.to(bar, {
                     yPercent: -105,
                     autoAlpha: 0,
                     pointerEvents: 'none',
-                    duration: 0.32,
+                    duration: 0.28,
                     ease: 'power3.in',
                     overwrite: 'auto',
                 });
@@ -236,7 +232,6 @@ const Navbar = () => {
                 onUpdate: (self) => {
                     const y = self.scroll();
                     const delta = y - lastY;
-
                     if (Math.abs(delta) < 10) return;
 
                     const scrollingDown = delta > 0;
@@ -265,8 +260,8 @@ const Navbar = () => {
         { scope: navRef, dependencies: [isHome, isHidden] }
     );
 
-    // Mobile hamburger menu timeline
-    const { contextSafe } = useGSAP(
+    // Mobile drawer GSAP timeline
+    useGSAP(
         () => {
             if (isHidden) return;
 
@@ -276,30 +271,19 @@ const Navbar = () => {
                 clipPath: 'inset(0% 0% 100% 0%)',
                 pointerEvents: 'none',
             });
-            gsap.set('.nav-item', { y: 14, autoAlpha: 0 });
-            gsap.set('.nav-meta', { y: 10, autoAlpha: 0 });
-            gsap.set('.nav-dash', { scaleX: 0, transformOrigin: 'left center' });
+            gsap.set('.nav-item', { y: 12, autoAlpha: 0 });
+            gsap.set('.nav-meta', { y: 8, autoAlpha: 0 });
 
             const tl = gsap.timeline({ paused: true });
 
             tl.to(
                 lineTopRef.current,
-                {
-                    y: 0,
-                    rotation: 45,
-                    duration: 0.45,
-                    ease: 'power3.inOut',
-                },
+                { y: 0, rotation: 45, duration: 0.38, ease: 'power3.inOut' },
                 0
             )
                 .to(
                     lineBottomRef.current,
-                    {
-                        y: 0,
-                        rotation: -45,
-                        duration: 0.45,
-                        ease: 'power3.inOut',
-                    },
+                    { y: 0, rotation: -45, duration: 0.38, ease: 'power3.inOut' },
                     0
                 )
                 .to(
@@ -307,7 +291,7 @@ const Navbar = () => {
                     {
                         clipPath: 'inset(0% 0% 0% 0%)',
                         pointerEvents: 'auto',
-                        duration: 0.55,
+                        duration: 0.48,
                         ease: 'power4.inOut',
                     },
                     0
@@ -317,21 +301,16 @@ const Navbar = () => {
                     {
                         y: 0,
                         autoAlpha: 1,
-                        duration: 0.38,
-                        stagger: 0.045,
+                        duration: 0.34,
+                        stagger: 0.04,
                         ease: 'power3.out',
                     },
-                    '-=0.32'
+                    '-=0.28'
                 )
                 .to(
                     '.nav-meta',
-                    {
-                        y: 0,
-                        autoAlpha: 1,
-                        duration: 0.36,
-                        ease: 'power3.out',
-                    },
-                    '-=0.24'
+                    { y: 0, autoAlpha: 1, duration: 0.3, ease: 'power3.out' },
+                    '-=0.2'
                 );
 
             tlRef.current = tl;
@@ -343,7 +322,6 @@ const Navbar = () => {
         { scope: navRef, dependencies: [isHidden, isAdmin] }
     );
 
-    // Sync mobile menu GSAP timeline with React isOpen state
     useEffect(() => {
         const tl = tlRef.current;
         if (!tl) return;
@@ -355,14 +333,13 @@ const Navbar = () => {
         }
     }, [isOpen]);
 
-    // Micro-pop feedback when bag or wishlist count changes
     useGSAP(
         () => {
             if (!cartBadgeRef.current || cartCount <= 0) return;
             gsap.fromTo(
                 cartBadgeRef.current,
                 { scale: 0.65 },
-                { scale: 1, duration: 0.35, ease: 'back.out(2.6)', overwrite: 'auto' }
+                { scale: 1, duration: 0.32, ease: 'back.out(2.4)', overwrite: 'auto' }
             );
         },
         { dependencies: [cartCount] }
@@ -374,47 +351,13 @@ const Navbar = () => {
             gsap.fromTo(
                 wishlistBadgeRef.current,
                 { scale: 0.65 },
-                { scale: 1, duration: 0.35, ease: 'back.out(2.6)', overwrite: 'auto' }
+                { scale: 1, duration: 0.32, ease: 'back.out(2.4)', overwrite: 'auto' }
             );
         },
         { dependencies: [wishlistCount] }
     );
 
-    const handleIconEnter = contextSafe((e: React.PointerEvent<HTMLElement>) => {
-        if (e.pointerType !== 'mouse') return;
-        const icon = e.currentTarget.querySelector('.nav-action-icon');
-        if (icon) {
-            gsap.to(icon, {
-                y: -1.5,
-                scale: 1.06,
-                duration: 0.22,
-                ease: 'power2.out',
-                overwrite: 'auto',
-            });
-        }
-    });
-
-    const handleIconLeave = contextSafe((e: React.PointerEvent<HTMLElement>) => {
-        if (e.pointerType !== 'mouse') return;
-        const icon = e.currentTarget.querySelector('.nav-action-icon');
-        if (icon) {
-            gsap.to(icon, {
-                y: 0,
-                scale: 1,
-                duration: 0.22,
-                ease: 'power2.inOut',
-                overwrite: 'auto',
-            });
-        }
-    });
-
-    const toggleMenu = () => {
-        setIsOpen((prev) => !prev);
-    };
-
-    const closeMenu = () => {
-        setIsOpen(false);
-    };
+    const closeMenu = () => setIsOpen(false);
 
     const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
         closeMenu();
@@ -428,16 +371,6 @@ const Navbar = () => {
         }
     };
 
-    const handleCartClick = () => {
-        closeMenu();
-        openCart();
-    };
-
-    const handleOpenSearch = () => {
-        closeMenu();
-        setIsSearchOpen(true);
-    };
-
     const isActiveLink = (href: string) =>
         href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
@@ -449,39 +382,34 @@ const Navbar = () => {
                 ref={navRef}
                 className="pointer-events-none fixed top-0 left-0 z-300 w-full select-none font-cabin"
             >
-                {/* Mobile / Tablet Dropdown Scrim */}
+                {/* Mobile Scrim */}
                 <div
                     aria-hidden="true"
                     onClick={closeMenu}
-                    className={`fixed inset-0 -z-10 bg-black/45 transition-opacity duration-300 lg:hidden ${
-                        isOpen
-                            ? 'pointer-events-auto opacity-100'
-                            : 'pointer-events-none opacity-0'
-                    }`}
+                    className={`fixed inset-0 -z-10 bg-black/45 transition-opacity duration-300 lg:hidden ${isOpen
+                        ? 'pointer-events-auto opacity-100'
+                        : 'pointer-events-none opacity-0'
+                        }`}
                 />
 
-                {/* Wide Architectural Editorial Bar (Brand Moss Green + Alabaster Ink) */}
+                {/* Modern 3-Column Editorial Bar */}
                 <div
                     ref={barRef}
-                    className="pointer-events-auto relative w-full bg-secondary px-3.5 py-3 text-foreground min-[375px]:px-4 sm:px-6 sm:py-4 lg:px-8 lg:py-5 xl:px-16"
+                    className="pointer-events-auto relative w-full bg-secondary px-4 text-foreground sm:px-6 lg:px-10 xl:px-14"
                 >
-                    <div className="flex w-full items-center justify-between gap-2 sm:gap-4 lg:gap-6">
-                        {/* Left Zone: Brand + Clean Editorial Nav Rail (no numbering) */}
-                        <div className="flex min-w-0 items-center gap-5 lg:gap-5 xl:gap-10">
-                            <TransitionLink
-                                href="/"
-                                onClick={handleLogoClick}
-                                className="nav-bar-reveal inline-flex shrink-0 items-center gap-2 font-syne text-base font-bold uppercase tracking-[0.08em] text-foreground transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground min-[375px]:text-lg min-[375px]:tracking-[0.11em] sm:text-xl sm:tracking-[0.14em] xl:text-2xl"
-                            >
-                                <span>{NAV_CONFIG.brand}</span>
-                            </TransitionLink>
+                    <div className="grid h-14 grid-cols-3 items-center sm:h-16">
+                        {/* Left: Mobile Menu Trigger | Desktop Nav Links */}
+                        <div className="nav-bar-reveal flex items-center">
+                            <div className="lg:hidden">
+                                <HamburgerButton
+                                    isOpen={isOpen}
+                                    onToggle={() => setIsOpen((prev) => !prev)}
+                                    lineTopRef={lineTopRef}
+                                    lineBottomRef={lineBottomRef}
+                                />
+                            </div>
 
-                            <span
-                                aria-hidden="true"
-                                className="nav-bar-reveal hidden h-5 w-[1px] bg-foreground/20 lg:block"
-                            />
-
-                            <ul className="nav-bar-reveal hidden items-center gap-4 lg:flex xl:gap-8">
+                            <ul className="hidden items-center gap-6 lg:flex xl:gap-8">
                                 {NAV_LINKS.map((item) => {
                                     const active = isActiveLink(item.href);
                                     return (
@@ -492,20 +420,18 @@ const Navbar = () => {
                                                     if (item.href === '/shop') clearShopFilters();
                                                 }}
                                                 aria-current={active ? 'page' : undefined}
-                                                className={`group relative inline-flex items-baseline py-1.5 text-sm tracking-[0.08em] lowercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground ${
-                                                    active
-                                                        ? 'font-semibold text-foreground'
-                                                        : 'font-medium text-foreground/70 hover:text-foreground'
-                                                }`}
+                                                className={`group relative py-1 text-xs tracking-[0.1em] lowercase transition-colors ${active
+                                                    ? 'font-semibold text-foreground'
+                                                    : 'font-medium text-foreground/70 hover:text-foreground'
+                                                    }`}
                                             >
                                                 <span>{item.label}</span>
                                                 <span
                                                     aria-hidden="true"
-                                                    className={`absolute right-0 bottom-0 left-0 h-[1.5px] origin-left bg-foreground transition-transform duration-300 ${
-                                                        active
-                                                            ? 'scale-x-100'
-                                                            : 'scale-x-0 group-hover:scale-x-100'
-                                                    }`}
+                                                    className={`absolute right-0 bottom-0 left-0 h-[1px] origin-left bg-foreground transition-transform duration-300 ${active
+                                                        ? 'scale-x-100'
+                                                        : 'scale-x-0 group-hover:scale-x-100'
+                                                        }`}
                                                 />
                                             </TransitionLink>
                                         </li>
@@ -516,7 +442,7 @@ const Navbar = () => {
                                     <li>
                                         <TransitionLink
                                             href="/admin"
-                                            className="inline-flex items-center border border-foreground/35 px-3 py-1 text-xs font-semibold tracking-[0.1em] lowercase text-foreground transition-colors hover:bg-foreground hover:text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                                            className="text-xs font-semibold tracking-[0.1em] lowercase text-foreground/80 underline underline-offset-4 transition-colors hover:text-foreground"
                                         >
                                             admin
                                         </TransitionLink>
@@ -525,59 +451,49 @@ const Navbar = () => {
                             </ul>
                         </div>
 
-                        {/* Right Zone: Wide Search Bar Trigger, Framed Wishlist/Bag, Auth, Mobile Trigger */}
-                        <div className="nav-bar-reveal flex shrink-0 items-center gap-1.5 min-[375px]:gap-2 sm:gap-2.5 xl:gap-3.5">
-                            {/* Tablet & Desktop Wide Inline Search Bar Trigger */}
-                            <button
-                                type="button"
-                                onClick={handleOpenSearch}
-                                aria-label="Open search"
-                                className="hidden h-10 w-44 cursor-pointer items-center justify-between gap-3 border border-foreground/25 bg-foreground/[0.08] px-3.5 text-xs tracking-[0.06em] lowercase text-foreground/80 transition-colors hover:border-foreground/60 hover:bg-foreground/[0.14] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:inline-flex lg:w-40 xl:w-64"
+                        {/* Center: Brand Wordmark */}
+                        <div className="nav-bar-reveal flex justify-center">
+                            <TransitionLink
+                                href="/"
+                                onClick={handleLogoClick}
+                                className="font-syne text-base font-bold uppercase tracking-[0.18em] text-foreground transition-opacity hover:opacity-80 sm:text-lg xl:text-xl"
                             >
-                                <span className="inline-flex items-center gap-2 truncate">
-                                    <Search className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
-                                    <span className="truncate">search archive...</span>
-                                </span>
-                                <kbd className="hidden border border-foreground/20 px-1.5 py-0.5 font-mono text-[10px] leading-none text-foreground/60 xl:inline-block">
-                                    ⌘K
-                                </kbd>
-                            </button>
+                                {NAV_CONFIG.brand}
+                            </TransitionLink>
+                        </div>
 
-                            {/* Phone Compact Search Trigger */}
+                        {/* Right: Clean Borderless Utility Actions */}
+                        <div className="nav-bar-reveal flex items-center justify-end gap-3 sm:gap-5">
+                            {/* Search */}
                             <button
                                 type="button"
-                                onClick={handleOpenSearch}
-                                onPointerEnter={handleIconEnter}
-                                onPointerLeave={handleIconLeave}
-                                aria-label="Open search"
-                                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-foreground/25 text-foreground transition-colors hover:border-foreground/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:hidden"
+                                onClick={() => {
+                                    closeMenu();
+                                    setIsSearchOpen(true);
+                                }}
+                                aria-label="Search"
+                                className="inline-flex cursor-pointer items-center gap-1.5 py-1 text-xs font-medium tracking-[0.08em] lowercase text-foreground/85 transition-colors hover:text-foreground"
                             >
-                                <Search className="nav-action-icon h-4 w-4" strokeWidth={1.7} />
+                                <Search className="h-[18px] w-[18px]" strokeWidth={1.6} />
+                                <span className="hidden lg:inline">search</span>
                             </button>
 
                             {/* Wishlist */}
                             <TransitionLink
                                 href="/wishlist"
                                 onClick={closeMenu}
-                                onPointerEnter={handleIconEnter}
-                                onPointerLeave={handleIconLeave}
-                                aria-label={`Wishlist${wishlistCount > 0 ? ` (${wishlistCount} items)` : ''}`}
-                                className={`relative inline-flex h-9 w-9 items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:h-10 sm:w-10 ${
-                                    isActiveLink('/wishlist')
-                                        ? 'border-foreground bg-foreground/15 text-foreground'
-                                        : 'border-foreground/25 text-foreground hover:border-foreground/60'
-                                }`}
+                                aria-label={`Wishlist${wishlistCount > 0 ? ` (${wishlistCount})` : ''}`}
+                                className="relative inline-flex items-center py-1 text-foreground/85 transition-colors hover:text-foreground"
                             >
                                 <Heart
-                                    className={`nav-action-icon h-4 w-4 ${
-                                        wishlistCount > 0 ? 'fill-current' : ''
-                                    }`}
-                                    strokeWidth={1.7}
+                                    className={`h-[18px] w-[18px] ${wishlistCount > 0 ? 'fill-current' : ''
+                                        }`}
+                                    strokeWidth={1.6}
                                 />
                                 {wishlistCount > 0 && (
                                     <span
                                         ref={wishlistBadgeRef}
-                                        className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-foreground px-1 text-[10px] font-bold leading-none tabular-nums text-secondary ring-2 ring-secondary"
+                                        className="ml-0.5 text-[10px] font-semibold tabular-nums text-foreground"
                                     >
                                         {wishlistCount > 99 ? '99+' : wishlistCount}
                                     </span>
@@ -587,30 +503,29 @@ const Navbar = () => {
                             {/* Bag */}
                             <button
                                 type="button"
-                                onClick={handleCartClick}
-                                onPointerEnter={handleIconEnter}
-                                onPointerLeave={handleIconLeave}
-                                aria-label={`Shopping bag${cartCount > 0 ? ` (${cartCount} items)` : ''}`}
-                                className="relative inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-foreground/25 text-foreground transition-colors hover:border-foreground/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:h-10 sm:w-10"
+                                onClick={() => {
+                                    closeMenu();
+                                    openCart();
+                                }}
+                                aria-label={`Bag${cartCount > 0 ? ` (${cartCount})` : ''}`}
+                                className="relative inline-flex cursor-pointer items-center gap-1 py-1 text-xs font-medium tracking-[0.08em] lowercase text-foreground/85 transition-colors hover:text-foreground"
                             >
-                                <ShoppingBag
-                                    className="nav-action-icon h-4 w-4"
-                                    strokeWidth={1.7}
-                                />
+                                <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.6} />
+                                <span className="hidden lg:inline">bag</span>
                                 {cartCount > 0 && (
                                     <span
                                         ref={cartBadgeRef}
-                                        className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-foreground px-1 text-[10px] font-bold leading-none tabular-nums text-secondary ring-2 ring-secondary"
+                                        className="text-[10px] font-semibold tabular-nums text-foreground"
                                     >
-                                        {cartCount > 99 ? '99+' : cartCount}
+                                        ({cartCount > 99 ? '99+' : cartCount})
                                     </span>
                                 )}
                             </button>
 
-                            {/* Desktop Auth Controls */}
-                            <div className="hidden items-center gap-2.5 border-l border-foreground/20 pl-2.5 lg:flex xl:gap-3 xl:pl-3.5">
+                            {/* Desktop Account */}
+                            <div className="hidden items-center gap-3 border-l border-foreground/20 pl-4 lg:flex">
                                 {!isInitialized ? (
-                                    <div className="h-9 w-24 animate-pulse bg-foreground/15" />
+                                    <div className="h-4 w-16 animate-pulse bg-foreground/15" />
                                 ) : user ? (
                                     <div className="flex items-center gap-2.5">
                                         <UserAvatar
@@ -620,7 +535,7 @@ const Navbar = () => {
                                         />
                                         <span
                                             title={displayName ?? undefined}
-                                            className="hidden max-w-28 truncate text-xs font-medium tracking-[0.04em] lowercase text-foreground/90 xl:inline"
+                                            className="hidden max-w-24 truncate text-xs font-medium lowercase text-foreground/90 xl:inline"
                                         >
                                             {displayName}
                                         </span>
@@ -629,54 +544,33 @@ const Navbar = () => {
                                             disabled={isLoggingOut}
                                             onClick={() => logout(undefined)}
                                             aria-label="Logout"
-                                            className="inline-flex h-10 cursor-pointer items-center gap-1.5 border border-foreground/30 px-3 text-xs font-semibold tracking-[0.08em] lowercase text-foreground transition-colors hover:bg-foreground hover:text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:opacity-50 xl:px-3.5"
+                                            className="cursor-pointer text-foreground/70 transition-colors hover:text-foreground disabled:opacity-50"
                                         >
-                                            <LogOut className="h-3.5 w-3.5" />
-                                            <span className="hidden xl:inline">
-                                                {isLoggingOut ? '...' : 'logout'}
-                                            </span>
+                                            <LogOut className="h-4 w-4" strokeWidth={1.6} />
                                         </button>
                                     </div>
                                 ) : (
-                                    <div className="flex items-center gap-2 xl:gap-2.5">
-                                        <TransitionLink
-                                            href="/login"
-                                            className="px-2 py-2 text-xs font-medium tracking-[0.08em] lowercase text-foreground/85 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground xl:px-2.5"
-                                        >
-                                            sign in
-                                        </TransitionLink>
-                                        <TransitionLink
-                                            href="/register"
-                                            className="inline-flex h-10 items-center border border-foreground bg-foreground px-3.5 text-xs font-semibold tracking-[0.1em] lowercase text-secondary transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground xl:px-4"
-                                        >
-                                            register
-                                        </TransitionLink>
-                                    </div>
+                                    <TransitionLink
+                                        href="/login"
+                                        className="text-xs font-medium tracking-[0.08em] lowercase text-foreground/85 transition-colors hover:text-foreground"
+                                    >
+                                        sign in
+                                    </TransitionLink>
                                 )}
-                            </div>
-
-                            {/* Mobile / Tablet Hamburger Trigger */}
-                            <div className="lg:hidden">
-                                <HamburgerButton
-                                    isOpen={isOpen}
-                                    onToggle={toggleMenu}
-                                    lineTopRef={lineTopRef}
-                                    lineBottomRef={lineBottomRef}
-                                />
                             </div>
                         </div>
                     </div>
 
-                    {/* Bottom Architectural Hairline */}
+                    {/* Subtle Bottom Hairline */}
                     <div
                         ref={ruleRef}
                         aria-hidden="true"
-                        className="absolute right-0 bottom-0 left-0 h-[1px] bg-foreground/20"
+                        className="absolute right-0 bottom-0 left-0 h-[1px] bg-foreground/15"
                     />
                 </div>
 
-                {/* Mobile & Tablet Dropdown Panel */}
-                <div className="pointer-events-none flex w-full justify-end lg:hidden">
+                {/* Mobile & Tablet Menu Panel */}
+                <div className="pointer-events-none flex w-full justify-start lg:hidden">
                     <div className="w-full sm:w-[360px]">
                         <NavDropdown
                             dropdownRef={dropdownRef}
@@ -687,7 +581,6 @@ const Navbar = () => {
                 </div>
             </nav>
 
-            {/* Redesigned Editorial Search Overlay */}
             <NavSearchOverlay
                 isOpen={isSearchOpen}
                 onClose={() => setIsSearchOpen(false)}
