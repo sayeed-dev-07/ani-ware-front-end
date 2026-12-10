@@ -13,11 +13,33 @@ interface EditorialActionButtonProps {
     href?: string;
     onClick?: () => void;
     disabled?: boolean;
-    variant?: 'primary' | 'outline';
+    variant?: 'primary' | 'outline' | 'light' | 'light-outline';
     icon?: React.ReactNode;
     className?: string;
     ariaLabel?: string;
 }
+
+const VARIANT_CLASSES: Record<
+    NonNullable<EditorialActionButtonProps['variant']>,
+    { button: string; text: string }
+> = {
+    primary: {
+        button: 'border border-background bg-background text-foreground',
+        text: 'text-foreground',
+    },
+    outline: {
+        button: 'border border-background/35 bg-transparent text-background',
+        text: 'text-background',
+    },
+    light: {
+        button: 'border border-foreground bg-foreground text-secondary',
+        text: 'text-secondary',
+    },
+    'light-outline': {
+        button: 'border border-foreground/60 bg-transparent text-foreground',
+        text: 'text-foreground',
+    },
+};
 
 const EditorialActionButton = ({
     label,
@@ -31,14 +53,12 @@ const EditorialActionButton = ({
 }: EditorialActionButtonProps) => {
     const wrapRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLElement>(null);
-    const curtainRef = useRef<HTMLSpanElement>(null);
     const labelTopRef = useRef<HTMLSpanElement>(null);
     const labelBottomRef = useRef<HTMLSpanElement>(null);
     const arrowOutRef = useRef<HTMLSpanElement>(null);
     const arrowInRef = useRef<HTMLSpanElement>(null);
 
-    const isPrimary = variant === 'primary';
-    const hoverTextClass = isPrimary ? 'text-foreground' : 'text-background';
+    const variantStyle = VARIANT_CLASSES[variant];
 
     useGSAP(
         () => {
@@ -70,12 +90,11 @@ const EditorialActionButton = ({
             trigger.addEventListener('pointerup', onUp);
             trigger.addEventListener('pointercancel', onUp);
 
-            // Hover animation strictly on md+ (768px+) pointer/mouse devices
+            // Hover animation strictly on md+ (768px+) pointer/mouse devices (motion only, no color change)
             const mm = gsap.matchMedia();
 
             mm.add('(min-width: 768px) and (hover: hover) and (pointer: fine)', () => {
                 if (
-                    !curtainRef.current ||
                     !labelTopRef.current ||
                     !labelBottomRef.current ||
                     !arrowOutRef.current ||
@@ -84,7 +103,6 @@ const EditorialActionButton = ({
                     return;
                 }
 
-                gsap.set(curtainRef.current, { yPercent: 102, force3D: true });
                 gsap.set(labelTopRef.current, { yPercent: 0, force3D: true });
                 gsap.set(labelBottomRef.current, { yPercent: 125, force3D: true });
                 gsap.set(arrowOutRef.current, { x: 0, y: 0, opacity: 1, force3D: true });
@@ -93,16 +111,6 @@ const EditorialActionButton = ({
                 const hoverTl = gsap.timeline({ paused: true });
 
                 hoverTl
-                    .to(
-                        curtainRef.current,
-                        {
-                            yPercent: 0,
-                            duration: 0.36,
-                            ease: 'power3.inOut',
-                            force3D: true,
-                        },
-                        0
-                    )
                     .to(
                         labelTopRef.current,
                         {
@@ -178,22 +186,12 @@ const EditorialActionButton = ({
         { scope: wrapRef, dependencies: [disabled] }
     );
 
-    const sharedClasses = `relative isolate inline-flex min-h-11 cursor-pointer items-center justify-center gap-2.5 overflow-hidden rounded-full px-6 py-2.5 text-sm font-semibold tracking-wide lowercase transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:opacity-50 ${isPrimary
-        ? 'border border-background bg-background text-foreground'
-        : 'border border-background/25 bg-transparent text-background md:hover:border-background'
-        } ${className}`;
+    const sharedClasses = `relative isolate inline-flex min-h-11 cursor-pointer items-center justify-center gap-2.5 overflow-hidden rounded-full px-6 py-2.5 text-sm font-semibold tracking-wide lowercase select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:opacity-50 ${variantStyle.button} ${className}`;
 
     const glyph = icon ?? <ArrowUpRight className="h-4 w-4" strokeWidth={1.8} />;
 
     const innerContent = (
         <>
-            <span
-                ref={curtainRef}
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 z-0 hidden translate-y-full will-change-transform md:block ${isPrimary ? 'bg-secondary' : 'bg-background/[0.07]'
-                    }`}
-            />
-
             <span className="relative z-10 inline-block overflow-hidden py-0.5 leading-[1.15]">
                 <span ref={labelTopRef} className="block will-change-transform">
                     {label}
@@ -201,7 +199,7 @@ const EditorialActionButton = ({
                 <span
                     ref={labelBottomRef}
                     aria-hidden="true"
-                    className={`pointer-events-none absolute inset-x-0 top-0 hidden py-0.5 leading-[1.15] will-change-transform md:block ${hoverTextClass}`}
+                    className={`pointer-events-none absolute inset-x-0 top-0 hidden py-0.5 leading-[1.15] will-change-transform md:block ${variantStyle.text}`}
                 >
                     {label}
                 </span>
@@ -217,7 +215,7 @@ const EditorialActionButton = ({
                 <span
                     ref={arrowInRef}
                     aria-hidden="true"
-                    className={`pointer-events-none absolute hidden items-center justify-center will-change-transform md:inline-flex ${hoverTextClass}`}
+                    className={`pointer-events-none absolute hidden items-center justify-center will-change-transform md:inline-flex ${variantStyle.text}`}
                 >
                     {glyph}
                 </span>

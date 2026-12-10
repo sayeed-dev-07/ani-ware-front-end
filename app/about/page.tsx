@@ -1,15 +1,10 @@
-import AnimatedButton from '@/components/shared/AnimatedButton';
-import { TransitionLink } from '@/components/shared/TransitionLink';
 import React from 'react';
+import AboutSection from './_components/AboutSection';
 
 const page = () => {
     return (
-        <div className='h-dvh bg-foreground text-background w-full flex items-center justify-center font-syne'>
-            hello from about
-
-            <TransitionLink href="/">
-                <AnimatedButton text="Home" />
-            </TransitionLink>
+        <div>
+            <AboutSection />
         </div>
     );
 };
