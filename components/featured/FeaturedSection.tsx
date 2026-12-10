@@ -7,7 +7,7 @@ import { useGSAP } from '@gsap/react';
 import { ArrowUpRight, Loader2, RefreshCw } from 'lucide-react';
 import HoverLink from '@/components/shared/HoverLink';
 import ProductCard from '@/components/product/ProductCard';
-import { useProducts } from '@/hooks/useProducts';
+import { useMixedProducts } from '@/hooks/useProducts';
 import { mapApiProductToCard } from '@/lib/product-card';
 import BlockRevealText from '../shared/BlockRevealText';
 
@@ -17,13 +17,12 @@ const FeaturedSection = () => {
     const sectionRef = useRef<HTMLElement>(null);
     const gridRef = useRef<HTMLDivElement>(null);
 
-    const { data, isLoading, isFetching, isError, refetch } = useProducts({
+    const { data, isLoading, isFetching, isError, refetch } = useMixedProducts({
         isFeatured: true,
-        limit: 4,
     });
 
     const products = useMemo(
-        () => (data?.data ?? []).map(mapApiProductToCard),
+        () => (data?.data ?? []).slice(0, 4).map(mapApiProductToCard),
         [data]
     );
 

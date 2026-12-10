@@ -1,11 +1,19 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+    keepPreviousData,
+    useMutation,
+    useQuery,
+    useQueryClient,
+} from '@tanstack/react-query';
+import { queryKeys } from '@/lib/query-keys';
 import { adminService, type OrderStatus } from '@/services/admin.service';
 import type { ProductCategory } from '@/types/product';
 
 export const adminKeys = {
     products: (page: number, search: string, category: ProductCategory | 'ALL' = 'ALL') =>
         ['admin', 'products', page, search, category] as const,
-    orders: (status: OrderStatus | 'ALL') => ['admin', 'orders', status] as const,
+    orders: (status: OrderStatus | 'ALL', page = 1, limit = 20) =>
+        queryKeys.orders.adminList({ status, page, limit }),
+    orderDetail: (id: string) => ['orders', 'admin', 'detail', id] as const,
 };
 
 export function useAdminProducts(
@@ -55,10 +63,26 @@ export function useDeleteProduct() {
     });
 }
 
-export function useAdminOrders(status: OrderStatus | 'ALL' = 'ALL') {
+export function useAdminOrders(
+    status: OrderStatus | 'ALL' = 'ALL',
+    page = 1,
+    limit = 20
+) {
     return useQuery({
-        queryKey: adminKeys.orders(status),
-        queryFn: () => adminService.getOrders(status),
+        queryKey: adminKeys.orders(status, page, limit),
+        queryFn: () => adminService.getOrders({ status, page, limit }),
+        placeholderData: keepPreviousData,
+    });
+}
+
+export function useAdminOrderById(orderId: string, enabled = true) {
+    return useQuery({
+        queryKey: adminKeys.orderDetail(orderId),
+        queryFn: async () => {
+            const res = await adminService.getOrderById(orderId);
+            return res.data;
+        },
+        enabled: Boolean(orderId) && enabled,
     });
 }
 
@@ -67,8 +91,12 @@ export function useUpdateOrderStatus() {
     return useMutation({
         mutationFn: ({ orderId, status }: { orderId: string; status: OrderStatus }) =>
             adminService.updateOrderStatus(orderId, status),
-        onSuccess: () => {
-            qc.invalidateQueries({ queryKey: ['admin', 'orders'] });
+        onSuccess: (_, { orderId }) => {
+            qc.invalidateQueries({ queryKey: queryKeys.orders.all });
+            qc.invalidateQueries({ queryKey: adminKeys.orderDetail(orderId) });
+            qc.invalidateQueries({ queryKey: queryKeys.orders.detail(orderId) });
+            qc.invalidateQueries({ queryKey: queryKeys.products.all });
+            qc.invalidateQueries({ queryKey: ['admin', 'products'] });
         },
     });
 }

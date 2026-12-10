@@ -1,36 +1,22 @@
 import { apiFetch } from '@/lib/api';
 import type { ApiProduct, ProductCategory, ProductsListResponse } from '@/types/product';
+import {
+    ORDER_STATUSES,
+    type ApiOrder,
+    type ApiOrderItem,
+    type OrderDetailResponse,
+    type OrderMutationResponse,
+    type OrderStatus,
+    type OrdersListResponse,
+} from '@/types/order';
 
-export type OrderStatus =
-    | 'PENDING'
-    | 'CONFIRMED'
-    | 'PROCESSING'
-    | 'SHIPPED'
-    | 'DELIVERED'
-    | 'CANCELLED';
+export { ORDER_STATUSES };
+export type { ApiOrder, ApiOrderItem, OrderStatus };
 
-export interface ApiOrderItem {
-    id: string;
-    quantity: number;
-    unitPrice: number;
-    productVariant: {
-        sku: string;
-        size: string;
-        color?: string | null;
-        product: { name: string; slug: string; images: string[] };
-    };
-}
-
-export interface ApiOrder {
-    id: string;
-    orderNumber?: string;
-    status: OrderStatus;
-    totalAmount: number;
-    customerName?: string;
-    customerEmail?: string;
-    shippingAddress?: string;
-    createdAt: string;
-    items: ApiOrderItem[];
+export interface AdminOrderFilters {
+    status?: OrderStatus | 'ALL';
+    page?: number;
+    limit?: number;
 }
 
 export const adminService = {
@@ -71,14 +57,24 @@ export const adminService = {
         }),
 
     // Orders
-    getOrders: (status?: OrderStatus | 'ALL') => {
-        const qs = status && status !== 'ALL' ? `?status=${status}` : '';
-        return apiFetch<{ success: boolean; data: ApiOrder[] }>(`/api/orders${qs}`);
+    getOrders: ({ status = 'ALL', page = 1, limit = 20 }: AdminOrderFilters = {}) => {
+        const params = new URLSearchParams({
+            page: String(page),
+            limit: String(limit),
+            ...(status && status !== 'ALL' && { status }),
+        });
+        return apiFetch<OrdersListResponse>(`/api/orders/all?${params.toString()}`);
     },
 
+    getOrderById: (orderId: string) =>
+        apiFetch<OrderDetailResponse>(`/api/orders/${encodeURIComponent(orderId)}`),
+
     updateOrderStatus: (orderId: string, status: OrderStatus) =>
-        apiFetch<{ success: boolean; data: ApiOrder }>(`/api/orders/${orderId}/status`, {
-            method: 'PATCH',
-            body: JSON.stringify({ status }),
-        }),
+        apiFetch<OrderMutationResponse>(
+            `/api/orders/${encodeURIComponent(orderId)}/status`,
+            {
+                method: 'PATCH',
+                body: JSON.stringify({ status }),
+            }
+        ),
 };

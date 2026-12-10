@@ -7,7 +7,7 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { Loader2, RefreshCw, X } from 'lucide-react';
 
-import { useProducts } from '@/hooks/useProducts';
+import { useMixedProducts, useProducts } from '@/hooks/useProducts';
 import { mapApiProductToCard } from '@/lib/product-card';
 import {
     buildShopQueryString,
@@ -252,20 +252,49 @@ const ShopClient = () => {
         [page, activeCategory, debouncedSearch, selectedSizes, onlyNew, onlySale, sortBy]
     );
 
-    const { data, isLoading, isError, isFetching, isPlaceholderData, refetch } =
-        useProducts(filters);
+    const shouldMixCategories = activeCategory === 'ALL' && sortBy === 'featured';
 
-    const products = useMemo(
-        () => (data?.data ?? []).map(mapApiProductToCard),
-        [data?.data]
+    const mixedFilters = useMemo(
+        () => ({
+            ...(debouncedSearch && { search: debouncedSearch }),
+            ...(selectedSizes.length > 0 && { size: selectedSizes }),
+            ...(onlyNew && { isNewArrival: true }),
+            ...(onlySale && { isHotSale: true }),
+        }),
+        [debouncedSearch, selectedSizes, onlyNew, onlySale]
     );
 
-    const meta = data?.meta;
-    const totalCount = meta?.total ?? products.length;
-    const totalPages = meta?.totalPages ?? Math.max(1, Math.ceil(totalCount / PAGE_LIMIT));
-    const currentPage = meta?.currentPage ?? page;
+    const paginatedQuery = useProducts(filters, { enabled: !shouldMixCategories });
+    const mixedQuery = useMixedProducts(mixedFilters, { enabled: shouldMixCategories });
+
+    const activeQuery = shouldMixCategories ? mixedQuery : paginatedQuery;
+    const { data, isLoading, isError, isFetching, isPlaceholderData, refetch } =
+        activeQuery;
+
+    const allProducts = useMemo(() => data?.data ?? [], [data?.data]);
+
+    const totalCount = shouldMixCategories
+        ? allProducts.length
+        : (data?.meta?.total ?? allProducts.length);
+    const totalPages = shouldMixCategories
+        ? Math.max(1, Math.ceil(totalCount / PAGE_LIMIT))
+        : (data?.meta?.totalPages ?? Math.max(1, Math.ceil(totalCount / PAGE_LIMIT)));
+    const currentPage = shouldMixCategories
+        ? Math.max(1, Math.min(page, totalPages))
+        : (data?.meta?.currentPage ?? page);
+
+    const products = useMemo(() => {
+        const slice = shouldMixCategories
+            ? allProducts.slice(
+                  (currentPage - 1) * PAGE_LIMIT,
+                  currentPage * PAGE_LIMIT
+              )
+            : allProducts;
+        return slice.map(mapApiProductToCard);
+    }, [shouldMixCategories, allProducts, currentPage]);
+
     const isInitialLoading = isLoading && products.length === 0;
-    const isPageSwitching = isFetching && isPlaceholderData;
+    const isPageSwitching = !shouldMixCategories && isFetching && isPlaceholderData;
 
     // Stagger cards cleanly whenever a new page or filter result settles
     useGSAP(

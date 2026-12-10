@@ -7,7 +7,7 @@ import { useGSAP } from '@gsap/react';
 import { ArrowUpRight, Loader2, Search, X } from 'lucide-react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
 import { usePageTransition } from '@/providers/TransitionProvider';
-import { useProducts } from '@/hooks/useProducts';
+import { useMixedProducts, useProducts } from '@/hooks/useProducts';
 import { resolveColorHex } from '@/lib/product-card';
 import { useShopFilterStore } from '@/stores/useShopFilterStore';
 
@@ -63,11 +63,18 @@ const NavSearchOverlay = ({ isOpen, onClose }: NavSearchOverlayProps) => {
 
     const activeDebouncedQuery = trimmedQuery ? debouncedQuery : '';
 
-    const { data, isLoading, isFetching, isError } = useProducts(
-        activeDebouncedQuery
-            ? { search: activeDebouncedQuery, limit: 8 }
-            : { isFeatured: true, limit: 4 }
+    const searchQueryResult = useProducts(
+        { search: activeDebouncedQuery, limit: 8 },
+        { enabled: Boolean(activeDebouncedQuery) }
     );
+    const featuredPreviewQuery = useMixedProducts(
+        { isFeatured: true },
+        { enabled: !activeDebouncedQuery }
+    );
+
+    const { data, isLoading, isFetching, isError } = activeDebouncedQuery
+        ? searchQueryResult
+        : featuredPreviewQuery;
 
     const isSearching =
         Boolean(trimmedQuery) &&

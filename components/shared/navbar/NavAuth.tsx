@@ -34,30 +34,40 @@ const NavAuth = ({ onSelect }: NavAuthProps) => {
                     <div className="h-4 w-14 animate-pulse bg-foreground/10" />
                 </div>
             ) : user ? (
-                <div className="flex items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                        <UserAvatar
-                            src={user.avatarUrl}
-                            name={displayName}
-                            size="sm"
-                        />
-                        <span
-                            title={displayName ?? undefined}
-                            className="truncate text-sm font-medium lowercase text-foreground"
+                <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                            <UserAvatar
+                                src={user.avatarUrl}
+                                name={displayName}
+                                size="sm"
+                            />
+                            <span
+                                title={displayName ?? undefined}
+                                className="truncate text-sm font-medium lowercase text-foreground"
+                            >
+                                {displayName}
+                            </span>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={handleLogout}
+                            disabled={isPending}
+                            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium tracking-[0.08em] lowercase text-foreground/75 transition-colors hover:text-foreground disabled:opacity-50"
                         >
-                            {displayName}
-                        </span>
+                            <span>{isPending ? '...' : 'logout'}</span>
+                            <LogOut className="h-3.5 w-3.5" strokeWidth={1.6} />
+                        </button>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={handleLogout}
-                        disabled={isPending}
-                        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium tracking-[0.08em] lowercase text-foreground/75 transition-colors hover:text-foreground disabled:opacity-50"
+                    <TransitionLink
+                        href="/orders"
+                        onClick={onSelect}
+                        className="flex h-9 w-full items-center justify-center border border-foreground/25 text-xs font-semibold tracking-[0.1em] lowercase text-foreground transition-colors hover:border-foreground"
                     >
-                        <span>{isPending ? '...' : 'logout'}</span>
-                        <LogOut className="h-3.5 w-3.5" strokeWidth={1.6} />
-                    </button>
+                        my orders
+                    </TransitionLink>
                 </div>
             ) : (
                 <div className="flex items-center gap-3">

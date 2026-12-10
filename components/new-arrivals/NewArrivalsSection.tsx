@@ -7,7 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
 import { ArrowUpRight, Loader2, RefreshCw } from 'lucide-react';
-import { useProducts } from '@/hooks/useProducts';
+import { useMixedProducts } from '@/hooks/useProducts';
 import type { ApiProduct } from '@/types/product';
 
 import ArrivalTile, { ArrivalItem } from './ArrivalTile';
@@ -93,9 +93,8 @@ const NewArrivalsSection = () => {
     const dressLineRef = useRef<HTMLSpanElement>(null);
     const dressArrowRef = useRef<SVGSVGElement>(null);
 
-    const { data, isLoading, isFetching, isError, refetch } = useProducts({
+    const { data, isLoading, isFetching, isError, refetch } = useMixedProducts({
         isNewArrival: true,
-        limit: 7,
     });
 
     const { left: leftCol, rightTop, rightBottom } = useMemo(
@@ -441,13 +440,15 @@ const NewArrivalsSection = () => {
 
                 {/* RIGHT COLUMN: Sticky Editorial Feature + Centered Lower Lockup */}
                 <div className="relative h-[82dvh] w-full overflow-hidden [contain:layout_paint] lg:sticky lg:top-0 lg:h-dvh">
-                    <Image
-                        src={NEW_ARRIVALS_RIGHT.image}
-                        alt={NEW_ARRIVALS_RIGHT.alt}
-                        fill
-                        sizes="(max-width: 1024px) 100vw, 36vw"
-                        className="arrival-panel-media object-cover object-[50%_20%]"
-                    />
+                    <div className="absolute inset-0">
+                        <Image
+                            src={NEW_ARRIVALS_RIGHT.image}
+                            alt={NEW_ARRIVALS_RIGHT.alt}
+                            fill
+                            sizes="(max-width: 1024px) 100vw, 36vw"
+                            className="arrival-panel-media object-cover object-[50%_20%]"
+                        />
+                    </div>
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/25" />
 
                     <div className="relative z-10 flex h-full flex-col items-center justify-end px-6 pb-16 text-center sm:pb-24 lg:pb-[16vh]">

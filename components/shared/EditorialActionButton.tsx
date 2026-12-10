@@ -38,6 +38,7 @@ const EditorialActionButton = ({
     const arrowInRef = useRef<HTMLSpanElement>(null);
 
     const isPrimary = variant === 'primary';
+    const hoverTextClass = isPrimary ? 'text-foreground' : 'text-background';
 
     useGSAP(
         () => {
@@ -179,7 +180,7 @@ const EditorialActionButton = ({
 
     const sharedClasses = `relative isolate inline-flex min-h-11 cursor-pointer items-center justify-center gap-2.5 overflow-hidden rounded-full px-6 py-2.5 text-sm font-semibold tracking-wide lowercase transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:opacity-50 ${isPrimary
         ? 'border border-background bg-background text-foreground'
-        : 'border border-background/25 bg-transparent text-background'
+        : 'border border-background/25 bg-transparent text-background md:hover:border-background'
         } ${className}`;
 
     const glyph = icon ?? <ArrowUpRight className="h-4 w-4" strokeWidth={1.8} />;
@@ -189,7 +190,7 @@ const EditorialActionButton = ({
             <span
                 ref={curtainRef}
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 z-0 hidden translate-y-full will-change-transform md:block ${isPrimary ? 'bg-secondary' : 'bg-background'
+                className={`pointer-events-none absolute inset-0 z-0 hidden translate-y-full will-change-transform md:block ${isPrimary ? 'bg-secondary' : 'bg-background/[0.07]'
                     }`}
             />
 
@@ -200,7 +201,7 @@ const EditorialActionButton = ({
                 <span
                     ref={labelBottomRef}
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 hidden py-0.5 leading-[1.15] text-foreground will-change-transform md:block"
+                    className={`pointer-events-none absolute inset-x-0 top-0 hidden py-0.5 leading-[1.15] will-change-transform md:block ${hoverTextClass}`}
                 >
                     {label}
                 </span>
@@ -216,7 +217,7 @@ const EditorialActionButton = ({
                 <span
                     ref={arrowInRef}
                     aria-hidden="true"
-                    className="pointer-events-none absolute hidden items-center justify-center text-foreground will-change-transform md:inline-flex"
+                    className={`pointer-events-none absolute hidden items-center justify-center will-change-transform md:inline-flex ${hoverTextClass}`}
                 >
                     {glyph}
                 </span>

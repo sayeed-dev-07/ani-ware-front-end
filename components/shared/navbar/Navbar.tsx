@@ -539,6 +539,12 @@ const Navbar = () => {
                                         >
                                             {displayName}
                                         </span>
+                                        <TransitionLink
+                                            href="/orders"
+                                            className="text-xs font-medium tracking-[0.08em] lowercase text-foreground/75 underline underline-offset-4 transition-colors hover:text-foreground"
+                                        >
+                                            orders
+                                        </TransitionLink>
                                         <button
                                             type="button"
                                             disabled={isLoggingOut}

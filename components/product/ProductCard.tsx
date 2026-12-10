@@ -443,7 +443,7 @@ const ProductCard = ({
             >
                 <TransitionLink
                     href={`/shop/${product.slug}`}
-                    className="block h-full w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                    className="relative block h-full w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                 >
                     <Image
                         ref={imgRef}
