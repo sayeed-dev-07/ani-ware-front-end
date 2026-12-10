@@ -144,14 +144,14 @@ const Footer = () => {
     return (
         <footer
             ref={footerRef}
-            className="relative z-10 w-full overflow-hidden bg-foreground px-6 pt-20 pb-8 text-background font-cabin select-none md:px-14 md:pt-28"
+            className="relative z-10 w-full overflow-hidden bg-foreground px-4 pt-12 pb-6 text-background font-cabin select-none md:px-14 md:pt-28 md:pb-8"
         >
-            <div className="footer-rule mb-14 h-[1px] w-full bg-background/15" />
+            <div className="footer-rule mb-8 h-[1px] w-full bg-background/15 md:mb-14" />
 
             {/* Top Grid: Drop Access + Navigation Columns */}
-            <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-10">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-10">
                 {/* Newsletter / Drop Access */}
-                <div className="footer-fade flex flex-col justify-between gap-8 lg:col-span-4">
+                <div className="footer-fade flex flex-col justify-between gap-6 md:gap-8 lg:col-span-4">
                     <div>
                         <BlockRevealText
                             as="p"
@@ -199,7 +199,7 @@ const Footer = () => {
                 </div>
 
                 {/* Link Columns */}
-                <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4 lg:col-span-8">
+                <div className="grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-4 md:gap-x-8 md:gap-y-10 lg:col-span-8">
                     {FOOTER_COLUMNS.map((column) => (
                         <div key={column.title} className="footer-fade">
                             <p className="mb-4 text-xs font-medium tracking-[0.16em] text-background/55">
@@ -227,7 +227,7 @@ const Footer = () => {
             </div>
 
             {/* Meta Bar */}
-            <div className="footer-fade mt-16 flex flex-col items-start justify-between gap-4 border-t border-background/15 pt-6 text-xs font-medium tracking-[0.12em] text-background/60 sm:flex-row sm:items-center">
+            <div className="footer-fade mt-10 flex flex-col items-start justify-between gap-3 border-t border-background/15 pt-5 text-xs font-medium tracking-[0.12em] text-background/60 sm:flex-row sm:items-center md:mt-16 md:gap-4 md:pt-6">
                 <span>© 2026 Aniwear Studio. All rights reserved.</span>
 
                 <button
@@ -245,7 +245,7 @@ const Footer = () => {
             {/* Full-Width Display Wordmark */}
             <div
                 ref={wordmarkWrapRef}
-                className="mt-10 overflow-hidden pt-2 [container-type:inline-size]"
+                className="mt-6 overflow-hidden pt-2 [container-type:inline-size] md:mt-10"
             >
                 <p
                     ref={wordmarkRef}

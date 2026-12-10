@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
 import { HeroSlide } from './heroData';
 
 interface HeroBackgroundProps {
@@ -33,14 +32,26 @@ const HeroBackground = ({
                         : 'z-0 [clip-path:inset(100%_0%_0%_0%)]'
                         }`}
                 >
-                    <Image
-                        src={slide.image}
-                        alt={slide.alt}
-                        fill
-                        priority={idx === 0}
-                        sizes="100vw"
-                        className="object-cover object-top md:object-[50%_20%]"
-                    />
+                    <picture className="block h-full w-full">
+                        <source
+                            media="(max-width: 639px)"
+                            srcSet={slide.mobileImage}
+                            type="image/webp"
+                        />
+                        <source
+                            media="(max-width: 1023px)"
+                            srcSet={slide.tabletImage}
+                            type="image/webp"
+                        />
+                        <img
+                            src={slide.image}
+                            alt={slide.alt}
+                            fetchPriority={idx === 0 ? 'high' : 'low'}
+                            loading={idx === 0 ? 'eager' : 'lazy'}
+                            decoding="async"
+                            className="h-full w-full object-cover object-top md:object-[50%_20%]"
+                        />
+                    </picture>
                 </div>
             ))}
 

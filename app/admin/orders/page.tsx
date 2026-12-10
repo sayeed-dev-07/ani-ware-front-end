@@ -65,7 +65,7 @@ export default function AdminOrdersPage() {
 
     return (
         <div>
-            <header className="mb-5 flex flex-col justify-between gap-3 border-b border-background/15 pb-4 lg:flex-row lg:items-end">
+            <header className="mb-5 flex flex-col justify-between gap-3 border-b border-background/15 pb-4 xl:flex-row xl:items-end">
                 <div>
                     <p className="text-xs tracking-[0.14em] text-background/55">
                         ( fulfillment )
@@ -127,8 +127,8 @@ export default function AdminOrdersPage() {
                 </p>
             ) : (
                 <>
-                    {/* Mobile & Tablet Card List (below lg so 7-column table never cramps on tablets) */}
-                    <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
+                    {/* Mobile & Tablet Card List (below xl so 7-column table never cramps beside sidebar) */}
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:hidden">
                         {orders.map((order) => {
                             const customer = getOrderCustomerInfo(order);
                             const itemCount = getOrderItemCount(order);
@@ -136,16 +136,16 @@ export default function AdminOrdersPage() {
                             return (
                                 <div
                                     key={order.id}
-                                    className="flex flex-col justify-between space-y-2.5 border border-background/15 bg-background/[0.02] p-3.5"
+                                    className="flex min-w-0 flex-col justify-between space-y-2.5 border border-background/15 bg-background/[0.02] p-3.5"
                                 >
-                                    <div className="flex items-start justify-between gap-2">
+                                    <div className="flex flex-wrap items-start justify-between gap-2">
                                         <div className="min-w-0">
                                             <Link
                                                 href={`/admin/orders/${order.id}`}
                                                 className="inline-flex items-center gap-1 font-syne text-base font-bold tabular-nums hover:underline"
                                             >
                                                 <span>{getOrderCode(order.id)}</span>
-                                                <ArrowUpRight className="h-3.5 w-3.5" />
+                                                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
                                             </Link>
                                             <p className="text-xs text-background/55 tabular-nums">
                                                 {formatOrderDate(order.createdAt)}
@@ -228,7 +228,7 @@ export default function AdminOrdersPage() {
                     </div>
 
                     {/* Desktop Table */}
-                    <div className="hidden overflow-x-auto border border-background/15 lg:block">
+                    <div className="hidden overflow-x-auto border border-background/15 xl:block">
                         <table className="w-full text-left text-sm">
                             <thead className="border-b border-background/15 bg-background/5 text-xs tracking-[0.08em] text-background/65">
                                 <tr>
@@ -330,7 +330,7 @@ export default function AdminOrdersPage() {
                     </div>
 
                     {totalPages > 1 && (
-                        <div className="mt-5 flex items-center justify-between border-t border-background/15 pt-4 text-xs sm:text-sm">
+                        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-background/15 pt-4 text-xs sm:text-sm">
                             <button
                                 type="button"
                                 disabled={!meta?.hasPrevPage || isFetching}

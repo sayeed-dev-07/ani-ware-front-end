@@ -83,10 +83,10 @@ const FeaturedSection = () => {
     return (
         <section
             ref={sectionRef}
-            className="relative z-10 w-full bg-foreground px-4 py-20 text-background font-cabin md:px-14 md:py-28"
+            className="relative z-10 w-full bg-foreground px-4 py-10 text-background font-cabin md:px-14 md:py-28"
         >
             {/* Section Header */}
-            <div className="mb-10 flex flex-col items-start justify-between gap-6 border-b border-background/15 pb-6 sm:flex-row sm:items-end">
+            <div className="mb-7 flex flex-col items-start justify-between gap-4 border-b border-background/15 pb-4 sm:flex-row sm:items-end md:mb-10 md:gap-6 md:pb-6">
                 <div>
                     <BlockRevealText
                         as="p"
@@ -116,7 +116,7 @@ const FeaturedSection = () => {
                         <Loader2 className="h-4 w-4 animate-spin" />
                         <span>Loading featured pieces...</span>
                     </div>
-                    <div className="grid grid-cols-1 gap-x-2 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-x-2 gap-y-7 sm:grid-cols-2 md:gap-y-10 lg:grid-cols-4">
                         {Array.from({ length: 4 }).map((_, idx) => (
                             <div key={idx} className="space-y-3">
                                 <div className="aspect-[3/4] w-full animate-pulse bg-background/10" />
@@ -152,7 +152,7 @@ const FeaturedSection = () => {
             ) : (
                 <div
                     ref={gridRef}
-                    className="featured-grid grid grid-cols-1 gap-x-2 gap-y-10 sm:grid-cols-2 lg:grid-cols-4"
+                    className="featured-grid grid grid-cols-1 gap-x-2 gap-y-7 sm:grid-cols-2 md:gap-y-10 lg:grid-cols-4"
                 >
                     {products.map((product) => (
                         <ProductCard key={product.id} product={product} />

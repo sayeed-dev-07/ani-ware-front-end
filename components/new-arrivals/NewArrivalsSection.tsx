@@ -12,6 +12,7 @@ import type { ApiProduct } from '@/types/product';
 
 import ArrivalTile, { ArrivalItem } from './ArrivalTile';
 import BlockRevealText from '../shared/BlockRevealText';
+import ResponsiveVideo from '../shared/ResponsiveVideo';
 import { TransitionLink } from '../shared/TransitionLink';
 import EditorialCtaButton from './EditorialCtaButton';
 
@@ -22,6 +23,8 @@ const NEW_ARRIVALS_LEFT = {
     eyebrow: 'daily luxe',
     title: 'the archive knit series',
     video: '/video2.mp4',
+    mobileVideo: '/video2-mobile.mp4',
+    poster: '/images/video2-poster.webp',
     taglineLines: ['built for', 'everyday', 'form.'],
     descriptionLines: [
         'luxury isn’t always',
@@ -33,6 +36,8 @@ const NEW_ARRIVALS_LEFT = {
 
 const DRESS_REEL_FEATURE = {
     src: '/video1.mp4',
+    mobileSrc: '/video1-mobile.mp4',
+    poster: '/images/video1-poster.webp',
     href: '/shop?category=DRESS',
     index: '04',
     label: 'dresss',
@@ -267,14 +272,10 @@ const NewArrivalsSection = () => {
             <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.9fr_1.15fr]">
                 {/* LEFT COLUMN: Sticky Video Feature (/video2.mp4) + Editorial Text Overlay */}
                 <div className="relative h-[82dvh] w-full overflow-hidden [contain:layout_paint] lg:sticky lg:top-0 lg:h-dvh">
-                    <video
-                        src={NEW_ARRIVALS_LEFT.video}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        preload="metadata"
-                        aria-hidden="true"
+                    <ResponsiveVideo
+                        desktopSrc={NEW_ARRIVALS_LEFT.video}
+                        mobileSrc={NEW_ARRIVALS_LEFT.mobileVideo}
+                        poster={NEW_ARRIVALS_LEFT.poster}
                         className="arrival-panel-media pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/35" />
@@ -394,13 +395,10 @@ const NewArrivalsSection = () => {
                                     aria-label="Explore dress collection"
                                     className="arrival-tile group relative block aspect-[9/16] w-full overflow-hidden bg-neutral-900"
                                 >
-                                    <video
-                                        src={DRESS_REEL_FEATURE.src}
-                                        autoPlay
-                                        loop
-                                        muted
-                                        playsInline
-                                        preload="metadata"
+                                    <ResponsiveVideo
+                                        desktopSrc={DRESS_REEL_FEATURE.src}
+                                        mobileSrc={DRESS_REEL_FEATURE.mobileSrc}
+                                        poster={DRESS_REEL_FEATURE.poster}
                                         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                                     />
 

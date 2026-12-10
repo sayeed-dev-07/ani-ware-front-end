@@ -339,7 +339,7 @@ export default function AdminProductsPage() {
                         <Loader2 className="h-4 w-4 animate-spin" />
                         <span>loading catalog...</span>
                     </div>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                         {Array.from({ length: 8 }).map((_, i) => (
                             <div key={i} className="h-32 w-full animate-pulse bg-background/10" />
                         ))}
@@ -381,14 +381,14 @@ export default function AdminProductsPage() {
                         {groupedCategories.map((group) => (
                             <section key={group.value} className="admin-cat-section">
                                 {/* Category Divider Header */}
-                                <div className="mb-4 flex items-center gap-3">
-                                    <span className="text-[11px] font-medium tracking-[0.16em] text-background/45 tabular-nums">
+                                <div className="mb-4 flex items-center gap-2.5 sm:gap-3">
+                                    <span className="shrink-0 text-[11px] font-medium tracking-[0.16em] text-background/45 tabular-nums">
                                         {group.index}
                                     </span>
-                                    <h3 className="font-syne text-lg font-bold tracking-tight sm:text-xl">
+                                    <h3 className="min-w-0 truncate font-syne text-lg font-bold tracking-tight sm:text-xl">
                                         {group.label}
                                     </h3>
-                                    <span className="text-xs font-medium text-background/50 tabular-nums">
+                                    <span className="shrink-0 text-xs font-medium text-background/50 tabular-nums">
                                         ({String(group.items.length).padStart(2, '0')})
                                     </span>
 
@@ -404,21 +404,21 @@ export default function AdminProductsPage() {
                                                 selectedCategory === group.value ? 'ALL' : group.value
                                             )
                                         }
-                                        className="cursor-pointer text-[11px] font-semibold tracking-[0.1em] text-background/60 transition-colors hover:text-background"
+                                        className="shrink-0 cursor-pointer whitespace-nowrap text-[11px] font-semibold tracking-[0.1em] text-background/60 transition-colors hover:text-background"
                                     >
                                         {selectedCategory === group.value ? 'show all' : 'focus'}
                                     </button>
                                 </div>
 
                                 {/* Compact Editorial Cards Grid */}
-                                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                                     {group.items.map((product) => (
                                         <article
                                             key={product.id}
-                                            className="group flex gap-3 border border-background/15 bg-background/[0.02] p-2.5 transition-colors hover:border-background/45"
+                                            className="group flex min-w-0 gap-3 border border-background/15 bg-background/[0.02] p-2.5 transition-colors hover:border-background/45"
                                         >
                                             {/* Compact 3:4 Portrait Thumbnail */}
-                                            <div className="relative aspect-[3/4] w-[72px] shrink-0 overflow-hidden bg-background/10">
+                                            <div className="relative aspect-[3/4] w-16 shrink-0 overflow-hidden bg-background/10 sm:w-[72px]">
                                                 {product.images[0] && (
                                                     <Image
                                                         src={product.images[0]}
@@ -491,17 +491,17 @@ export default function AdminProductsPage() {
                                                 </div>
 
                                                 {/* Bottom Action Row */}
-                                                <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-background/10 pt-2">
+                                                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-t border-background/10 pt-2">
                                                     <Link
                                                         href={`/shop/${product.slug}`}
                                                         target="_blank"
-                                                        className="inline-flex items-center gap-1 text-[11px] font-medium text-background/55 transition-colors hover:text-background"
+                                                        className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-background/55 transition-colors hover:text-background"
                                                     >
                                                         <span>view</span>
                                                         <ArrowUpRight className="h-3 w-3" />
                                                     </Link>
 
-                                                    <div className="flex items-center gap-1.5">
+                                                    <div className="flex shrink-0 items-center gap-1.5">
                                                         <button
                                                             type="button"
                                                             onClick={() => handleOpenEdit(product)}

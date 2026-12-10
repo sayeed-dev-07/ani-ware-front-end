@@ -89,7 +89,7 @@ const HeroPreviewBox = ({
                         }`}
                     >
                         <Image
-                            src={slide.image}
+                            src={slide.thumbImage}
                             alt={slide.alt}
                             fill
                             priority={idx === 0}

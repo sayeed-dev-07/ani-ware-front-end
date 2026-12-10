@@ -563,7 +563,7 @@ function ProductFormBody({
                 id="admin-product-form"
                 onSubmit={handleSubmit}
                 data-lenis-prevent
-                className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-5 text-sm sm:px-6 sm:py-6"
+                className="min-h-0 flex-1 space-y-6 overflow-y-auto overflow-x-hidden overscroll-contain px-4 py-5 text-sm sm:px-6 sm:py-6"
             >
                 {activeError && (
                     <div
@@ -576,7 +576,7 @@ function ProductFormBody({
 
                 {/* Basic Info */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <label className="space-y-1.5 sm:col-span-2">
+                    <label className="min-w-0 space-y-1.5 sm:col-span-2">
                         <span className="text-xs font-medium text-background/65">name *</span>
                         <input
                             type="text"
@@ -584,18 +584,18 @@ function ProductFormBody({
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             placeholder="oversized jujutsu hoodie"
-                            className="w-full border border-background/20 bg-transparent px-3 py-2.5 text-sm text-background placeholder:text-background/35 focus:border-background focus:outline-none"
+                            className="w-full min-w-0 border border-background/20 bg-transparent px-3 py-2.5 text-sm text-background placeholder:text-background/35 focus:border-background focus:outline-none"
                         />
                     </label>
 
-                    <label className="space-y-1.5">
+                    <label className="min-w-0 space-y-1.5">
                         <span className="text-xs font-medium text-background/65">category *</span>
                         <select
                             value={category}
                             onChange={(e) =>
                                 handleCategoryChange(e.target.value as ProductCategory)
                             }
-                            className="w-full cursor-pointer border border-background/20 bg-foreground px-3 py-2.5 text-sm text-background focus:border-background focus:outline-none"
+                            className="w-full min-w-0 cursor-pointer border border-background/20 bg-foreground px-3 py-2.5 text-sm text-background focus:border-background focus:outline-none"
                         >
                             {CATEGORIES.map((cat) => (
                                 <option key={cat} value={cat}>
@@ -605,14 +605,14 @@ function ProductFormBody({
                         </select>
                     </label>
 
-                    <label className="space-y-1.5">
+                    <label className="min-w-0 space-y-1.5">
                         <span className="text-xs font-medium text-background/65">brand</span>
                         <input
                             type="text"
                             value={brand}
                             onChange={(e) => setBrand(e.target.value)}
                             placeholder="aniwear"
-                            className="w-full border border-background/20 bg-transparent px-3 py-2.5 text-sm text-background placeholder:text-background/35 focus:border-background focus:outline-none"
+                            className="w-full min-w-0 border border-background/20 bg-transparent px-3 py-2.5 text-sm text-background placeholder:text-background/35 focus:border-background focus:outline-none"
                         />
                     </label>
                 </div>
@@ -630,7 +630,7 @@ function ProductFormBody({
                 </label>
 
                 {/* Flags */}
-                <div className="flex flex-wrap gap-5 border-y border-background/15 py-3.5 text-sm">
+                <div className="flex flex-wrap gap-x-5 gap-y-2.5 border-y border-background/15 py-3.5 text-sm">
                     <label className="inline-flex cursor-pointer items-center gap-2">
                         <input
                             type="checkbox"
@@ -674,7 +674,7 @@ function ProductFormBody({
 
                 {/* Local Image Upload */}
                 <div className="space-y-3">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-xs font-medium text-background/65">
                             images ({totalImages}/{MAX_IMAGES})
                         </span>
@@ -765,10 +765,10 @@ function ProductFormBody({
                 </div>
 
                 {/* Quick Variant Matrix Builder */}
-                <div className="space-y-4 border border-background/20 bg-background/[0.03] p-4">
+                <div className="space-y-4 border border-background/20 bg-background/[0.03] p-3 sm:p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                            <Sparkles className="h-4 w-4 text-background/70" />
+                            <Sparkles className="h-4 w-4 shrink-0 text-background/70" />
                             <h4 className="font-syne text-base font-bold tracking-tight">
                                 quick variant generator
                             </h4>
@@ -780,7 +780,7 @@ function ProductFormBody({
 
                     {/* Step 1: Default Price & Stock */}
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
-                        <label className="space-y-1 sm:col-span-4">
+                        <label className="min-w-0 space-y-1 sm:col-span-4">
                             <span className="text-xs text-background/65">default price ($)</span>
                             <input
                                 type="number"
@@ -789,11 +789,11 @@ function ProductFormBody({
                                 value={defaultPrice}
                                 onChange={(e) => setDefaultPrice(e.target.value)}
                                 placeholder="30.00"
-                                className="w-full border border-background/25 bg-transparent px-3 py-2 text-sm tabular-nums text-background placeholder:text-background/35 focus:border-background focus:outline-none"
+                                className="w-full min-w-0 border border-background/25 bg-transparent px-3 py-2 text-sm tabular-nums text-background placeholder:text-background/35 focus:border-background focus:outline-none"
                             />
                         </label>
 
-                        <label className="space-y-1 sm:col-span-4">
+                        <label className="min-w-0 space-y-1 sm:col-span-4">
                             <span className="text-xs text-background/65">default stock</span>
                             <input
                                 type="number"
@@ -801,14 +801,14 @@ function ProductFormBody({
                                 value={defaultStock}
                                 onChange={(e) => setDefaultStock(e.target.value)}
                                 placeholder="10"
-                                className="w-full border border-background/25 bg-transparent px-3 py-2 text-sm tabular-nums text-background placeholder:text-background/35 focus:border-background focus:outline-none"
+                                className="w-full min-w-0 border border-background/25 bg-transparent px-3 py-2 text-sm tabular-nums text-background placeholder:text-background/35 focus:border-background focus:outline-none"
                             />
                         </label>
 
                         <button
                             type="button"
                             onClick={handleApplyDefaultsToAll}
-                            className="cursor-pointer border border-background/25 px-3 py-2 text-xs font-medium text-background/80 transition-colors hover:border-background hover:text-background sm:col-span-4"
+                            className="w-full cursor-pointer border border-background/25 px-3 py-2 text-center text-xs font-medium text-background/80 transition-colors hover:border-background hover:text-background sm:col-span-4"
                         >
                             apply to existing ({variants.length})
                         </button>
@@ -861,7 +861,7 @@ function ProductFormBody({
                         </div>
 
                         {/* Add Custom Color */}
-                        <div className="flex flex-wrap items-center gap-2 pt-1 sm:flex-nowrap">
+                        <div className="flex items-stretch gap-2 pt-1">
                             <input
                                 type="text"
                                 value={customColorInput}
@@ -942,9 +942,9 @@ function ProductFormBody({
                         type="button"
                         disabled={pendingNewCombinations.length === 0}
                         onClick={handleGenerateVariants}
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 bg-background px-4 py-2.5 text-sm font-semibold tracking-[0.06em] text-foreground transition-all hover:opacity-90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45"
+                        className="flex w-full cursor-pointer items-center justify-center gap-2 bg-background px-3 py-2.5 text-center text-xs font-semibold tracking-[0.06em] text-foreground transition-all hover:opacity-90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45 sm:px-4 sm:text-sm"
                     >
-                        <Plus className="h-4 w-4" />
+                        <Plus className="h-4 w-4 shrink-0" />
                         <span>
                             {pendingNewCombinations.length > 0
                                 ? `add ${pendingNewCombinations.length} variant${
@@ -961,14 +961,14 @@ function ProductFormBody({
 
                 {/* Grouped Variant List for Individual Adjustments */}
                 <div className="space-y-3">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-xs font-medium text-background/65">
                             variants list ({variants.length} total)
                         </span>
                         <button
                             type="button"
                             onClick={handleAddSingleVariant}
-                            className="inline-flex cursor-pointer items-center gap-1 border border-background/25 px-3 py-1.5 text-xs hover:border-background"
+                            className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-background/25 px-3 py-1.5 text-xs hover:border-background"
                         >
                             <Plus className="h-3.5 w-3.5" />
                             <span>add single row</span>
@@ -986,18 +986,18 @@ function ProductFormBody({
                                     key={group.color}
                                     className="border border-background/15 p-3"
                                 >
-                                    <div className="mb-2.5 flex items-center justify-between border-b border-background/10 pb-2">
-                                        <div className="flex items-center gap-2">
+                                    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-background/10 pb-2">
+                                        <div className="flex min-w-0 items-center gap-2">
                                             <span
                                                 className="h-3.5 w-3.5 shrink-0 rounded-full border border-background/30"
                                                 style={{
                                                     backgroundColor: resolveColorHex(group.color),
                                                 }}
                                             />
-                                            <span className="font-semibold text-sm">
+                                            <span className="truncate font-semibold text-sm">
                                                 {group.color}
                                             </span>
-                                            <span className="text-xs text-background/50">
+                                            <span className="shrink-0 text-xs text-background/50">
                                                 ({group.items.length}{' '}
                                                 {group.items.length === 1 ? 'size' : 'sizes'})
                                             </span>
@@ -1009,7 +1009,7 @@ function ProductFormBody({
                                                 onClick={() =>
                                                     handleRemoveNewColorGroup(group.color)
                                                 }
-                                                className="cursor-pointer text-xs text-background/55 underline underline-offset-4 hover:text-red-700"
+                                                className="shrink-0 cursor-pointer text-xs text-background/55 underline underline-offset-4 hover:text-red-700"
                                             >
                                                 remove new
                                             </button>
@@ -1040,7 +1040,7 @@ function ProductFormBody({
                                                         )
                                                     }
                                                     aria-label="Variant size"
-                                                    className="col-span-1 cursor-pointer border border-background/20 bg-foreground px-2.5 py-2 text-sm text-background focus:border-background focus:outline-none disabled:cursor-default disabled:opacity-75 sm:col-span-3"
+                                                    className="col-span-1 w-full min-w-0 cursor-pointer border border-background/20 bg-foreground px-2.5 py-2 text-sm text-background focus:border-background focus:outline-none disabled:cursor-default disabled:opacity-75 sm:col-span-3"
                                                 >
                                                     {activeSizeOptions.map((sz) => {
                                                         const alreadyUsed = usedSizesInGroup.has(sz);
@@ -1057,8 +1057,8 @@ function ProductFormBody({
                                                     })}
                                                 </select>
 
-                                                <div className="col-span-1 flex items-center gap-1.5 border border-background/20 px-2.5 py-2 sm:col-span-4">
-                                                    <span className="text-xs text-background/50">
+                                                <div className="col-span-1 flex min-w-0 items-center gap-1.5 border border-background/20 px-2.5 py-2 sm:col-span-4">
+                                                    <span className="shrink-0 text-xs text-background/50">
                                                         $
                                                     </span>
                                                     <input
@@ -1076,12 +1076,12 @@ function ProductFormBody({
                                                         }
                                                         placeholder="price"
                                                         aria-label="Variant price"
-                                                        className="w-full bg-transparent text-sm tabular-nums text-background focus:outline-none"
+                                                        className="min-w-0 flex-1 bg-transparent text-sm tabular-nums text-background focus:outline-none"
                                                     />
                                                 </div>
 
-                                                <div className="col-span-1 flex items-center gap-1.5 border border-background/20 px-2.5 py-2 sm:col-span-4">
-                                                    <span className="text-xs text-background/50">
+                                                <div className="col-span-1 flex min-w-0 items-center gap-1.5 border border-background/20 px-2.5 py-2 sm:col-span-4">
+                                                    <span className="shrink-0 text-xs text-background/50">
                                                         qty
                                                     </span>
                                                     <input
@@ -1098,7 +1098,7 @@ function ProductFormBody({
                                                         }
                                                         placeholder="stock"
                                                         aria-label="Variant stock"
-                                                        className="w-full bg-transparent text-sm tabular-nums text-background focus:outline-none"
+                                                        className="min-w-0 flex-1 bg-transparent text-sm tabular-nums text-background focus:outline-none"
                                                     />
                                                 </div>
 
@@ -1115,7 +1115,7 @@ function ProductFormBody({
                                                     }
                                                     onClick={() => handleRemoveVariant(index)}
                                                     aria-label="Remove variant"
-                                                    className="col-span-1 flex cursor-pointer justify-center border border-background/15 py-2 text-background/55 hover:border-red-700 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-25 sm:border-0 sm:py-0"
+                                                    className="col-span-1 flex min-h-[38px] min-w-0 cursor-pointer items-center justify-center border border-background/15 py-2 text-background/55 hover:border-red-700 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-25 sm:col-span-1 sm:min-h-0 sm:border-0 sm:py-0"
                                                 >
                                                     <Trash2 className="h-4 w-4" />
                                                 </button>
@@ -1131,12 +1131,12 @@ function ProductFormBody({
             </form>
 
             {/* Footer Actions */}
-            <div className="flex shrink-0 items-center justify-end gap-3 border-t border-background/15 px-4 py-4 sm:px-6">
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t border-background/15 px-4 py-3.5 sm:gap-3 sm:px-6 sm:py-4">
                 <button
                     type="button"
                     disabled={isSubmitting}
                     onClick={onClose}
-                    className="cursor-pointer border border-background/25 px-5 py-2.5 text-sm font-medium tracking-[0.06em] hover:border-background disabled:opacity-40"
+                    className="cursor-pointer border border-background/25 px-4 py-2.5 text-sm font-medium tracking-[0.06em] hover:border-background disabled:opacity-40 sm:px-5"
                 >
                     cancel
                 </button>
@@ -1144,7 +1144,7 @@ function ProductFormBody({
                     type="submit"
                     form="admin-product-form"
                     disabled={isSubmitting}
-                    className="inline-flex cursor-pointer items-center gap-2 bg-background px-6 py-2.5 text-sm font-semibold tracking-[0.08em] text-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+                    className="inline-flex cursor-pointer items-center gap-2 bg-background px-5 py-2.5 text-sm font-semibold tracking-[0.08em] text-foreground transition-opacity hover:opacity-90 disabled:opacity-50 sm:px-6"
                 >
                     {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                     <span>{editingProduct ? 'save changes' : 'create piece'}</span>
@@ -1216,15 +1216,15 @@ export default function ProductFormDrawer({
                 aria-modal="true"
                 aria-label={editingProduct ? 'edit piece' : 'new piece'}
                 onClick={(e) => e.stopPropagation()}
-                className="flex h-dvh w-full max-w-2xl flex-col border-l border-background/15 bg-foreground text-background shadow-2xl"
+                className="flex h-dvh w-full max-w-2xl min-w-0 flex-col overflow-hidden border-l border-background/15 bg-foreground text-background shadow-2xl"
             >
                 {/* Header */}
-                <div className="flex shrink-0 items-center justify-between border-b border-background/15 px-6 py-4">
-                    <div>
+                <div className="flex shrink-0 items-center justify-between gap-3 border-b border-background/15 px-4 py-4 sm:px-6">
+                    <div className="min-w-0">
                         <p className="text-xs tracking-[0.16em] text-background/55">
                             ( catalog )
                         </p>
-                        <h3 className="mt-0.5 font-syne text-2xl font-bold tracking-tight">
+                        <h3 className="mt-0.5 truncate font-syne text-xl font-bold tracking-tight sm:text-2xl">
                             {editingProduct ? 'edit piece' : 'new piece'}
                         </h3>
                     </div>
@@ -1233,7 +1233,7 @@ export default function ProductFormDrawer({
                         type="button"
                         onClick={onClose}
                         aria-label="Close drawer"
-                        className="cursor-pointer border border-background/20 p-2 text-background/70 transition-colors hover:border-background hover:text-background"
+                        className="shrink-0 cursor-pointer border border-background/20 p-2 text-background/70 transition-colors hover:border-background hover:text-background"
                     >
                         <X className="h-4 w-4" />
                     </button>

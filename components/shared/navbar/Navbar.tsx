@@ -395,11 +395,11 @@ const Navbar = () => {
                 {/* Modern 3-Column Editorial Bar */}
                 <div
                     ref={barRef}
-                    className="pointer-events-auto relative w-full bg-secondary px-4 text-foreground sm:px-6 lg:px-10 xl:px-14"
+                    className="pointer-events-auto relative w-full overflow-x-clip bg-secondary px-3 text-foreground sm:px-6 lg:px-8 xl:px-14"
                 >
-                    <div className="grid h-14 grid-cols-3 items-center sm:h-16">
+                    <div className="flex h-14 items-center justify-between gap-2 min-[380px]:grid min-[380px]:grid-cols-[1fr_auto_1fr] sm:h-16">
                         {/* Left: Mobile Menu Trigger | Desktop Nav Links */}
-                        <div className="nav-bar-reveal flex items-center">
+                        <div className="nav-bar-reveal flex min-w-0 items-center">
                             <div className="lg:hidden">
                                 <HamburgerButton
                                     isOpen={isOpen}
@@ -409,18 +409,18 @@ const Navbar = () => {
                                 />
                             </div>
 
-                            <ul className="hidden items-center gap-6 lg:flex xl:gap-8">
+                            <ul className="hidden items-center gap-4 lg:flex xl:gap-7">
                                 {NAV_LINKS.map((item) => {
                                     const active = isActiveLink(item.href);
                                     return (
-                                        <li key={item.href}>
+                                        <li key={item.href} className="shrink-0">
                                             <TransitionLink
                                                 href={item.href}
                                                 onClick={() => {
                                                     if (item.href === '/shop') clearShopFilters();
                                                 }}
                                                 aria-current={active ? 'page' : undefined}
-                                                className={`group relative py-1 text-xs tracking-[0.1em] lowercase transition-colors ${active
+                                                className={`group relative whitespace-nowrap py-1 text-xs tracking-[0.1em] lowercase transition-colors ${active
                                                     ? 'font-semibold text-foreground'
                                                     : 'font-medium text-foreground/70 hover:text-foreground'
                                                     }`}
@@ -439,10 +439,10 @@ const Navbar = () => {
                                 })}
 
                                 {isAdmin && (
-                                    <li>
+                                    <li className="shrink-0">
                                         <TransitionLink
                                             href="/admin"
-                                            className="text-xs font-semibold tracking-[0.1em] lowercase text-foreground/80 underline underline-offset-4 transition-colors hover:text-foreground"
+                                            className="whitespace-nowrap text-xs font-semibold tracking-[0.1em] lowercase text-foreground/80 underline underline-offset-4 transition-colors hover:text-foreground"
                                         >
                                             admin
                                         </TransitionLink>
@@ -456,14 +456,14 @@ const Navbar = () => {
                             <TransitionLink
                                 href="/"
                                 onClick={handleLogoClick}
-                                className="font-syne text-base font-bold uppercase tracking-[0.18em] text-foreground transition-opacity hover:opacity-80 sm:text-lg xl:text-xl"
+                                className="whitespace-nowrap font-syne text-[15px] font-bold uppercase tracking-[0.12em] text-foreground transition-opacity hover:opacity-80 sm:text-lg sm:tracking-[0.18em] xl:text-xl"
                             >
                                 {NAV_CONFIG.brand}
                             </TransitionLink>
                         </div>
 
                         {/* Right: Clean Borderless Utility Actions */}
-                        <div className="nav-bar-reveal flex items-center justify-end gap-3 sm:gap-5">
+                        <div className="nav-bar-reveal flex min-w-0 items-center justify-end gap-2.5 sm:gap-4 xl:gap-5">
                             {/* Search */}
                             <button
                                 type="button"
@@ -472,7 +472,7 @@ const Navbar = () => {
                                     setIsSearchOpen(true);
                                 }}
                                 aria-label="Search"
-                                className="inline-flex cursor-pointer items-center gap-1.5 py-1 text-xs font-medium tracking-[0.08em] lowercase text-foreground/85 transition-colors hover:text-foreground"
+                                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap py-1 text-xs font-medium tracking-[0.08em] lowercase text-foreground/85 transition-colors hover:text-foreground"
                             >
                                 <Search className="h-[18px] w-[18px]" strokeWidth={1.6} />
                                 <span className="hidden lg:inline">search</span>
@@ -483,7 +483,7 @@ const Navbar = () => {
                                 href="/wishlist"
                                 onClick={closeMenu}
                                 aria-label={`Wishlist${wishlistCount > 0 ? ` (${wishlistCount})` : ''}`}
-                                className="relative inline-flex items-center py-1 text-foreground/85 transition-colors hover:text-foreground"
+                                className="relative inline-flex shrink-0 items-center whitespace-nowrap py-1 text-foreground/85 transition-colors hover:text-foreground"
                             >
                                 <Heart
                                     className={`h-[18px] w-[18px] ${wishlistCount > 0 ? 'fill-current' : ''
@@ -508,7 +508,7 @@ const Navbar = () => {
                                     openCart();
                                 }}
                                 aria-label={`Bag${cartCount > 0 ? ` (${cartCount})` : ''}`}
-                                className="relative inline-flex cursor-pointer items-center gap-1 py-1 text-xs font-medium tracking-[0.08em] lowercase text-foreground/85 transition-colors hover:text-foreground"
+                                className="relative inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap py-1 text-xs font-medium tracking-[0.08em] lowercase text-foreground/85 transition-colors hover:text-foreground"
                             >
                                 <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.6} />
                                 <span className="hidden lg:inline">bag</span>
@@ -517,17 +517,18 @@ const Navbar = () => {
                                         ref={cartBadgeRef}
                                         className="text-[10px] font-semibold tabular-nums text-foreground"
                                     >
-                                        ({cartCount > 99 ? '99+' : cartCount})
+                                        <span className="lg:hidden">{cartCount > 99 ? '99+' : cartCount}</span>
+                                        <span className="hidden lg:inline">({cartCount > 99 ? '99+' : cartCount})</span>
                                     </span>
                                 )}
                             </button>
 
                             {/* Desktop Account */}
-                            <div className="hidden items-center gap-3 border-l border-foreground/20 pl-4 lg:flex">
+                            <div className="hidden shrink-0 items-center gap-2.5 border-l border-foreground/20 pl-3 lg:flex xl:gap-3 xl:pl-4">
                                 {!isInitialized ? (
                                     <div className="h-4 w-16 animate-pulse bg-foreground/15" />
                                 ) : user ? (
-                                    <div className="flex items-center gap-2.5">
+                                    <div className="flex items-center gap-2 xl:gap-2.5">
                                         <UserAvatar
                                             src={user.avatarUrl}
                                             name={displayName}
@@ -541,7 +542,7 @@ const Navbar = () => {
                                         </span>
                                         <TransitionLink
                                             href="/orders"
-                                            className="text-xs font-medium tracking-[0.08em] lowercase text-foreground/75 underline underline-offset-4 transition-colors hover:text-foreground"
+                                            className="whitespace-nowrap text-xs font-medium tracking-[0.08em] lowercase text-foreground/75 underline underline-offset-4 transition-colors hover:text-foreground"
                                         >
                                             orders
                                         </TransitionLink>
@@ -558,7 +559,7 @@ const Navbar = () => {
                                 ) : (
                                     <TransitionLink
                                         href="/login"
-                                        className="text-xs font-medium tracking-[0.08em] lowercase text-foreground/85 transition-colors hover:text-foreground"
+                                        className="whitespace-nowrap text-xs font-medium tracking-[0.08em] lowercase text-foreground/85 transition-colors hover:text-foreground"
                                     >
                                         sign in
                                     </TransitionLink>
@@ -577,7 +578,7 @@ const Navbar = () => {
 
                 {/* Mobile & Tablet Menu Panel */}
                 <div className="pointer-events-none flex w-full justify-start lg:hidden">
-                    <div className="w-full sm:w-[360px]">
+                    <div className="w-full sm:w-[380px]">
                         <NavDropdown
                             dropdownRef={dropdownRef}
                             onLinkClick={closeMenu}

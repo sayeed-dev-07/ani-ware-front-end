@@ -79,9 +79,9 @@ const CategoryDirectory = () => {
     return (
         <section
             ref={sectionRef}
-            className="relative z-10 w-full bg-foreground px-4 py-16 text-background font-cabin md:px-14 md:py-24"
+            className="relative z-10 w-full bg-foreground px-4 py-10 text-background font-cabin md:px-14 md:py-24"
         >
-            <div className="mb-8 flex flex-col items-start justify-between gap-4 border-b border-background/15 pb-5 sm:flex-row sm:items-end md:mb-10">
+            <div className="mb-6 flex flex-col items-start justify-between gap-3 border-b border-background/15 pb-4 sm:flex-row sm:items-end md:mb-10 md:gap-4 md:pb-5">
                 <div>
                     <BlockRevealText
                         as="p"

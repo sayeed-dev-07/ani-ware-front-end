@@ -92,22 +92,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="flex min-h-dvh flex-col bg-foreground text-background font-cabin lowercase md:flex-row">
             {/* Mobile Sticky Top Header */}
             <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-background/15 bg-foreground/95 px-4 py-3.5 backdrop-blur-xs md:hidden">
-                <div className="flex items-center gap-3">
+                <div className="flex min-w-0 items-center gap-3">
                     <button
                         type="button"
                         onClick={() => setIsMobileSidebarOpen(true)}
                         aria-label="Open admin navigation"
                         aria-expanded={isMobileSidebarOpen}
-                        className="flex h-9 w-9 cursor-pointer items-center justify-center border border-background/20 text-background transition-colors hover:border-background"
+                        className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center border border-background/20 text-background transition-colors hover:border-background"
                     >
                         <Menu className="h-4 w-4" />
                     </button>
 
-                    <div>
-                        <p className="text-[11px] leading-none tracking-[0.16em] text-background/50">
+                    <div className="min-w-0">
+                        <p className="truncate text-[11px] leading-none tracking-[0.16em] text-background/50">
                             ( studio )
                         </p>
-                        <h1 className="mt-0.5 font-syne text-lg font-bold leading-none tracking-tight">
+                        <h1 className="mt-0.5 truncate font-syne text-lg font-bold leading-none tracking-tight">
                             aniwear admin
                         </h1>
                     </div>
@@ -115,7 +115,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
                 <Link
                     href="/"
-                    className="inline-flex items-center gap-1.5 border border-background/20 px-3 py-1.5 text-xs font-medium text-background/80 transition-colors hover:border-background hover:text-background"
+                    className="inline-flex shrink-0 items-center gap-1.5 border border-background/20 px-3 py-1.5 text-xs font-medium text-background/80 transition-colors hover:border-background hover:text-background"
                 >
                     <ArrowLeft className="h-3.5 w-3.5" />
                     <span>store</span>
@@ -275,7 +275,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </aside>
 
             {/* Main Content */}
-            <main className="min-w-0 flex-1 overflow-x-hidden px-4 py-6 sm:px-6 md:px-10 md:py-10">
+            <main className="min-w-0 flex-1 overflow-x-hidden px-4 py-6 sm:px-6 md:px-6 lg:px-8 xl:px-10 md:py-10">
                 {children}
             </main>
         </div>

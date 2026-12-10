@@ -114,10 +114,10 @@ const BrandManifesto = () => {
     return (
         <section
             ref={sectionRef}
-            className="relative z-10 w-full bg-foreground px-4 py-24 text-background font-cabin lowercase select-none md:px-14 md:py-40"
+            className="relative z-10 w-full bg-foreground px-4 py-12 text-background font-cabin lowercase select-none md:px-14 md:py-40"
         >
             {/* Top Bar */}
-            <div className="mb-12 md:mb-20">
+            <div className="mb-8 md:mb-20">
                 <div className="manifesto-rule mb-4 h-[1px] w-full bg-background/20" />
                 <div className="flex items-center justify-between text-xs font-medium tracking-[0.14em] text-background/55">
                     <span>( philosophy )</span>
@@ -136,10 +136,10 @@ const BrandManifesto = () => {
             </div>
 
             {/* Editorial Footer Row */}
-            <div className="manifesto-footer mt-16 md:mt-28">
-                <div className="manifesto-rule mb-8 h-[1px] w-full bg-background/20 md:mb-10" />
+            <div className="manifesto-footer mt-10 md:mt-28">
+                <div className="manifesto-rule mb-6 h-[1px] w-full bg-background/20 md:mb-10" />
 
-                <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-end">
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-end md:gap-8">
                     <div className="manifesto-meta hidden flex-col gap-1 text-xs tracking-[0.14em] text-background/50 md:col-span-4 md:flex">
                         <span>01 / fabric density</span>
                         <span>02 / architectural drape</span>

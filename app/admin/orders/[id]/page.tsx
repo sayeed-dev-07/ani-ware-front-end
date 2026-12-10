@@ -227,7 +227,7 @@ export default function AdminOrderDetailPage({
             </section>
 
             {/* Customer & Shipping */}
-            <section className="grid gap-3 sm:grid-cols-2">
+            <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                 <div className="min-w-0 border border-background/15 p-3.5 sm:p-4">
                     <p className="text-xs tracking-[0.12em] text-background/55">
                         customer ({customer.isGuest ? 'guest checkout' : 'member account'})

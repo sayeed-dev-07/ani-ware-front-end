@@ -47,7 +47,7 @@ export function useUpdateProduct() {
         onSuccess: (_, { slug }) => {
             qc.invalidateQueries({ queryKey: ['admin', 'products'] });
             qc.invalidateQueries({ queryKey: ['products'] });
-            qc.invalidateQueries({ queryKey: ['product', slug] });
+            qc.invalidateQueries({ queryKey: queryKeys.products.detail(slug) });
         },
     });
 }

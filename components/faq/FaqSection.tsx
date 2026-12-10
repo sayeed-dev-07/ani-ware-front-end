@@ -56,9 +56,9 @@ const FaqSection = () => {
     return (
         <section
             ref={sectionRef}
-            className="relative z-10 w-full bg-foreground px-6 py-24 text-background font-cabin md:px-14 md:py-36"
+            className="relative z-10 w-full bg-foreground px-4 py-12 text-background font-cabin md:px-14 md:py-36"
         >
-            <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-12">
+            <div className="grid grid-cols-1 gap-8 md:gap-12 lg:grid-cols-12">
                 {/* Left Column: Sticky Editorial Intro */}
                 <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
                     <BlockRevealText
@@ -67,15 +67,15 @@ const FaqSection = () => {
                         className="text-sm font-medium tracking-[0.18em] text-background/60"
                         blockColor="bg-secondary"
                     />
-                    <h2 className="faq-lead mt-4 font-syne text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
+                    <h2 className="faq-lead mt-3 font-syne text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl md:mt-4">
                         Frequently Asked Questions
                     </h2>
-                    <p className="faq-lead mt-5 max-w-xs text-base leading-relaxed text-background/65">
+                    <p className="faq-lead mt-3 max-w-xs text-base leading-relaxed text-background/65 md:mt-5">
                         Sizing, dispatch, garment care, and returns—everything you need before
                         placing an order.
                     </p>
 
-                    <div className="faq-lead mt-8">
+                    <div className="faq-lead mt-5 md:mt-8">
                         <HoverLink
                             href="/contact"
                             className="gap-1.5 text-sm font-bold tracking-[0.1em]"
