@@ -18,26 +18,29 @@ const ContactClosingSection = () => {
         () => {
             const mm = gsap.matchMedia();
 
+            mm.add('(prefers-reduced-motion: no-preference)', () => {
+                gsap.utils.toArray<HTMLElement>('.c-closing-line').forEach((el) => {
+                    gsap.from(el, {
+                        scaleX: 0,
+                        transformOrigin: 'left center',
+                        duration: 0.95,
+                        ease: 'power3.inOut',
+                        clearProps: 'transform',
+                        scrollTrigger: {
+                            trigger: el,
+                            start: 'top 92%',
+                            once: true,
+                        },
+                    });
+                });
+            });
+
             mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
                 let cancelled = false;
                 const splits: SplitText[] = [];
 
                 const init = () => {
                     if (cancelled || !sectionRef.current) return;
-
-                    gsap.utils.toArray<HTMLElement>('.c-closing-line').forEach((el) => {
-                        gsap.from(el, {
-                            scaleX: 0,
-                            transformOrigin: 'left center',
-                            duration: 0.95,
-                            ease: 'power3.inOut',
-                            scrollTrigger: {
-                                trigger: el,
-                                start: 'top 92%',
-                                once: true,
-                            },
-                        });
-                    });
 
                     gsap.utils.toArray<HTMLElement>('.c-closing-heading').forEach((el) => {
                         const split = SplitText.create(el, {
@@ -128,17 +131,17 @@ const ContactClosingSection = () => {
                         <TransitionLink
                             key={item.href}
                             href={item.href}
-                            className="group inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] text-background/70 transition-colors hover:text-background"
+                            className="group inline-flex items-center gap-1.5 text-sm font-semibold tracking-[0.12em] text-background/75 transition-colors hover:text-background"
                         >
                             <span>{item.label}</span>
-                            <ArrowRight className="h-3 w-3 transition-transform duration-200 md:group-hover:translate-x-0.5" />
+                            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 md:group-hover:translate-x-0.5" />
                         </TransitionLink>
                     ))}
                 </nav>
             </div>
 
             <div className="c-closing-fade mt-16 grid grid-cols-1 items-center gap-4 pt-6 sm:grid-cols-12 md:mt-24">
-                <p className="text-xs text-background/55 sm:col-span-4">
+                <p className="text-base text-background/65 sm:col-span-4">
                     looking for the latest pieces?
                 </p>
 
@@ -150,7 +153,7 @@ const ContactClosingSection = () => {
                 <div className="sm:col-span-3 sm:text-right">
                     <TransitionLink
                         href="/shop"
-                        className="group inline-flex items-center gap-2 font-syne text-base font-bold text-background transition-opacity hover:opacity-75"
+                        className="group inline-flex items-center gap-2 font-syne text-lg font-bold text-background transition-opacity hover:opacity-75 sm:text-xl"
                     >
                         <span>browse shop</span>
                         <ArrowUpRight className="h-4 w-4 transition-transform duration-200 md:group-hover:translate-x-0.5 md:group-hover:-translate-y-0.5" />

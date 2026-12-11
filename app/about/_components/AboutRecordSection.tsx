@@ -16,26 +16,29 @@ const AboutRecordSection = () => {
         () => {
             const mm = gsap.matchMedia();
 
+            mm.add('(prefers-reduced-motion: no-preference)', () => {
+                gsap.utils.toArray<HTMLElement>('.record-line').forEach((el) => {
+                    gsap.from(el, {
+                        scaleX: 0,
+                        transformOrigin: 'left center',
+                        duration: 0.9,
+                        ease: 'power3.inOut',
+                        clearProps: 'transform',
+                        scrollTrigger: {
+                            trigger: el,
+                            start: 'top 92%',
+                            once: true,
+                        },
+                    });
+                });
+            });
+
             mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
                 let cancelled = false;
                 const splits: SplitText[] = [];
 
                 const init = () => {
                     if (cancelled || !sectionRef.current) return;
-
-                    gsap.utils.toArray<HTMLElement>('.record-line').forEach((el) => {
-                        gsap.from(el, {
-                            scaleX: 0,
-                            transformOrigin: 'left center',
-                            duration: 0.9,
-                            ease: 'power3.inOut',
-                            scrollTrigger: {
-                                trigger: el,
-                                start: 'top 92%',
-                                once: true,
-                            },
-                        });
-                    });
 
                     gsap.utils.toArray<HTMLElement>('.record-heading').forEach((el) => {
                         const split = SplitText.create(el, {
@@ -102,7 +105,7 @@ const AboutRecordSection = () => {
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
                 {/* Left Rail: Title & Context */}
                 <div className="lg:col-span-4">
-                    <p className="text-[10px] font-medium tracking-[0.16em] text-background/45">
+                    <p className="text-sm font-medium tracking-[0.16em] text-background/55">
                         for the record
                     </p>
                     <h2 className="record-heading mt-3 font-syne text-3xl font-semibold leading-[1.08] tracking-tight text-background sm:text-4xl">
@@ -110,7 +113,7 @@ const AboutRecordSection = () => {
                         <br />
                         version.
                     </h2>
-                    <p className="mt-4 max-w-[240px] text-xs leading-relaxed text-background/60">
+                    <p className="mt-4 max-w-xs text-base leading-relaxed text-background/65">
                         what goes into every garment we cut, how we produce each drop, and where it
                         ships from.
                     </p>
@@ -118,7 +121,7 @@ const AboutRecordSection = () => {
 
                 {/* Right Rail: Hairline Specification Table */}
                 <div className="lg:col-span-8">
-                    <div className="flex items-center justify-between pb-3 text-[10px] font-medium tracking-[0.16em] text-background/45">
+                    <div className="flex items-center justify-between pb-3 text-xs font-medium tracking-[0.16em] text-background/55 sm:text-sm">
                         <span>specifications</span>
                         <span>04 pillars</span>
                     </div>
@@ -128,38 +131,46 @@ const AboutRecordSection = () => {
                         {STUDIO_SPECS.map((spec) => (
                             <div
                                 key={spec.label}
-                                className="record-row grid grid-cols-1 gap-2 border-b border-background/12 py-4 sm:grid-cols-12 sm:items-baseline sm:gap-6 md:py-5"
+                                className="record-row relative grid grid-cols-1 gap-2 py-4 sm:grid-cols-12 sm:items-baseline sm:gap-6 md:py-5"
                             >
-                                <span className="text-[10px] font-medium tracking-[0.16em] text-background/45 sm:col-span-4">
+                                <span className="text-xs font-medium tracking-[0.16em] text-background/55 sm:col-span-4 sm:text-sm">
                                     {spec.label}
                                 </span>
-                                <p className="text-xs leading-relaxed text-background/80 sm:col-span-8 sm:text-sm">
+                                <p className="text-base leading-relaxed text-background/85 sm:col-span-8">
                                     {spec.value}
                                 </p>
+                                <div
+                                    aria-hidden="true"
+                                    className="record-line absolute right-0 bottom-0 left-0 h-[1px] bg-background/12"
+                                />
                             </div>
                         ))}
                     </div>
 
                     {/* Second Mini Record Block */}
                     <div className="mt-12">
-                        <div className="flex items-center justify-between pb-3 text-[10px] font-medium tracking-[0.16em] text-background/45">
+                        <div className="flex items-center justify-between pb-3 text-xs font-medium tracking-[0.16em] text-background/55 sm:text-sm">
                             <span>studio</span>
                             <span>dhaka, bd</span>
                         </div>
                         <div className="record-line h-[1px] w-full bg-background/15" />
 
-                        <div className="record-row grid grid-cols-1 gap-2 border-b border-background/12 py-5 sm:grid-cols-12 sm:items-baseline sm:gap-6">
-                            <span className="text-[11px] font-medium tabular-nums text-background/45 sm:col-span-4">
+                        <div className="record-row relative grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:items-baseline sm:gap-6">
+                            <span className="text-sm font-medium tabular-nums text-background/55 sm:col-span-4">
                                 {STUDIO_ORIGIN.period}
                             </span>
                             <div className="sm:col-span-8">
-                                <p className="font-syne text-sm font-bold text-background sm:text-base">
+                                <p className="font-syne text-base font-bold text-background sm:text-lg">
                                     {STUDIO_ORIGIN.title}
                                 </p>
-                                <p className="mt-0.5 text-xs text-background/55">
+                                <p className="mt-1 text-sm text-background/60 sm:text-base">
                                     {STUDIO_ORIGIN.subtitle}
                                 </p>
                             </div>
+                            <div
+                                aria-hidden="true"
+                                className="record-line absolute right-0 bottom-0 left-0 h-[1px] bg-background/12"
+                            />
                         </div>
                     </div>
                 </div>

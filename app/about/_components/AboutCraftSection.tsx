@@ -15,26 +15,29 @@ const AboutCraftSection = () => {
         () => {
             const mm = gsap.matchMedia();
 
+            mm.add('(prefers-reduced-motion: no-preference)', () => {
+                gsap.utils.toArray<HTMLElement>('.craft-line').forEach((el) => {
+                    gsap.from(el, {
+                        scaleX: 0,
+                        transformOrigin: 'left center',
+                        duration: 0.9,
+                        ease: 'power3.inOut',
+                        clearProps: 'transform',
+                        scrollTrigger: {
+                            trigger: el,
+                            start: 'top 90%',
+                            once: true,
+                        },
+                    });
+                });
+            });
+
             mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
                 let cancelled = false;
                 const splits: SplitText[] = [];
 
                 const init = () => {
                     if (cancelled || !sectionRef.current) return;
-
-                    gsap.utils.toArray<HTMLElement>('.craft-line').forEach((el) => {
-                        gsap.from(el, {
-                            scaleX: 0,
-                            transformOrigin: 'left center',
-                            duration: 0.9,
-                            ease: 'power3.inOut',
-                            scrollTrigger: {
-                                trigger: el,
-                                start: 'top 90%',
-                                once: true,
-                            },
-                        });
-                    });
 
                     gsap.utils.toArray<HTMLElement>('.craft-heading').forEach((el) => {
                         const split = SplitText.create(el, {
@@ -115,7 +118,7 @@ const AboutCraftSection = () => {
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
                 {/* Left Rail: Eyebrow + Minimal Hairline Node Diagram */}
                 <div className="flex flex-col justify-between lg:col-span-4">
-                    <p className="craft-fade text-[11px] font-medium tracking-[0.16em] text-background/50">
+                    <p className="craft-fade text-sm font-medium tracking-[0.16em] text-background/55">
                         from fabric to silhouette
                     </p>
 
@@ -191,23 +194,23 @@ const AboutCraftSection = () => {
                     </h1>
 
                     <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-12">
-                        <p className="craft-fade text-sm leading-relaxed text-background/75 sm:text-[15px]">
+                        <p className="craft-fade text-base leading-relaxed text-background/80 md:text-[17px]">
                             what we learn from tailoring changes how we cut a heavy tee. what we
                             know about daily wear shapes every seam, pocket depth, and fabric weight
                             before a single sample is stitched.
                         </p>
 
                         <div className="craft-fade space-y-3">
-                            <p className="text-[10px] font-semibold tracking-[0.16em] text-background/45">
+                            <p className="text-xs font-semibold tracking-[0.16em] text-background/55 sm:text-sm">
                                 for example
                             </p>
-                            <p className="text-xs leading-relaxed text-background/65 sm:text-sm">
+                            <p className="text-base leading-relaxed text-background/70">
                                 when developing a boxy jacket, the challenge isn&apos;t only the
                                 cloth. it&apos;s understanding how it layers over a 280gsm tee, how
                                 the collar sits unbuttoned, and how the shoulder holds its line
                                 after fifty wears.
                             </p>
-                            <p className="text-xs leading-relaxed text-background/80 sm:text-sm">
+                            <p className="text-base leading-relaxed text-background/85">
                                 paying attention to those quiet details is what makes a piece stay
                                 in your closet instead of fading after one season.
                             </p>

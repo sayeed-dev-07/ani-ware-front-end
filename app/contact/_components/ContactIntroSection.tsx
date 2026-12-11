@@ -101,7 +101,7 @@ const ContactIntroSection = () => {
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
                 {/* Left Rail: Eyebrow + Minimal Hairline Vector */}
                 <div className="flex flex-col justify-between lg:col-span-4">
-                    <p className="c-intro-fade text-[11px] font-medium tracking-[0.16em] text-background/50">
+                    <p className="c-intro-fade text-sm font-medium tracking-[0.16em] text-background/55">
                         contact / studio desk
                     </p>
 
@@ -158,16 +158,16 @@ const ContactIntroSection = () => {
                     </h1>
 
                     <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-12">
-                        <p className="c-intro-fade text-sm leading-relaxed text-background/75 sm:text-[15px]">
+                        <p className="c-intro-fade text-base leading-relaxed text-background/80 md:text-[17px]">
                             questions about fabric weight, sizing between fits, an active order, or
                             creative collaborations—every note goes straight to our team in dhaka.
                         </p>
 
-                        <div className="c-intro-fade space-y-2.5">
-                            <p className="text-[10px] font-semibold tracking-[0.16em] text-background/45">
+                        <div className="c-intro-fade space-y-3">
+                            <p className="text-sm font-semibold tracking-[0.16em] text-background/55">
                                 what helps us reply faster
                             </p>
-                            <p className="text-xs leading-relaxed text-background/65 sm:text-sm">
+                            <p className="text-base leading-relaxed text-background/75 md:text-[17px]">
                                 if you&apos;re writing about an order or exchange, include your
                                 order reference. for sizing questions, drop your height and
                                 preferred fit—relaxed or structured.
