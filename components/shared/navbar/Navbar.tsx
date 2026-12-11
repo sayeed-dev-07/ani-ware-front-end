@@ -27,7 +27,7 @@ import NavSearchOverlay from './NavSearchOverlay';
 
 gsap.registerPlugin(useGSAP);
 
-const HIDDEN_ROUTES = ['/login', '/register', '/forgot-password', '/admin'];
+const HIDDEN_ROUTES = ['/login', '/register', '/forgot-password', '/admin', '/demo-admin'];
 
 const emptySubscribe = () => () => { };
 const getClientSnapshot = () => true;
@@ -539,13 +539,22 @@ const Navbar = () => {
                                     );
                                 })}
 
-                                {isAdmin && (
+                                {isAdmin ? (
                                     <li className="shrink-0">
                                         <TransitionLink
                                             href="/admin"
                                             className="whitespace-nowrap text-xs font-semibold tracking-[0.1em] lowercase text-foreground/80 underline underline-offset-4 transition-colors hover:text-foreground"
                                         >
                                             admin
+                                        </TransitionLink>
+                                    </li>
+                                ) : (
+                                    <li className="shrink-0">
+                                        <TransitionLink
+                                            href="/demo-admin"
+                                            className="whitespace-nowrap text-xs font-semibold tracking-[0.1em] lowercase text-foreground/80 underline underline-offset-4 transition-colors hover:text-foreground"
+                                        >
+                                            demo admin
                                         </TransitionLink>
                                     </li>
                                 )}

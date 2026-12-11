@@ -26,6 +26,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: 'Our Story', href: '/about' },
       { label: 'Lookbook', href: '/lookbook' },
       { label: 'Size Guide', href: '/size-guide' },
+      { label: 'Demo Admin', href: '/demo-admin' },
       { label: 'Contact', href: '/contact' },
     ],
   },

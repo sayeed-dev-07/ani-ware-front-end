@@ -71,6 +71,9 @@ interface ProductFormDrawerProps {
     editingProduct: ApiProduct | null;
     isSubmitting: boolean;
     serverError?: string | null;
+    productDetailOverride?: FullProductData;
+    isDetailLoadingOverride?: boolean;
+    disableServerDetailFetch?: boolean;
     onClose: () => void;
     onSubmit: (formData: FormData) => void;
 }
@@ -1166,12 +1169,20 @@ export default function ProductFormDrawer({
     editingProduct,
     isSubmitting,
     serverError,
+    productDetailOverride,
+    isDetailLoadingOverride = false,
+    disableServerDetailFetch = false,
     onClose,
     onSubmit,
 }: ProductFormDrawerProps) {
-    const { data: fullProduct, isLoading: isDetailLoading } = useProductBySlug(
-        isOpen && editingProduct ? editingProduct.slug : ''
+    const { data: fetchedProduct, isLoading: isFetchedLoading } = useProductBySlug(
+        !disableServerDetailFetch && isOpen && editingProduct ? editingProduct.slug : ''
     );
+
+    const fullProduct = disableServerDetailFetch ? productDetailOverride : fetchedProduct;
+    const isDetailLoading = disableServerDetailFetch
+        ? isDetailLoadingOverride
+        : isFetchedLoading;
 
     // Lock background scroll & close on Escape
     useEffect(() => {

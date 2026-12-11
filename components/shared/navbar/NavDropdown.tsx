@@ -32,7 +32,7 @@ const NavDropdown = ({ dropdownRef, onLinkClick, isAdmin = false }: MobileNavDro
 
     const links = isAdmin
         ? [...NAV_LINKS, { label: 'admin', href: '/admin' }]
-        : NAV_LINKS;
+        : [...NAV_LINKS, { label: 'demo admin', href: '/demo-admin' }];
 
     return (
         <div

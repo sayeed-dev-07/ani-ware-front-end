@@ -123,6 +123,16 @@ const LoginPage = () => {
                     create an account
                 </TransitionLink>
             </p>
+
+            <p className="auth-reveal mt-3 text-center text-xs text-background/55">
+                just exploring?{' '}
+                <TransitionLink
+                    href="/demo-admin"
+                    className="font-semibold text-background/80 underline underline-offset-4 transition-colors hover:text-background"
+                >
+                    try demo admin
+                </TransitionLink>
+            </p>
         </AuthShell>
     );
 };

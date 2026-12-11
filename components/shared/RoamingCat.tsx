@@ -297,7 +297,8 @@ export default function RoamingCat({
     const lastClickTimeRef = useRef(0);
     const rapidClickCountRef = useRef(0);
 
-    const isHiddenRoute = pathname?.startsWith('/admin');
+    const isHiddenRoute =
+        pathname?.startsWith('/admin') || pathname?.startsWith('/demo-admin');
 
     // stable callback-ref factory for SVG parts
     const part = useMemo(() => {
