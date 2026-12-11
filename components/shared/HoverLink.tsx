@@ -14,6 +14,7 @@ interface HoverLinkProps {
     external?: boolean;
     className?: string;
     lineClassName?: string;
+    onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
 const HoverLink = ({
@@ -22,6 +23,7 @@ const HoverLink = ({
     external = false,
     className = '',
     lineClassName = 'bg-current',
+    onClick,
 }: HoverLinkProps) => {
     const containerRef = useRef<HTMLSpanElement>(null);
     const lineRef = useRef<HTMLDivElement>(null);
@@ -71,6 +73,7 @@ const HoverLink = ({
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={onClick}
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
                     className={baseClasses}
@@ -86,6 +89,7 @@ const HoverLink = ({
         <span ref={containerRef} className="inline-block w-fit">
             <TransitionLink
                 href={href}
+                onClick={onClick}
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
                 className={baseClasses}

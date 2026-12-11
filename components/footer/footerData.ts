@@ -14,10 +14,9 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     title: 'Shop',
     links: [
       { label: 'All Products', href: '/shop' },
-      { label: 'New Arrivals', href: '/shop?sort=newest' },
-      { label: 'Outerwear', href: '/shop?category=outerwear' },
-      { label: 'Essentials', href: '/shop?category=essentials' },
-      { label: 'Bottoms', href: '/shop?category=bottoms' },
+      { label: 'New Arrivals', href: '/shop?new=true' },
+      { label: 'Featured', href: '/shop?featured=true' },
+      { label: 'On Sale', href: '/shop?sale=true' },
     ],
   },
   {

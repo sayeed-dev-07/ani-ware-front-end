@@ -8,6 +8,7 @@ export interface ShopFilterSnapshot {
     search: string;
     sizes: string[];
     onlyNew: boolean;
+    onlyFeatured: boolean;
     onlySale: boolean;
     sort: SortOption;
     page: number;
@@ -25,6 +26,7 @@ const DEFAULT_FILTERS: ShopFilterSnapshot = {
     search: '',
     sizes: [],
     onlyNew: false,
+    onlyFeatured: false,
     onlySale: false,
     sort: 'featured',
     page: 1,
@@ -36,6 +38,7 @@ export function buildShopQueryString(filters: ShopFilterSnapshot): string {
     if (filters.search.trim()) params.set('search', filters.search.trim());
     filters.sizes.forEach((size) => params.append('size', size));
     if (filters.onlyNew) params.set('new', 'true');
+    if (filters.onlyFeatured) params.set('featured', 'true');
     if (filters.onlySale) params.set('sale', 'true');
     if (filters.sort !== 'featured') params.set('sort', filters.sort);
     if (filters.page > 1) params.set('page', String(filters.page));
@@ -69,6 +72,7 @@ export const useShopFilterStore = create<ShopFilterState>()(
                     search: state.search,
                     sizes: state.sizes,
                     onlyNew: state.onlyNew,
+                    onlyFeatured: state.onlyFeatured,
                     onlySale: state.onlySale,
                     sort: state.sort,
                     page: state.page,

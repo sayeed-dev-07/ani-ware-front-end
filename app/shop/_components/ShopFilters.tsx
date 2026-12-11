@@ -35,6 +35,8 @@ interface ShopFiltersProps {
     onToggleSize: (size: string) => void;
     onlyNew: boolean;
     onToggleNew: () => void;
+    onlyFeatured: boolean;
+    onToggleFeatured: () => void;
     onlySale: boolean;
     onToggleSale: () => void;
     sortBy: SortOption;
@@ -55,6 +57,8 @@ const ShopFilters = ({
     onToggleSize,
     onlyNew,
     onToggleNew,
+    onlyFeatured,
+    onToggleFeatured,
     onlySale,
     onToggleSale,
     sortBy,
@@ -207,6 +211,20 @@ const ShopFilters = ({
                                     >
                                         {onlyNew && <Check className="h-3.5 w-3.5" />}
                                         <span>new arrivals</span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={onToggleFeatured}
+                                        aria-pressed={onlyFeatured}
+                                        className={`inline-flex cursor-pointer items-center gap-2 border px-4 py-2 text-sm font-medium transition-all duration-200 active:scale-[0.97] ${
+                                            onlyFeatured
+                                                ? 'border-background bg-background text-foreground'
+                                                : 'border-background/20 text-background/80 hover:border-background'
+                                        }`}
+                                    >
+                                        {onlyFeatured && <Check className="h-3.5 w-3.5" />}
+                                        <span>featured</span>
                                     </button>
 
                                     <button

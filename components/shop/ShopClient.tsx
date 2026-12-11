@@ -94,8 +94,9 @@ const ShopClient = () => {
     const [searchQuery, setSearchQuery] = useState(initialSearch);
     const [debouncedSearch, setDebouncedSearch] = useState(initialSearch.trim());
     const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
-    const [onlyNew, setOnlyNew] = useState(false);
-    const [onlySale, setOnlySale] = useState(false);
+    const [onlyNew, setOnlyNew] = useState(searchParams.get('new') === 'true');
+    const [onlyFeatured, setOnlyFeatured] = useState(searchParams.get('featured') === 'true');
+    const [onlySale, setOnlySale] = useState(searchParams.get('sale') === 'true');
     const [sortBy, setSortBy] = useState<SortOption>('featured');
     const [page, setPage] = useState(1);
     const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -121,10 +122,11 @@ const ShopClient = () => {
             ...(debouncedSearch && { search: debouncedSearch }),
             ...(selectedSizes.length > 0 && { size: selectedSizes }),
             ...(onlyNew && { isNewArrival: true }),
+            ...(onlyFeatured && { isFeatured: true }),
             ...(onlySale && { isHotSale: true }),
             ...mapSortToApi(sortBy),
         }),
-        [page, activeCategory, debouncedSearch, selectedSizes, onlyNew, onlySale, sortBy]
+        [page, activeCategory, debouncedSearch, selectedSizes, onlyNew, onlyFeatured, onlySale, sortBy]
     );
 
     const { data, isLoading, isError, isFetching, refetch } = useProducts(filters);
@@ -201,6 +203,11 @@ const ShopClient = () => {
         setPage(1);
     };
 
+    const handleToggleFeatured = () => {
+        setOnlyFeatured((prev) => !prev);
+        setPage(1);
+    };
+
     const handleToggleSale = () => {
         setOnlySale((prev) => !prev);
         setPage(1);
@@ -217,6 +224,7 @@ const ShopClient = () => {
         setDebouncedSearch('');
         setSelectedSizes([]);
         setOnlyNew(false);
+        setOnlyFeatured(false);
         setOnlySale(false);
         setSortBy('featured');
         setPage(1);
@@ -230,6 +238,7 @@ const ShopClient = () => {
     const activeFilterCount =
         selectedSizes.length +
         (onlyNew ? 1 : 0) +
+        (onlyFeatured ? 1 : 0) +
         (onlySale ? 1 : 0) +
         (activeCategory !== 'ALL' ? 1 : 0);
 
@@ -289,6 +298,8 @@ const ShopClient = () => {
                 onToggleSize={handleToggleSize}
                 onlyNew={onlyNew}
                 onToggleNew={handleToggleNew}
+                onlyFeatured={onlyFeatured}
+                onToggleFeatured={handleToggleFeatured}
                 onlySale={onlySale}
                 onToggleSale={handleToggleSale}
                 sortBy={sortBy}
@@ -352,6 +363,17 @@ const ShopClient = () => {
                             className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-2.5 py-1 text-background/80 transition-colors hover:border-background hover:text-background"
                         >
                             <span>new arrivals</span>
+                            <X className="h-3 w-3" />
+                        </button>
+                    )}
+
+                    {onlyFeatured && (
+                        <button
+                            type="button"
+                            onClick={handleToggleFeatured}
+                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-2.5 py-1 text-background/80 transition-colors hover:border-background hover:text-background"
+                        >
+                            <span>featured</span>
                             <X className="h-3 w-3" />
                         </button>
                     )}

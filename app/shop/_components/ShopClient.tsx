@@ -77,6 +77,7 @@ function parseSearchParams(sp: ReturnType<typeof useSearchParams>): ShopFilterSn
     );
 
     const onlyNew = sp.get('new') === 'true';
+    const onlyFeatured = sp.get('featured') === 'true';
     const onlySale = sp.get('sale') === 'true';
 
     const rawSort = sp.get('sort') as SortOption | null;
@@ -84,7 +85,7 @@ function parseSearchParams(sp: ReturnType<typeof useSearchParams>): ShopFilterSn
 
     const page = Math.max(1, Number(sp.get('page')) || 1);
 
-    return { category, search, sizes, onlyNew, onlySale, sort, page };
+    return { category, search, sizes, onlyNew, onlyFeatured, onlySale, sort, page };
 }
 
 const ShopClient = () => {
@@ -102,6 +103,7 @@ const ShopClient = () => {
     const storedSearch = useShopFilterStore((s) => s.search);
     const storedSizes = useShopFilterStore((s) => s.sizes);
     const storedOnlyNew = useShopFilterStore((s) => s.onlyNew);
+    const storedOnlyFeatured = useShopFilterStore((s) => s.onlyFeatured);
     const storedOnlySale = useShopFilterStore((s) => s.onlySale);
     const storedSort = useShopFilterStore((s) => s.sort);
     const storedPage = useShopFilterStore((s) => s.page);
@@ -123,6 +125,7 @@ const ShopClient = () => {
                 search: storedSearch,
                 sizes: storedSizes,
                 onlyNew: storedOnlyNew,
+                onlyFeatured: storedOnlyFeatured,
                 onlySale: storedOnlySale,
                 sort: storedSort,
                 page: storedPage,
@@ -138,6 +141,7 @@ const ShopClient = () => {
         storedSearch,
         storedSizes,
         storedOnlyNew,
+        storedOnlyFeatured,
         storedOnlySale,
         storedSort,
         storedPage,
@@ -148,6 +152,7 @@ const ShopClient = () => {
         search: debouncedSearch,
         sizes: selectedSizes,
         onlyNew,
+        onlyFeatured,
         onlySale,
         sort: sortBy,
         page,
@@ -189,6 +194,7 @@ const ShopClient = () => {
                 search: (updates.search ?? debouncedSearch).trim(),
                 sizes: updates.sizes ?? selectedSizes,
                 onlyNew: updates.onlyNew ?? onlyNew,
+                onlyFeatured: updates.onlyFeatured ?? onlyFeatured,
                 onlySale: updates.onlySale ?? onlySale,
                 sort: updates.sort ?? sortBy,
                 page: updates.page ?? page,
@@ -205,6 +211,7 @@ const ShopClient = () => {
             debouncedSearch,
             selectedSizes,
             onlyNew,
+            onlyFeatured,
             onlySale,
             sortBy,
             page,
@@ -232,10 +239,11 @@ const ShopClient = () => {
                 debouncedSearch,
                 selectedSizes,
                 onlyNew,
+                onlyFeatured,
                 onlySale,
                 sortBy,
             }),
-        [activeCategory, debouncedSearch, selectedSizes, onlyNew, onlySale, sortBy]
+        [activeCategory, debouncedSearch, selectedSizes, onlyNew, onlyFeatured, onlySale, sortBy]
     );
 
     const filters: ProductFilters = useMemo(
@@ -246,10 +254,11 @@ const ShopClient = () => {
             ...(debouncedSearch && { search: debouncedSearch }),
             ...(selectedSizes.length > 0 && { size: selectedSizes }),
             ...(onlyNew && { isNewArrival: true }),
+            ...(onlyFeatured && { isFeatured: true }),
             ...(onlySale && { isHotSale: true }),
             ...mapSortToApi(sortBy),
         }),
-        [page, activeCategory, debouncedSearch, selectedSizes, onlyNew, onlySale, sortBy]
+        [page, activeCategory, debouncedSearch, selectedSizes, onlyNew, onlyFeatured, onlySale, sortBy]
     );
 
     const shouldMixCategories = activeCategory === 'ALL' && sortBy === 'featured';
@@ -259,9 +268,10 @@ const ShopClient = () => {
             ...(debouncedSearch && { search: debouncedSearch }),
             ...(selectedSizes.length > 0 && { size: selectedSizes }),
             ...(onlyNew && { isNewArrival: true }),
+            ...(onlyFeatured && { isFeatured: true }),
             ...(onlySale && { isHotSale: true }),
         }),
-        [debouncedSearch, selectedSizes, onlyNew, onlySale]
+        [debouncedSearch, selectedSizes, onlyNew, onlyFeatured, onlySale]
     );
 
     const paginatedQuery = useProducts(filters, { enabled: !shouldMixCategories });
@@ -347,6 +357,8 @@ const ShopClient = () => {
     };
 
     const handleToggleNew = () => applyFilterUpdate({ onlyNew: !onlyNew, page: 1 });
+    const handleToggleFeatured = () =>
+        applyFilterUpdate({ onlyFeatured: !onlyFeatured, page: 1 });
     const handleToggleSale = () => applyFilterUpdate({ onlySale: !onlySale, page: 1 });
     const handleSortChange = (sort: SortOption) =>
         applyFilterUpdate({ sort, page: 1 });
@@ -358,7 +370,10 @@ const ShopClient = () => {
     };
 
     const activeFilterCount =
-        selectedSizes.length + (onlyNew ? 1 : 0) + (onlySale ? 1 : 0);
+        selectedSizes.length +
+        (onlyNew ? 1 : 0) +
+        (onlyFeatured ? 1 : 0) +
+        (onlySale ? 1 : 0);
 
     const hasAnyActiveTag =
         activeFilterCount > 0 || activeCategory !== 'ALL' || Boolean(debouncedSearch);
@@ -404,6 +419,8 @@ const ShopClient = () => {
                 onToggleSize={handleToggleSize}
                 onlyNew={onlyNew}
                 onToggleNew={handleToggleNew}
+                onlyFeatured={onlyFeatured}
+                onToggleFeatured={handleToggleFeatured}
                 onlySale={onlySale}
                 onToggleSale={handleToggleSale}
                 sortBy={sortBy}
@@ -462,6 +479,17 @@ const ShopClient = () => {
                             className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-3 py-1 text-background/80 transition-colors hover:border-background hover:text-background"
                         >
                             <span>new arrivals</span>
+                            <X className="h-3.5 w-3.5" />
+                        </button>
+                    )}
+
+                    {onlyFeatured && (
+                        <button
+                            type="button"
+                            onClick={handleToggleFeatured}
+                            className="inline-flex cursor-pointer items-center gap-1.5 border border-background/20 px-3 py-1 text-background/80 transition-colors hover:border-background hover:text-background"
+                        >
+                            <span>featured</span>
                             <X className="h-3.5 w-3.5" />
                         </button>
                     )}
