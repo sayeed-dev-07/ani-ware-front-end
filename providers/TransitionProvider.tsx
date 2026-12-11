@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/refs */
 'use client';
 
-import React, { createContext, useContext, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
@@ -22,12 +22,32 @@ type TransitionContextType = {
     navigateTo: (href: string) => void;
 };
 
+type TransitionContentContextType = {
+    contentRef: React.RefObject<HTMLDivElement | null>;
+    isBusy: boolean;
+};
+
 const TransitionContext = createContext<TransitionContextType | null>(null);
+const TransitionContentContext = createContext<TransitionContentContextType | null>(null);
+
+export const TransitionContent = ({ children }: { children: React.ReactNode }) => {
+    const contentCtx = useContext(TransitionContentContext);
+    if (!contentCtx) {
+        return <>{children}</>;
+    }
+
+    return (
+        <div ref={contentCtx.contentRef} aria-busy={contentCtx.isBusy} className="flex flex-1 flex-col">
+            {children}
+        </div>
+    );
+};
 
 export const TransitionProvider = ({ children }: { children: React.ReactNode }) => {
     const router = useRouter();
     const currentPath = usePathname();
     const [isBusy, setIsBusy] = useState(false);
+    const [isBlocking, setIsBlocking] = useState(false);
 
     const containerRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
@@ -37,8 +57,43 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
     const textRef = useRef<HTMLParagraphElement>(null);
 
     const splitRef = useRef<SplitText | null>(null);
-    const isTransitioning = useRef(false);
+    const phaseRef = useRef<'idle' | 'entering' | 'exiting'>('idle');
+    const enterTlRef = useRef<gsap.core.Timeline | gsap.core.Tween | null>(null);
+    const exitTlRef = useRef<gsap.core.Timeline | gsap.core.Tween | null>(null);
     const useSimpleMotionRef = useRef(false);
+    const safetyTimerRef = useRef<number | null>(null);
+
+    const clearSafetyTimer = () => {
+        if (safetyTimerRef.current !== null) {
+            window.clearTimeout(safetyTimerRef.current);
+            safetyTimerRef.current = null;
+        }
+    };
+
+    const resetTransitionState = () => {
+        clearSafetyTimer();
+        enterTlRef.current?.kill();
+        enterTlRef.current = null;
+        exitTlRef.current?.kill();
+        exitTlRef.current = null;
+        phaseRef.current = 'idle';
+        setIsBusy(false);
+        setIsBlocking(false);
+        if (contentRef.current) {
+            gsap.killTweensOf(contentRef.current);
+            gsap.set(contentRef.current, { clearProps: 'transform,opacity,visibility' });
+        }
+        if (overlayRef.current) {
+            gsap.killTweensOf([overlayRef.current, topCurtainRef.current, bottomCurtainRef.current]);
+            gsap.set(overlayRef.current, { autoAlpha: 0, pointerEvents: 'none' });
+        }
+    };
+
+    useEffect(() => {
+        return () => {
+            clearSafetyTimer();
+        };
+    }, []);
 
     // 1. Setup responsive motion mode via gsap.matchMedia()
     const { contextSafe } = useGSAP(
@@ -55,12 +110,12 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
                     useSimpleMotionRef.current = Boolean(isSimple);
 
                     if (isSimple) {
-                        gsap.set(overlayRef.current, { display: 'none', autoAlpha: 0 });
+                        gsap.set(overlayRef.current, { display: 'none', autoAlpha: 0, pointerEvents: 'none' });
                         gsap.set(contentRef.current, { clearProps: 'transform,opacity,visibility' });
                         return;
                     }
 
-                    gsap.set(overlayRef.current, { display: 'flex', autoAlpha: 0 });
+                    gsap.set(overlayRef.current, { display: 'flex', autoAlpha: 0, pointerEvents: 'none' });
                     gsap.set(topCurtainRef.current, { yPercent: -100 });
                     gsap.set(bottomCurtainRef.current, { yPercent: 100 });
 
@@ -80,7 +135,12 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
                 }
             );
 
-            return () => mm.revert();
+            return () => {
+                if (phaseRef.current !== 'idle') {
+                    resetTransitionState();
+                }
+                mm.revert();
+            };
         },
         { scope: containerRef }
     );
@@ -88,18 +148,28 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
     // 2. Exit animation: runs when the new route finishes loading
     useGSAP(
         () => {
-            if (!isTransitioning.current) return;
+            clearSafetyTimer();
+            if (phaseRef.current !== 'entering') return;
+
+            phaseRef.current = 'exiting';
+            // Unblock pointer events as soon as the new route renders and curtains begin parting
+            setIsBlocking(false);
+            if (overlayRef.current) {
+                gsap.set(overlayRef.current, { pointerEvents: 'none' });
+            }
 
             const finishTransition = () => {
-                isTransitioning.current = false;
+                exitTlRef.current = null;
+                phaseRef.current = 'idle';
                 setIsBusy(false);
+                setIsBlocking(false);
                 gsap.set(contentRef.current, { clearProps: 'transform,opacity,visibility' });
-                gsap.set(overlayRef.current, { autoAlpha: 0 });
+                gsap.set(overlayRef.current, { autoAlpha: 0, pointerEvents: 'none' });
                 ScrollTrigger.refresh();
             };
 
             if (useSimpleMotionRef.current || !splitRef.current) {
-                gsap.to(contentRef.current, {
+                exitTlRef.current = gsap.to(contentRef.current, {
                     opacity: 1,
                     duration: 0.22,
                     ease: 'power2.out',
@@ -117,6 +187,7 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
                 delay: 0.12,
                 onComplete: finishTransition,
             });
+            exitTlRef.current = tl;
 
             tl.to(splitRef.current.lines, {
                 yPercent: -110,
@@ -160,33 +231,55 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
         const targetUrl = new URL(href, window.location.origin);
 
         if (targetUrl.pathname === currentPath) {
+            if (phaseRef.current === 'entering') return;
             router.push(href);
             return;
         }
 
-        if (isTransitioning.current) return;
-        isTransitioning.current = true;
+        if (phaseRef.current === 'entering') return;
+
+        // If user clicks a new link while curtains are parting, cancel the exit cleanly
+        if (phaseRef.current === 'exiting') {
+            exitTlRef.current?.kill();
+            exitTlRef.current = null;
+            if (contentRef.current) {
+                gsap.killTweensOf(contentRef.current);
+                gsap.set(contentRef.current, { clearProps: 'transform,opacity,visibility' });
+            }
+        }
+
+        phaseRef.current = 'entering';
         setIsBusy(true);
+        setIsBlocking(true);
+
+        const pushWithSafetyReset = () => {
+            enterTlRef.current = null;
+            clearSafetyTimer();
+            // Recover automatically if a route redirect/abort prevents currentPath from changing
+            safetyTimerRef.current = window.setTimeout(() => {
+                if (phaseRef.current === 'entering') {
+                    resetTransitionState();
+                }
+            }, 1800);
+            router.push(href);
+        };
 
         if (useSimpleMotionRef.current || !splitRef.current) {
-            gsap.to(contentRef.current, {
+            enterTlRef.current = gsap.to(contentRef.current, {
                 opacity: 0,
                 duration: 0.16,
                 ease: 'power2.in',
-                onComplete: () => {
-                    router.push(href);
-                },
+                onComplete: pushWithSafetyReset,
             });
             return;
         }
 
         const tl = gsap.timeline({
-            onComplete: () => {
-                router.push(href);
-            },
+            onComplete: pushWithSafetyReset,
         });
+        enterTlRef.current = tl;
 
-        tl.set(overlayRef.current, { display: 'flex', autoAlpha: 1 })
+        tl.set(overlayRef.current, { display: 'flex', autoAlpha: 1, pointerEvents: 'auto' })
             .set(topCurtainRef.current, { yPercent: -100 })
             .set(bottomCurtainRef.current, { yPercent: 100 })
             .set(splitRef.current.lines, { yPercent: 110 })
@@ -217,38 +310,38 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
 
     return (
         <TransitionContext.Provider value={{ navigateTo }}>
-            <div
-                ref={containerRef}
-                className="overflow-x-clip bg-secondary text-foreground"
-            >
-                <div ref={contentRef} aria-busy={isBusy}>
-                    {children}
-                </div>
-
-                {/* Split-Curtain Transition Overlay (hidden in SSR/CSS by default) */}
+            <TransitionContentContext.Provider value={{ contentRef, isBusy }}>
                 <div
-                    ref={overlayRef}
-                    aria-hidden="true"
-                    className={`hidden invisible fixed inset-0 z-9998 items-center justify-center overflow-hidden opacity-0 select-none ${isBusy ? 'pointer-events-auto' : 'pointer-events-none'
-                        }`}
+                    ref={containerRef}
+                    className="flex min-h-full flex-1 flex-col overflow-x-clip bg-secondary text-foreground"
                 >
-                    <div
-                        ref={topCurtainRef}
-                        className="absolute top-0 right-0 left-0 h-1/2 bg-secondary will-change-transform"
-                    />
-                    <div
-                        ref={bottomCurtainRef}
-                        className="absolute right-0 bottom-0 left-0 h-1/2 bg-secondary will-change-transform"
-                    />
+                    {children}
 
-                    <p
-                        ref={textRef}
-                        className="relative z-10 font-syne text-[clamp(2rem,6vw,4.5rem)] font-extrabold uppercase leading-none tracking-tighter text-foreground"
+                    {/* Split-Curtain Transition Overlay (hidden in SSR/CSS by default) */}
+                    <div
+                        ref={overlayRef}
+                        aria-hidden="true"
+                        className={`hidden invisible fixed inset-0 z-9998 items-center justify-center overflow-hidden opacity-0 select-none ${isBlocking ? 'pointer-events-auto' : 'pointer-events-none'
+                            }`}
                     >
-                        ANIWÉAR
-                    </p>
+                        <div
+                            ref={topCurtainRef}
+                            className="absolute top-0 right-0 left-0 h-1/2 bg-secondary will-change-transform"
+                        />
+                        <div
+                            ref={bottomCurtainRef}
+                            className="absolute right-0 bottom-0 left-0 h-1/2 bg-secondary will-change-transform"
+                        />
+
+                        <p
+                            ref={textRef}
+                            className="relative z-10 font-syne text-[clamp(2rem,6vw,4.5rem)] font-extrabold uppercase leading-none tracking-tighter text-foreground"
+                        >
+                            ANIWÉAR
+                        </p>
+                    </div>
                 </div>
-            </div>
+            </TransitionContentContext.Provider>
         </TransitionContext.Provider>
     );
 };

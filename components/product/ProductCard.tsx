@@ -23,7 +23,7 @@ export type { ProductCardItem, ProductSwatch };
 
 gsap.registerPlugin(useGSAP);
 
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => { };
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
@@ -373,8 +373,8 @@ const ProductCard = ({
                 const initialColor =
                     (activeSwatch
                         ? colors.find(
-                              (c) => c.toLowerCase() === activeSwatch.name.toLowerCase()
-                          )
+                            (c) => c.toLowerCase() === activeSwatch.name.toLowerCase()
+                        )
                         : undefined) ??
                     colors.find((c) =>
                         detail.variants.some(
@@ -543,21 +543,19 @@ const ProductCard = ({
                                                 onClick={() =>
                                                     syncColorSelection(color, productDetail)
                                                 }
-                                                className={`inline-flex max-w-full cursor-pointer items-center gap-1 border px-1.5 py-0.5 text-[10px] font-medium transition-colors @[215px]:gap-1.5 @[215px]:px-2 @[215px]:py-1 @[215px]:text-xs ${
-                                                    isSelected
-                                                        ? 'border-background bg-background text-foreground'
-                                                        : hasStock
-                                                          ? 'border-background/25 text-background hover:border-background'
-                                                          : 'border-background/15 text-background/45 hover:border-background/40'
-                                                }`}
+                                                className={`inline-flex max-w-full cursor-pointer items-center gap-1 border px-1.5 py-0.5 text-[10px] font-medium transition-colors @[215px]:gap-1.5 @[215px]:px-2 @[215px]:py-1 @[215px]:text-xs ${isSelected
+                                                    ? 'border-background bg-background text-foreground'
+                                                    : hasStock
+                                                        ? 'border-background/25 text-background hover:border-background'
+                                                        : 'border-background/15 text-background/45 hover:border-background/40'
+                                                    }`}
                                             >
                                                 <span
                                                     aria-hidden="true"
-                                                    className={`h-2 w-2 shrink-0 rounded-full border @[215px]:h-2.5 @[215px]:w-2.5 ${
-                                                        isSelected
-                                                            ? 'border-foreground/30'
-                                                            : 'border-background/30'
-                                                    }`}
+                                                    className={`h-2 w-2 shrink-0 rounded-full border @[215px]:h-2.5 @[215px]:w-2.5 ${isSelected
+                                                        ? 'border-foreground/30'
+                                                        : 'border-background/30'
+                                                        }`}
                                                     style={{
                                                         backgroundColor: resolveColorHex(color),
                                                     }}
@@ -579,10 +577,10 @@ const ProductCard = ({
                                         {isVariantOutOfStock
                                             ? 'sold out'
                                             : isMaxInCart
-                                              ? `${inCartQty} in bag (max)`
-                                              : remainingStock <= 5
-                                                ? `only ${remainingStock} left`
-                                                : `${remainingStock} left`}
+                                                ? `${inCartQty} in bag (max)`
+                                                : remainingStock <= 5
+                                                    ? `only ${remainingStock} left`
+                                                    : `${remainingStock} left`}
                                     </span>
                                 </div>
 
@@ -596,13 +594,12 @@ const ProductCard = ({
                                                 type="button"
                                                 disabled={soldOut}
                                                 onClick={() => setSelectedSize(variant.size)}
-                                                className={`min-w-6 cursor-pointer border px-1.5 py-0.5 text-[10px] font-semibold tabular-nums transition-colors @[215px]:min-w-8 @[215px]:px-2 @[215px]:py-1 @[215px]:text-xs @[260px]:min-w-9 ${
-                                                    soldOut
-                                                        ? 'cursor-not-allowed border-background/10 text-background/30 line-through'
-                                                        : isSelected
-                                                          ? 'border-background bg-background text-foreground'
-                                                          : 'border-background/25 text-background hover:border-background'
-                                                }`}
+                                                className={`min-w-6 cursor-pointer border px-1.5 py-0.5 text-[10px] font-semibold tabular-nums transition-colors @[215px]:min-w-8 @[215px]:px-2 @[215px]:py-1 @[215px]:text-xs @[260px]:min-w-9 ${soldOut
+                                                    ? 'cursor-not-allowed border-background/10 text-background/30 line-through'
+                                                    : isSelected
+                                                        ? 'border-background bg-background text-foreground'
+                                                        : 'border-background/25 text-background hover:border-background'
+                                                    }`}
                                             >
                                                 {variant.size.toLowerCase()}
                                             </button>
@@ -636,8 +633,8 @@ const ProductCard = ({
                                     {isVariantOutOfStock
                                         ? 'sold out'
                                         : isMaxInCart
-                                          ? 'max in bag'
-                                          : 'add to bag'}
+                                            ? 'max in bag'
+                                            : 'add to bag'}
                                 </span>
                             </button>
                         </div>
@@ -660,11 +657,10 @@ const ProductCard = ({
                                     aria-label={`Select color ${swatch.name}`}
                                     aria-pressed={isSelected}
                                     title={swatch.name}
-                                    className={`h-3.5 w-3.5 cursor-pointer border p-[1.5px] transition-all duration-150 active:scale-90 @[215px]:h-4.5 @[215px]:w-4.5 ${
-                                        isSelected
-                                            ? 'scale-110 border-background'
-                                            : 'border-background/25 hover:border-background/60'
-                                    }`}
+                                    className={`h-3.5 w-3.5 cursor-pointer border p-[1.5px] transition-all duration-150 active:scale-90 @[215px]:h-4.5 @[215px]:w-4.5 ${isSelected
+                                        ? 'scale-110 border-background'
+                                        : 'border-background/25 hover:border-background/60'
+                                        }`}
                                 >
                                     <span
                                         className="block h-full w-full"

@@ -14,10 +14,10 @@ const RING_RADIUS = 52;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 const REEL_IMAGES = [
-    'https://i.pinimg.com/1200x/ea/d4/ea/ead4ea3be25f1b6d51880acaad3e1360.jpg',
-    'https://i.pinimg.com/736x/86/aa/a5/86aaa569d81eb4cd2a82d18ec85205f4.jpg',
-    'https://i.pinimg.com/1200x/5c/19/4c/5c194c5ab5f9e6df463fb72ef9264f69.jpg',
-    'https://i.pinimg.com/1200x/ea/d4/ea/ead4ea3be25f1b6d51880acaad3e1360.jpg',
+    'https://i.pinimg.com/1200x/80/47/ff/8047ffc5e864be43f6532f2f40ea2d14.jpg',
+    'https://i.pinimg.com/1200x/f5/b7/81/f5b781d685511d700d0c5829563401e3.jpg',
+    'https://i.pinimg.com/736x/73/31/8b/73318bf0de5f785fbcbcca7b99e8dfac.jpg',
+    'https://i.pinimg.com/1200x/14/07/f3/1407f339f60dffc91f8a4f38e2344b3d.jpg',
 ];
 
 const PreLoader = () => {

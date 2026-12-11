@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Cabin, Geist, Geist_Mono, Syne } from "next/font/google";
 import "./globals.css";
-import { TransitionProvider } from "@/providers/TransitionProvider";
+import { TransitionContent, TransitionProvider } from "@/providers/TransitionProvider";
 import Navbar from "@/components/shared/navbar/Navbar";
 import PreLoader from "@/utils/PreLoader";
 import SmoothScroll from "@/providers/SmoothScroll";
@@ -63,9 +63,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <Navbar />
                 <CartDrawer />
                 <RoamingCat initialDelayMs={5000} intervalMs={10000} />
-                <main className="flex-1">{children}</main>
+                <TransitionContent>
+                  <main className="flex-1">{children}</main>
 
-                <Footer />
+                  <Footer />
+                </TransitionContent>
 
               </TransitionProvider>
             </SmoothScroll>

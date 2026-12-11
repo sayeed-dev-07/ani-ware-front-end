@@ -1,10 +1,16 @@
 'use client';
 
-import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import React, {
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+    useSyncExternalStore,
+} from 'react';
 import { usePathname } from 'next/navigation';
 import { useLenis } from 'lenis/react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { Heart, LogOut, Search, ShoppingBag } from 'lucide-react';
 import { TransitionLink } from '@/components/shared/TransitionLink';
@@ -19,7 +25,7 @@ import HamburgerButton from './HamburgerButton';
 import NavDropdown from './NavDropdown';
 import NavSearchOverlay from './NavSearchOverlay';
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(useGSAP);
 
 const HIDDEN_ROUTES = ['/login', '/register', '/forgot-password', '/admin'];
 
@@ -41,6 +47,9 @@ const Navbar = () => {
         setPrevPathname(pathname);
         if (isOpen) {
             setIsOpen(false);
+        }
+        if (isSearchOpen) {
+            setIsSearchOpen(false);
         }
     }
 
@@ -79,17 +88,117 @@ const Navbar = () => {
     const cartBadgeRef = useRef<HTMLSpanElement>(null);
     const wishlistBadgeRef = useRef<HTMLSpanElement>(null);
     const tlRef = useRef<gsap.core.Timeline | null>(null);
+    const introTlRef = useRef<gsap.core.Timeline | null>(null);
     const isBarVisibleRef = useRef(true);
     const isOpenRef = useRef(false);
     const isSearchOpenRef = useRef(false);
+    const lastYRef = useRef(0);
+    const isSettlingRef = useRef(false);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         isOpenRef.current = isOpen;
-    }, [isOpen]);
+        isSearchOpenRef.current = isSearchOpen;
+    }, [isOpen, isSearchOpen]);
+
+    const showBar = useCallback(() => {
+        const bar = barRef.current;
+        if (!bar || isBarVisibleRef.current) return;
+        isBarVisibleRef.current = true;
+        gsap.set(bar, { pointerEvents: 'auto', clipPath: 'inset(0% 0% 0% 0%)' });
+        gsap.to(bar, {
+            yPercent: 0,
+            autoAlpha: 1,
+            duration: 0.34,
+            ease: 'power3.out',
+            overwrite: 'auto',
+        });
+    }, []);
+
+    const hideBar = useCallback(() => {
+        const bar = barRef.current;
+        if (!bar || !isBarVisibleRef.current) return;
+        if (isOpenRef.current || isSearchOpenRef.current) return;
+        isBarVisibleRef.current = false;
+
+        if (introTlRef.current) {
+            introTlRef.current.kill();
+            introTlRef.current = null;
+            gsap.set(bar.querySelectorAll('.nav-bar-reveal'), {
+                y: 0,
+                autoAlpha: 1,
+                clearProps: 'transform,opacity,visibility',
+            });
+            if (ruleRef.current) {
+                gsap.set(ruleRef.current, { scaleX: 1, clearProps: 'transform' });
+            }
+        }
+
+        gsap.to(bar, {
+            yPercent: -105,
+            autoAlpha: 0,
+            pointerEvents: 'none',
+            duration: 0.28,
+            ease: 'power3.in',
+            overwrite: 'auto',
+        });
+    }, []);
+
+    const handleScrollY = useCallback(
+        (rawY: number) => {
+            if (isHidden || !barRef.current) return;
+
+            const y = Math.max(0, rawY);
+
+            // Ignore pre-reset scroll coordinates while LenisRouteReset settles to top
+            if (isSettlingRef.current) {
+                if (y < 64) {
+                    isSettlingRef.current = false;
+                    lastYRef.current = y;
+                    showBar();
+                }
+                return;
+            }
+
+            if (y < 64) {
+                lastYRef.current = y;
+                showBar();
+                return;
+            }
+
+            const delta = y - lastYRef.current;
+            if (Math.abs(delta) < 10) return;
+
+            const scrollingDown = delta > 0;
+            lastYRef.current = y;
+
+            if (scrollingDown && y > 110) {
+                hideBar();
+            } else if (!scrollingDown) {
+                showBar();
+            }
+        },
+        [isHidden, hideBar, showBar]
+    );
+
+    useLenis(
+        (lenisInstance) => {
+            handleScrollY(lenisInstance.scroll);
+        },
+        [handleScrollY]
+    );
 
     useEffect(() => {
-        isSearchOpenRef.current = isSearchOpen;
-    }, [isSearchOpen]);
+        if (isHidden) return;
+
+        const onNativeScroll = () => {
+            handleScrollY(window.scrollY);
+        };
+
+        window.addEventListener('scroll', onNativeScroll, { passive: true });
+        return () => {
+            window.removeEventListener('scroll', onNativeScroll);
+        };
+    }, [isHidden, handleScrollY]);
 
     // Ctrl+K / Cmd+K for search, Escape to close menu, auto-close menu on desktop resize
     useEffect(() => {
@@ -120,7 +229,7 @@ const Navbar = () => {
         };
     }, [isHidden]);
 
-    // Auto-hide on scroll down, reveal on scroll up
+    // Reset navbar visibility on every route change and play home intro when applicable
     useGSAP(
         () => {
             if (isHidden || !barRef.current) return;
@@ -129,7 +238,14 @@ const Navbar = () => {
             const rule = ruleRef.current;
             const staggerItems = bar.querySelectorAll('.nav-bar-reveal');
 
+            introTlRef.current?.kill();
+            introTlRef.current = null;
+            gsap.killTweensOf([bar, rule, staggerItems]);
+
             isBarVisibleRef.current = true;
+            isSettlingRef.current = true;
+            lastYRef.current = 0;
+
             gsap.set(bar, {
                 yPercent: 0,
                 clipPath: 'inset(0% 0% 0% 0%)',
@@ -137,11 +253,32 @@ const Navbar = () => {
                 pointerEvents: 'auto',
             });
 
+            let secondFrameId = 0;
+            const firstFrameId = requestAnimationFrame(() => {
+                secondFrameId = requestAnimationFrame(() => {
+                    isSettlingRef.current = false;
+                    lastYRef.current = Math.max(0, window.scrollY);
+                    if (lastYRef.current < 64) {
+                        showBar();
+                    }
+                });
+            });
+
             let playHomeIntroRef: (() => void) | null = null;
 
             if (isHome) {
                 const playHomeIntro = () => {
-                    const tl = gsap.timeline({ overwrite: 'auto' });
+                    introTlRef.current?.kill();
+                    const tl = gsap.timeline({
+                        overwrite: 'auto',
+                        onComplete: () => {
+                            if (introTlRef.current === tl) {
+                                introTlRef.current = null;
+                            }
+                        },
+                    });
+                    introTlRef.current = tl;
+
                     tl.fromTo(
                         bar,
                         { yPercent: -100, clipPath: 'inset(0% 0% 100% 0%)' },
@@ -161,7 +298,7 @@ const Navbar = () => {
                             duration: 0.4,
                             stagger: 0.03,
                             ease: 'power3.out',
-                            clearProps: 'transform,opacity',
+                            clearProps: 'transform,opacity,visibility',
                         },
                         0.12
                     );
@@ -193,77 +330,34 @@ const Navbar = () => {
                 }
             } else {
                 if (rule) gsap.set(rule, { scaleX: 1, clearProps: 'transform' });
-                gsap.set(staggerItems, { y: 0, autoAlpha: 1, clearProps: 'transform,opacity' });
+                gsap.set(staggerItems, {
+                    y: 0,
+                    autoAlpha: 1,
+                    clearProps: 'transform,opacity,visibility',
+                });
             }
 
-            const showBar = () => {
-                if (isBarVisibleRef.current) return;
-                isBarVisibleRef.current = true;
-                gsap.set(bar, { pointerEvents: 'auto', clipPath: 'inset(0% 0% 0% 0%)' });
-                gsap.to(bar, {
-                    yPercent: 0,
-                    autoAlpha: 1,
-                    duration: 0.34,
-                    ease: 'power3.out',
-                    overwrite: 'auto',
-                });
-            };
-
-            const hideBar = () => {
-                if (!isBarVisibleRef.current) return;
-                if (isOpenRef.current || isSearchOpenRef.current) return;
-                isBarVisibleRef.current = false;
-                gsap.to(bar, {
-                    yPercent: -105,
-                    autoAlpha: 0,
-                    pointerEvents: 'none',
-                    duration: 0.28,
-                    ease: 'power3.in',
-                    overwrite: 'auto',
-                });
-            };
-
-            let lastY = window.scrollY;
-
-            const trigger = ScrollTrigger.create({
-                start: 0,
-                end: 'max',
-                invalidateOnRefresh: true,
-                onUpdate: (self) => {
-                    const y = self.scroll();
-                    const delta = y - lastY;
-                    if (Math.abs(delta) < 10) return;
-
-                    const scrollingDown = delta > 0;
-                    lastY = y;
-
-                    if (y < 64) {
-                        showBar();
-                        return;
-                    }
-
-                    if (scrollingDown && y > 110) {
-                        hideBar();
-                    } else if (!scrollingDown) {
-                        showBar();
-                    }
-                },
-            });
-
             return () => {
+                cancelAnimationFrame(firstFrameId);
+                cancelAnimationFrame(secondFrameId);
                 if (playHomeIntroRef) {
                     window.removeEventListener('aniwear:preloader-done', playHomeIntroRef);
                 }
-                trigger.kill();
+                introTlRef.current?.kill();
+                introTlRef.current = null;
+                isSettlingRef.current = false;
             };
         },
-        { scope: navRef, dependencies: [isHome, isHidden] }
+        { scope: navRef, dependencies: [pathname, isHome, isHidden, showBar] }
     );
 
     // Mobile drawer GSAP timeline
     useGSAP(
         () => {
-            if (isHidden) return;
+            if (isHidden) {
+                tlRef.current = null;
+                return;
+            }
 
             gsap.set(lineTopRef.current, { y: -3.5, rotation: 0 });
             gsap.set(lineBottomRef.current, { y: 3.5, rotation: 0 });
@@ -318,6 +412,10 @@ const Navbar = () => {
             if (isOpenRef.current) {
                 tl.progress(1);
             }
+
+            return () => {
+                tlRef.current = null;
+            };
         },
         { scope: navRef, dependencies: [isHidden, isAdmin] }
     );
@@ -416,8 +514,11 @@ const Navbar = () => {
                                         <li key={item.href} className="shrink-0">
                                             <TransitionLink
                                                 href={item.href}
-                                                onClick={() => {
+                                                onClick={(e) => {
                                                     if (item.href === '/shop') clearShopFilters();
+                                                    if (item.href === '/' && isHome) {
+                                                        handleLogoClick(e);
+                                                    }
                                                 }}
                                                 aria-current={active ? 'page' : undefined}
                                                 className={`group relative whitespace-nowrap py-1 text-xs tracking-[0.1em] lowercase transition-colors ${active

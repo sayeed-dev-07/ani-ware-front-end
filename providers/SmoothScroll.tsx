@@ -29,6 +29,15 @@ function LenisRouteReset() {
     useEffect(() => {
         if (!lenis) return;
 
+        lenis.on('scroll', ScrollTrigger.update);
+        return () => {
+            lenis.off('scroll', ScrollTrigger.update);
+        };
+    }, [lenis]);
+
+    useEffect(() => {
+        if (!lenis) return;
+
         // Let Next.js finish its route scroll handling before applying Lenis' reset.
         let secondFrameId = 0;
         const firstFrameId = requestAnimationFrame(() => {
@@ -41,6 +50,7 @@ function LenisRouteReset() {
                 window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
                 lenis.scrollTo(0, { immediate: true, force: true });
                 lenis.start();
+                ScrollTrigger.update();
             });
         });
 
@@ -79,11 +89,6 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
     }, []);
 
     useEffect(() => {
-        const lenis = lenisRef.current?.lenis;
-        if (lenis) {
-            lenis.on('scroll', ScrollTrigger.update);
-        }
-
         let debounceTimer: ReturnType<typeof setTimeout> | null = null;
         let lastHeight = document.documentElement.scrollHeight;
 
@@ -110,9 +115,6 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
         return () => {
             if (debounceTimer) clearTimeout(debounceTimer);
             resizeObserver.disconnect();
-            if (lenis) {
-                lenis.off('scroll', ScrollTrigger.update);
-            }
         };
     }, []);
 
